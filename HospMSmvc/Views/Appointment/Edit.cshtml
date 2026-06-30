@@ -1,0 +1,66 @@
+﻿@model Hospital.Shared.Models.Appointment
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Update Appointment Status</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Token: @Model.TokenNumber</h3>
+                </div>
+                <div class="box-body" style="padding:25px;">
+
+                    <table class="table table-bordered" style="margin-bottom:20px;">
+                        <tr><th>Patient</th><td>@Model.Patient?.PName</td></tr>
+                        <tr><th>Doctor</th><td>@Model.Doctor?.Name</td></tr>
+                        <tr><th>Slot</th><td>@Model.SlotStartTime.ToString("hh:mm tt") - @Model.SlotEndTime.ToString("hh:mm tt")</td></tr>
+                        <tr><th>Date</th><td>@Model.AppointmentDate.ToString("dd MMM yyyy")</td></tr>
+                        <tr>
+                            <th>Current Status</th>
+                            <td>
+                                @if (Model.Status == "Confirmed")
+                                {
+                                    <span class="label label-success">Confirmed</span>
+                                }
+                                else if (Model.Status == "Cancelled")
+                                {
+                                    <span class="label label-danger">Cancelled</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-warning">@Model.Status</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+
+                    <form id="AppointmentForm" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                        <div class="form-group">
+                            <label>Update Status</label>
+                            <select name="status" class="form-control">
+                                <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                                <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Confirmed</option>
+                                <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:10px; margin-top:20px;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Save
+                            </button>
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

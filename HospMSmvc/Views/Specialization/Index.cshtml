@@ -1,0 +1,130 @@
+﻿@model List<Hospital.Shared.ViewModels.Specialization.SpecializationListVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Specializations</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Specialization List</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Create" class="btn btn-success btn-sm">
+                            <i class="fa fa-plus"></i> Add New
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Doctors</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var s in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@s.Name</strong></td>
+                                        <td>@(s.Description ?? "-")</td>
+                                        <td>
+                                            <span class="badge bg-info">@s.DoctorCount</span>
+                                        </td>
+                                        <td>
+                                            @if (s.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                              <td style="white-space:nowrap;">
+                                                <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-info btn-xs">
+                                                    <i class="fa fa-eye"></i> Details
+                                                </a>
+                                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-primary btn-xs">
+                                                    <i class="fa fa-pencil"></i> Edit
+                                                </a>
+                                                <button onclick="deleteSpec(@s.Id, '@s.Name')"
+                                                        class="btn btn-danger btn-xs">
+                                                    <i class="fa fa-trash"></i> Delete
+                                                </button>
+                                            </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        No specializations found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <script>
+                function deleteSpec(id, name) {
+            $("#modalTitle").text("Delete Specialization");
+            $("#modalContent").html(`
+                <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+                    Kya aap <strong>${name}</strong> delete karna chahte hain?
+                </div>
+                <table class="table table-bordered" style="margin-top:10px;">
+                    <tr>
+                        <th style="width:150px;">Name</th>
+                        <td>${name}</td>
+                    </tr>
+                </table>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-danger" onclick="doDeleteSpec(${id})">
+                        <i class="fa fa-trash"></i> Confirm Delete
+                    </button>
+                    <button class="btn btn-default" data-dismiss="modal">
+                        <i class="fa fa-times"></i> Cancel
+                    </button>
+                </div>
+            `);
+            $("#appModal").modal("show");
+        }
+
+        function doDeleteSpec(id) {
+            $.ajax({
+                url: `/Specialization/Delete/${id}`,
+                type: "POST",
+                success: function () {
+                    $("#appModal").modal("hide");
+                    location.reload();
+                },
+                error: function () {
+                    alert("❌ Delete failed.");
+                }
+            });
+        }
+    </script>
+}
+}

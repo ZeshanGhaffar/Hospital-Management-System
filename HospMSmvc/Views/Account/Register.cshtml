@@ -1,0 +1,68 @@
+﻿@model HospMSmvc.DTO.Register
+
+@{
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="login-box">
+    <div class="login-logo">
+        <b>Hospital Management System</b>
+    </div>
+
+    <div class="login-box-body">
+        <p class="login-box-msg">Register a new account</p>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <form  asp-controller="Account" asp-action="Register" method="post">
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="UserLoginName" class="form-control" placeholder="Username" />
+                <span class="glyphicon glyphicon-user form-control-feedback"></span>
+                <span asp-validation-for="UserLoginName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="Password" type="password" class="form-control" placeholder="Password" />
+                <span class="glyphicon glyphicon-lock form-control-feedback"></span>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Confirm Password" />
+                <span class="glyphicon glyphicon-lock form-control-feedback"></span>
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="Email" class="form-control" placeholder="Email" />
+                <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-xs-8">
+                    <a asp-action="Login">Already have an account?</a>
+                </div>
+
+                <div class="col-xs-4">
+                    <button type="submit" class="btn btn-primary btn-block btn-flat">
+                        Register
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

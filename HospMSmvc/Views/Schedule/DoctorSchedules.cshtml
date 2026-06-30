@@ -1,0 +1,136 @@
+﻿@model List<Hospital.Shared.Models.Schedule>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h2>Doctor Schedules</h2>
+</section>
+
+<section class="content">
+
+    <div class="box box-primary">
+
+        <div class="box-header">
+            <h3 class="box-title">
+                Schedule List
+            </h3>
+        </div>
+
+        <div class="box-body table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Schedule Name</th>
+                        <th>Type</th>
+                        <th>Total Slots</th>
+                        <th>Status</th>
+                        <th>IsAvailable</>
+                        <th>Created</th>
+                        <th>Action</th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@item.Id</td>
+
+                            <td>@item.Name</td>
+
+                            <td>
+
+                                @(item.ScheduleType == 1
+                                    ? "Weekly"
+                                    : item.ScheduleType == 2
+                                    ? "Custom"
+                                    : "Monthly")
+
+                            </td>
+
+                            <td>
+                                @item.ScheduleDetails.Count
+                            </td>
+
+                            <td>
+
+                                @if (item.IsActive)
+                                {
+                                    <span class="label label-success">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">
+                                        Inactive
+                                    </span>
+                                }
+
+                            </td>
+
+                                <td>
+
+                                    @if (item.IsAvailable == true)
+                                    {
+                                        <span class="label label-success">
+                                            Available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">
+                                            UnAvailable
+                                        </span>
+                                    }
+
+                                </td>
+
+                            <td>
+                                @item.CreatedAt.ToString("MM/dd/yyyy hh:mm:ss tt")
+                            </td>
+
+                            <td>
+
+                                <a asp-action="Edit" asp-controller="Schedule"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+
+                                    Edit
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+            <div style="margin-top:20px;
+                display:flex;
+                justify-content:flex-end;">
+
+                <a asp-action="Index"
+                   class="btn btn-default">
+
+                    Schedule List
+
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+</section>

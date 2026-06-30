@@ -1,0 +1,227 @@
+﻿@model List<Hospital.Shared.Models.Doctor>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+
+    <h2>
+        Doctor Management
+    </h2>
+
+    <div style="display:flex; justify-content:flex-end;">
+
+        <button type="button" class="btn btn-primary" onclick="openDoctorModal()">
+            ➕ Add Doctor
+        </button>
+
+    </div>
+
+</section>
+
+
+<section class="content">
+
+    <!-- SEARCH FILTERS -->
+    <div class="box box-primary">
+
+        <div class="box-header">
+            <h3 class="box-title">
+                Search Filters
+            </h3>
+        </div>
+
+        <div class="box-body">
+
+            <div class="row">
+
+                <div class="col-md-2">
+
+                    <input type="text" id="searchBox" class="form-control" placeholder="Search Doctor..." />
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <select id="specializationFilter" class="form-control">
+
+                        <option value=""> All Specializations </option>
+                           
+                        @foreach (var item in ViewBag.Specializations)
+                        {
+                            <option value="@item.Text"> @item.Text</option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <select id="statusFilter" class="form-control">
+
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+
+                    <select id="shiftFilter" class="form-control">
+
+                        <option value="">All Shifts</option>
+                        <option value="morning">Morning</option>
+                        <option value="evening">Evening</option>
+                        <option value="night">Night</option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button id="filterBtn" class="btn btn-primary">
+                        Filter
+                    </button>
+
+                    <a asp-controller="Doctor" asp-action="Index" class="btn btn-primary">
+                        Refresh
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TABLE -->
+    <div class="box box-info">
+
+        <div class="box-header">
+
+            <h3 class="box-title">
+                Doctor List
+            </h3>
+
+        </div>
+
+        <div class="box-body table-responsive">
+
+            <table id="doctorTable" class="table table-bordered table-striped">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th>Shift</th>
+                        <th>Status</th>
+                        <th width="250">Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var doc in Model)
+                    {
+                        <tr data-specialization="@doc.Specialization?.Name"
+                            data-shift="@doc.Shift"
+                            data-status="@(doc.IsActive == true ? "active" : "inactive")">
+
+                            <td>@doc.Id</td>
+                            <td>@doc.Name</td>
+                            <td>@doc.Specialization?.Name</td>
+                            <td>@doc.PhoneN</td>
+                            <td>@doc.Shift</td>
+
+                            <td>
+                                @if (doc.IsActive == true)
+                                {
+                                    <span class="label label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">Inactive</span>
+                                }
+                            </td>
+
+                            <td>
+                                <a asp-controller="Doctor" asp-action="Details" asp-route-id="@doc.Id" class="btn btn-info btn-sm">
+                                    Details
+                                </a>
+
+                                <a asp-controller="Schedule"
+                                   asp-action="Details"
+                                   asp-route-doctorId="@doc.Id"
+                                   class="btn btn-success btn-sm">
+                                    Availability
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+
+            function applyFilters() {
+
+                var search = $("#searchBox").val().toLowerCase();
+                var specialization = $("#specializationFilter").val().toLowerCase();
+                var status = $("#statusFilter").val().toLowerCase();
+                var shift = $("#shiftFilter").val().toLowerCase();
+
+                $("#doctorTable tbody tr").each(function () {
+
+                    var row = $(this);
+
+                    // ✅ NOW USE DATA ATTRIBUTES
+                    var spec = row.data("specialization")?.toLowerCase() || "";
+                    var shiftVal = row.data("shift")?.toLowerCase() || "";
+                    var statusVal = row.data("status")?.toLowerCase() || "";
+
+                    var doctorName = row.find("td:eq(1)").text().toLowerCase();
+
+                    var show =
+                        doctorName.includes(search) &&
+                        (specialization === "" || spec.includes(specialization)) &&
+                        (status === "" || statusVal.includes(status)) &&
+                        (shift === "" || shiftVal.includes(shift));
+
+                    row.toggle(show);
+                });
+            }
+
+            $("#searchBox").on("keyup", applyFilters);
+            $("#specializationFilter").on("change", applyFilters);
+            $("#statusFilter").on("change", applyFilters);
+            $("#shiftFilter").on("change", applyFilters);
+            $("#filterBtn").on("click", applyFilters);
+
+        });
+    </script>
+}

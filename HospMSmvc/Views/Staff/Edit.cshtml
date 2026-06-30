@@ -1,0 +1,37 @@
+﻿@model StaffMember
+@{
+    Layout = null;
+}
+
+<form id="StaffForm" asp-action="Edit" asp-controller="Staff" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Designation"></label>
+        <input asp-for="Designation" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="PhoneNo"></label>
+        <input asp-for="PhoneNo" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="CNIC"></label>
+        <input asp-for="CNIC" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Qualification"></label>
+        <input asp-for="Qualification" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="JoiningDate"></label>
+        <input asp-for="JoiningDate" type="date" class="form-control" />
+    </div>
+    <button id="saveBtn" type="button" class="btn btn-success">Update</button>
+</form>

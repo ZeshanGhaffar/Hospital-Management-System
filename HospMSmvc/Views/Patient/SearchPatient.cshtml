@@ -1,0 +1,489 @@
+﻿@model List<Hospital.Shared.Models.Patient>
+
+    @{
+        Layout = null;
+    }
+
+    <style>
+        .header-btn {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+            margin-top: -5px;
+        }
+
+        .table thead th {
+            background-color: grey; /* Bootstrap primary blue */
+            color: white; /* text ko white karna */
+            text-align: center; /* text center align */
+        }
+    </style>
+
+
+    <!-- HEADER -->
+    <div class="header-btn">
+        <button class="btn btn-success btn-sm" onclick="openCreate()">
+            ➕ Add New Patient
+        </button>
+
+    </div>
+
+
+    <!-- BODY -->
+    @if (Model != null && Model.Any())
+    {
+        <table id="patientTable" class="table table-bordered table-striped">
+
+            <thead>
+                <tr style="text-align :center">
+                    <th>MRN</th>
+                    <th>PName</th>
+                    <th>Phone No</th>
+                    <th>Gender</th>
+                    <th>Age</th>
+                    <th>Last Visit</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var patient in Model)
+                {
+                    <tr style="text-align:center">
+
+                        <td>@patient.MRN</td>
+                        <td>@patient.PName</td>
+                        <td>@patient.PhoneNo</td>
+                        <td>@patient.Gender</td>
+                        <td>@patient.Age</td>
+                        <td>@patient.LastVisit</td>
+
+                        <td>
+
+                            <button class="btn btn-primary btn-sm" onclick="selectPatient
+                                (
+                                '@patient.MRN',
+                                '@patient.PhoneNo',
+                                '@patient.PName',
+                                '@patient.CNIC',
+                                '@patient.Age',
+                                '@patient.Gender',
+                                '@patient.Address',
+                                '@patient.LastVisit')">
+
+                                Select
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    }
+    else
+    {
+        <p class="text-danger">
+            ❌ No patient found with this phone number.
+        </p>
+    }
+
+ 
+
+
+
+    @* Process start after modal open *@
+
+@* new *@
+<script>
+
+    // ================================
+    // SELECT PATIENT
+    // ================================
+       function selectPatient(
+        MRN,
+        phone,
+        name,
+        cnic,
+        age,
+        gender,
+        address,
+        LastVisit
+    ) {
+
+        $("#MRN").val(MRN);
+
+        // ❌ OLD WAY (REMOVE THIS)
+        // let option = new Option(phone, phone, true, true);
+        // $("#PhoneNo").append(option).trigger('change');
+
+        // ✅ FIX: direct set value (NO DUPLICATE OPTION)
+        $("#PhoneNo").val(phone).trigger('change');
+
+        $("#PName").val(name);
+        $("#CNIC").val(cnic);
+        $("#Age").val(age);
+        $("#Gender").val(gender);
+        $("#Address").val(address);
+        $("#LastVisit").val(LastVisit);
+
+        // ✅ IMPORTANT FLAG
+        $("#IsExistingPatient").val("true");
+
+        $("#appModal").modal("hide");
+
+        // =========================
+        // BUILD EXISTING PATIENTS TABLE
+        // =========================
+        let hasRecords = false;
+
+        let table = `
+        <section class="content-header">
+            <div class="row">
+                <div class="col-md-auto">
+                    <div class="box box-shadow" style="padding:15px;">
+
+                        <div class="box-body">
+
+                            <input type="text" id="searchBox"
+                                   placeholder="Search patient..."
+                                   class="form-control form-control-sm mb-2"
+                                   style="width:200px;" />
+
+                            <table class="table table-bordered table-striped">
+
+                                <thead>
+                                    <tr>
+                                        <th>MRN</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>LastVisit</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+        `;
+
+        $("#patientTable tbody tr").each(function () {
+
+            let row = $(this);
+
+            let rowMRN = row.find("td:eq(0)").text().trim();
+            let rowName = row.find("td:eq(1)").text().trim();
+            let rowPhone = row.find("td:eq(2)").text().trim();
+            let rowGender = row.find("td:eq(3)").text().trim();
+            let rowAge = row.find("td:eq(4)").text().trim();
+            let rowLastVisit = row.find("td:eq(5)").text().trim();
+
+            if (rowMRN !== MRN) {
+
+                hasRecords = true;
+
+                table += `
+                    <tr style="text-align:center">
+
+                        <td>${rowMRN}</td>
+                        <td>${rowName}</td>
+                        <td>${rowAge}</td>
+                        <td>${rowGender}</td>
+                        <td>${rowLastVisit}</td>
+
+                        <td>
+                            <button type="button"
+                                class="btn btn-primary btn-sm existingBtn"
+                                data-mrn="${rowMRN}"
+                                data-phone="${rowPhone}"
+                                data-name="${rowName}"
+                                data-cnic=""
+                                data-age="${rowAge}"
+                                data-gender="${rowGender}"
+                                data-address=""
+                                data-lastvisit="${rowLastVisit}">
+                                Select
+                            </button>
+                        </td>
+
+                    </tr>
+                `;
+            }
+        });
+
+        table += `
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        `;
+
+        if (hasRecords) {
+            $("#existingPatientsWrapper").show();
+            $("#existingPatientsContainer").html(table);
+        } else {
+            $("#existingPatientsWrapper").hide();
+            $("#existingPatientsContainer").html("");
+        }
+    }
+
+
+    // ================================
+    // EXISTING PATIENT SELECT BUTTON
+    // ================================
+        $(document).on("click", ".existingBtn", function () {
+
+        let btn = $(this);
+
+        $("#MRN").val(btn.data("mrn"));
+
+        $("#PhoneNo").val(btn.data("phone")).trigger('change');
+
+        $("#PName").val(btn.data("name"));
+        $("#CNIC").val(btn.data("cnic"));
+        $("#Age").val(btn.data("age"));
+        $("#Gender").val(btn.data("gender"));
+        $("#Address").val(btn.data("address"));
+        $("#LastVisit").val(btn.data("lastvisit"));
+
+        $("#IsExistingPatient").val("true");
+    });
+
+
+    // ================================
+    // SEARCH FILTER
+    // ================================
+    $(document).on("keyup", "#searchBox", function () {
+
+        var value = $(this).val().toLowerCase();
+
+        $(this)
+            .closest(".box-body")
+            .find("tbody tr")
+            .filter(function () {
+
+                $(this).toggle(
+                    $(this).text().toLowerCase().indexOf(value) > -1
+                );
+
+            });
+    });
+
+
+    // ================================
+    // OPEN CREATE MODAL
+    // ================================
+    function openCreate(phone = '') {
+
+        $.get('/Patient/Create?popup=true&phone=' + phone, function (data) {
+
+            $("#modalContent").html(data);
+            $("#appModal").modal("show");
+
+        });
+    }
+
+</script>
+
+
+@*     <script>
+
+        // ================================
+        // SELECT PATIENT (modal se main form fill + table build)
+        // ================================
+        function selectPatient(
+            MRN,
+            phone,
+            name,
+            cnic,
+            age,
+            gender,
+            address,
+            LastVisit
+        ) {
+
+            // fill main form
+            $("#MRN").val(MRN);
+
+            let option = new Option(phone, phone, true, true);
+
+            $("#PhoneNo")
+                .append(option)
+                .trigger('change');
+
+            $("#PName").val(name);
+            $("#CNIC").val(cnic);
+            $("#Age").val(age);
+            $("#Gender").val(gender);
+            $("#Address").val(address);
+            $("#LastVisit").val(LastVisit);
+
+            // close modal
+            $("#appModal").modal("hide");
+
+            // =========================
+            // BUILD EXISTING PATIENTS TABLE
+            // =========================
+            let hasRecords = false;
+
+            let table = `
+            <section class="content-header">
+                <div class="row">
+                    <div class="col-md-auto">
+                        <div class="box box-shadow" style="padding:15px;">
+
+                            <div class="box-body">
+
+                                <input type="text" id="searchBox"
+                                       placeholder="Search patient..."
+                                       class="form-control form-control-sm mb-2"
+                                       style="width:200px;" />
+
+                                <table class="table table-bordered table-striped">
+
+                                    <thead>
+                                        <tr>
+                                            <th>MRN</th>
+                                            <th>Name</th>
+                                            <th>Age</th>
+                                            <th>Gender</th>
+                                            <th>LastVisit</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+            `;
+
+            $("#patientTable tbody tr").each(function () {
+
+                let row = $(this);
+
+                let rowMRN = row.find("td:eq(0)").text().trim();
+                let rowName = row.find("td:eq(1)").text().trim();
+                let rowPhone = row.find("td:eq(2)").text().trim();
+                let rowGender = row.find("td:eq(3)").text().trim();
+                let rowAge = row.find("td:eq(4)").text().trim();
+                let rowLastVisit = row.find("td:eq(5)").text().trim();
+
+                if (rowMRN !== MRN) {
+
+                    hasRecords = true;
+
+                    table += `
+                        <tr style="text-align:center">
+
+                            <td>${rowMRN}</td>
+                            <td>${rowName}</td>
+                            <td>${rowAge}</td>
+                            <td>${rowGender}</td>
+                            <td>${rowLastVisit}</td>
+
+                            <td>
+                                <button type="button"
+                                    class="btn btn-primary btn-sm existingBtn"
+                                    data-mrn="${rowMRN}"
+                                    data-phone="${rowPhone}"
+                                    data-name="${rowName}"
+                                    data-cnic=""
+                                    data-age="${rowAge}"
+                                    data-gender="${rowGender}"
+                                    data-address=""
+                                    data-lastvisit="${rowLastVisit}">
+                                    Select
+                                </button>
+                            </td>
+
+                        </tr>
+                    `;
+                }
+            });
+
+            table += `
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            `;
+
+            if (hasRecords) {
+                $("#existingPatientsWrapper").show();
+                $("#existingPatientsContainer").html(table);
+            } else {
+                $("#existingPatientsWrapper").hide();
+                $("#existingPatientsContainer").html("");
+            }
+        }
+
+
+        // ================================
+        // EXISTING PATIENT SELECT BUTTON (FIXED)
+        // ================================
+        $(document).on("click", ".existingBtn", function () {
+
+            let btn = $(this);
+
+            $("#MRN").val(btn.data("mrn"));
+
+            let phone = btn.data("phone");
+
+            let option = new Option(phone, phone, true, true);
+
+            $("#PhoneNo")
+                .append(option)
+                .trigger('change');
+
+            $("#PName").val(btn.data("name"));
+            $("#CNIC").val(btn.data("cnic"));
+            $("#Age").val(btn.data("age"));
+            $("#Gender").val(btn.data("gender"));
+            $("#Address").val(btn.data("address"));
+            $("#LastVisit").val(btn.data("lastvisit"));
+        });
+
+
+        // ================================
+        // SEARCH FILTER (FIXED OUTSIDE)
+        // ================================
+        $(document).on("keyup", "#searchBox", function () {
+
+            var value = $(this).val().toLowerCase();
+
+            $(this)
+                .closest(".box-body")
+                .find("tbody tr")
+                .filter(function () {
+
+                    $(this).toggle(
+                        $(this).text().toLowerCase().indexOf(value) > -1
+                    );
+
+                });
+        });
+
+
+        // ================================
+        // OPEN CREATE MODAL
+        // ================================
+        function openCreate(phone = '') {
+
+            $.get('/Patient/Create?popup=true&phone=' + phone, function (data) {
+
+                $("#modalContent").html(data);
+                $("#appModal").modal("show");
+
+            });
+        }
+
+    </script> *@

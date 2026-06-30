@@ -1,0 +1,42 @@
+﻿@model Hospital.Shared.Models.Role
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Add Role</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">New Role</h3>
+                </div>
+                <div class="box-body" style="padding:25px;">
+                    <form asp-action="Create" method="post">
+                        <div class="form-group">
+                            <label>Role Name <span class="text-danger">*</span></label>
+                            <input asp-for="RoleName" class="form-control"
+                                   placeholder="e.g. Pharmacist" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"
+                                      placeholder="e.g. Manages pharmacy and dispenses medicines"></textarea>
+                        </div>
+                        <div style="display:flex; gap:10px; margin-top:20px;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Save
+                            </button>
+                            <a asp-action="Index" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

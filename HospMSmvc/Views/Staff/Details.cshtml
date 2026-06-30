@@ -1,0 +1,70 @@
+﻿@model StaffMember
+@{
+    Layout = null; // popup
+}
+
+<section class="content-header" style="margin-top:0; padding-top:0px;">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary box-solid">
+               @*  <div class="box-header with-border">
+                    <h3 class="box-title">Staff Details</h3>
+                </div> *@
+                <div class="box-body" style="background-color:whitesmoke;">
+                
+                     
+                    <!-- Nav tabs -->
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="active">
+                            <a href="#basic" data-toggle="tab">Basic Info</a>
+                        </li>
+                        <li>
+                            <a href="#professional" data-toggle="tab">Professional Info</a>
+                        </li>
+                        <li>
+                            <a href="#contact" data-toggle="tab">Contact Info</a>
+                        </li>
+                    </ul>
+
+                    <!-- Tab panes -->
+                    <div class="tab-content" style="padding-top:15px;">
+                        <!-- Basic Info -->
+                        <div class="tab-pane active" id="basic">
+                            <p><b>Name:</b> @Model.Name</p>
+                            <p><b>CNIC:</b> @Model.CNIC</p>
+                            <p><b>Gender:</b> @Model.Gender</p>
+                            <p><b>Age:</b> @Model.Age</p>
+                            <button class="btn btn-warning"
+                                    onclick="openModal('Edit Basic Info', '/Staff/EditBasic/@Model.Id', 'StaffForm')">
+                                Edit
+                            </button>
+                        </div>
+
+                        <!-- Professional Info -->
+                        <div class="tab-pane" id="professional">
+                            <p><b>Designation:</b> @Model.Designation</p>
+                            <p><b>Qualification:</b> @Model.Qualification</p>
+                            <p><b>Joining Date:</b> @Model.JoiningDate?.ToString("dd MMM yyyy")</p>
+                            <button class="btn btn-warning"
+                                    onclick="openModal('Edit Professional Info', '/Staff/EditProfessional/@Model.Id', 'StaffForm')">
+                                Edit
+                            </button>
+                        </div>
+
+                        <!-- Contact Info -->
+                        <div class="tab-pane" id="contact">
+                            <p><b>Phone:</b> @Model.PhoneNo</p>
+                            <p><b>Email:</b> @Model.Email</p>
+                            <p><b>Address:</b> @Model.Address</p>
+                            <button class="btn btn-warning"
+                                    onclick="openModal('Edit Contact Info', '/Staff/EditContact/@Model.Id', 'StaffForm')">
+                                Edit
+                            </button>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+</section>

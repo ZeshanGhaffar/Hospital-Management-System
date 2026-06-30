@@ -1,0 +1,155 @@
+﻿@model List<Hospital.Shared.ViewModels.User.UserListVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>User Management</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">User List</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Create" class="btn btn-success btn-sm">
+                            <i class="fa fa-plus"></i> Add User
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Doctor/Staff</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var u in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@u.UserLoginName</strong></td>
+                                        <td>@u.Email</td>
+                                        <td>
+                                            @if (u.Role == "Admin")
+                                            {
+                                                <span class="label label-danger">Admin</span>
+                                            }
+                                            else if (u.Role == "Doctor")
+                                            {
+                                                <span class="label label-primary">Doctor</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-info">@u.Role</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (u.DoctorId > 0)
+                                            {
+                                                <span class="label label-success">
+                                                    Doctor #@u.DoctorId
+                                                </span>
+                                            }
+                                            else if (u.StaffId > 0)
+                                            {
+                                                <span class="label label-warning">
+                                                    Staff #@u.StaffId
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (u.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                        <td>@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                                        <td>
+                                            <form asp-action="ToggleStatus"
+                                                  asp-route-id="@u.Id"
+                                                  method="post"
+                                                  style="display:inline;">
+                                                <button type="submit"
+                                                        class="btn btn-xs @(u.IsActive ? "btn-warning" : "btn-success")">
+                                                    @(u.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+                                            <button onclick="deleteUser(@u.Id, '@u.UserLoginName')"
+                                                    class="btn btn-danger btn-xs">
+                                                <i class="fa fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        No users found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function deleteUser(id, name) {
+            $("#modalTitle").text("Delete User");
+            $("#modalContent").html(`
+                <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+                    Kya aap <strong>${name}</strong> delete karna chahte hain?
+                </div>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-danger" onclick="doDeleteUser(${id})">
+                        <i class="fa fa-trash"></i> Confirm Delete
+                    </button>
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                </div>
+            `);
+            $("#appModal").modal("show");
+        }
+
+        function doDeleteUser(id) {
+            $.ajax({
+                url: `/User/Delete/${id}`,
+                type: "POST",
+                success: function () {
+                    $("#appModal").modal("hide");
+                    location.reload();
+                },
+                error: function () { alert("Delete failed."); }
+            });
+        }
+    </script>
+}

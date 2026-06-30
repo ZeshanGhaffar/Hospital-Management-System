@@ -1,0 +1,60 @@
+﻿@model List<Hospital.Shared.Models.Nurse>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-end mb-2">
+
+   @*  <a href="javascript:void(0);" class="btn btn-primary"
+       onclick="openModal('Nurse Create', '/Nurse/Create', 'NurseForm')">
+        ➕ Add Nurse
+    </a> *@
+</div>
+
+
+<section class="content-header">
+    <h3>Nurse List</h3>
+</section>
+
+<section class="content">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>CNIC</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Shift</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                foreach (var nurse in Model)
+                {
+                    <tr>
+                        <td>@nurse.Name</td>
+                        <td>@nurse.CNIC</td>
+                        <td>@nurse.PhoneNo</td>
+                        <td>@nurse.Email</td>
+                        <td>@nurse.Department</td>
+                        <td>@nurse.ShiftTiming</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@nurse.Id" class="btn btn-info btn-xs">Details</a>
+                            <a asp-action="Edit" asp-route-id="@nurse.Id" class="btn btn-warning btn-xs">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@nurse.Id" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="7" class="text-center">No nurses found.</td></tr>
+            }
+        </tbody>
+    </table>
+</section>

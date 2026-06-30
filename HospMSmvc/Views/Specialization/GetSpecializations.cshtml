@@ -1,0 +1,63 @@
+﻿@model List<Hospital.Shared.Models.Specialization>
+
+@{
+    Layout = null;   // IMPORTANT (modal ke liye must)
+    var patientId = ViewBag.PatientId;
+}
+
+<!-- Hidden Patient Id -->
+<input type="hidden" id="PatientId" value="@patientId" />
+
+<div class="box box-primary">
+
+    <div class="box-header with-border">
+        <h4 class="box-title">Assign Specialization</h4>
+    </div>
+
+    <div class="box-body">
+
+        <!-- Specialization Dropdown -->
+        <div class="form-group">
+            <label>Select Specialization</label>
+
+            <select id="SpecializationId" class="form-control">
+                <option value="">-- Select Specialization --</option>
+
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <option value="@item.Id">
+                            @item.Name
+                        </option>
+                    }
+                }
+                else
+                {
+                    <option disabled>No Specialization Found</option>
+                }
+            </select>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="box-footer text-right">
+
+        <button type="button"
+                class="btn btn-default"
+                data-dismiss="modal">
+            Cancel
+        </button>
+
+        <button type="button"
+                class="btn btn-success"
+                onclick="saveSpecialization()">
+            Save
+        </button>
+
+    </div>
+
+</div>
+

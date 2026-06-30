@@ -1,0 +1,105 @@
+﻿@model List<Hospital.Shared.Models.Role>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Role Management</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Roles</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Create" class="btn btn-success btn-sm">
+                            <i class="fa fa-plus"></i> Add Role
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Role Name</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var r in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@r.RoleName</strong></td>
+                                        <td>@(r.Description ?? "-")</td>
+                                        <td>
+                                            <a asp-action="Edit" asp-route-id="@r.Id"
+                                               class="btn btn-primary btn-xs">
+                                                <i class="fa fa-pencil"></i> Edit
+                                            </a>
+                                            <button onclick="deleteRole(@r.Id, '@r.RoleName')"
+                                                    class="btn btn-danger btn-xs">
+                                                <i class="fa fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">
+                                        No roles found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function deleteRole(id, name) {
+            $("#modalTitle").text("Delete Role");
+            $("#modalContent").html(`
+                <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+                    Kya aap <strong>${name}</strong> role delete karna chahte hain?
+                </div>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-danger" onclick="doDeleteRole(${id})">
+                        <i class="fa fa-trash"></i> Confirm Delete
+                    </button>
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                </div>
+            `);
+            $("#appModal").modal("show");
+        }
+
+        function doDeleteRole(id) {
+            $.ajax({
+                url: `/Role/Delete/${id}`,
+                type: "POST",
+                success: function () {
+                    $("#appModal").modal("hide");
+                    location.reload();
+                },
+                error: function (xhr) {
+                    alert("❌ " + xhr.responseText);
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,1389 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorScheduleVM
+
+<a href="c:\users\bzu_a\source\repos\jwtauth\hospmsmvc\views\schedule\details.cshtml"></a>
+
+@{
+    ViewData["Title"] = "Create Doctor Schedule";
+}
+
+
+
+<a href="c:\users\bzu_a\source\repos\jwtauth\hospmsmvc\views\schedule\index.cshtml"></a>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<a href="c:\users\bzu_a\source\repos\jwtauth\hospmsmvc\views\schedule\doctorschedules.cshtml"></a>
+
+<link rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css" />
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-slider/11.0.2/css/bootstrap-slider.min.css" />
+
+<!-- ===================== -->
+<!-- SCRIPTS ORDER FIX -->
+<!-- ===================== -->
+<!-- 1. jQuery FIRST -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<!-- 2. Bootstrap Slider -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-slider/11.0.2/bootstrap-slider.min.js"></script>
+
+<!-- 3. Flatpickr (NO jQuery dependency) -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
+
+<style>
+
+    body {
+    background: #f5f5f5;
+    /* light gray */
+    }
+
+    .schedule-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-top: 20px;
+    }
+
+    .section-title {
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: #337ab7;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    }
+
+    .week-day {
+    margin-bottom: 10px;
+    }
+
+    /* ====================== */
+
+    .month-calendar-wrapper {
+    width: 280px; /* chhota fixed width */
+    float: left; /* left corner par fix */
+    margin: 10px; /* thoda spacing */
+    background-color: #fff; /* clean background */
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    padding: 10px;
+    }
+
+    .month-calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+    margin-bottom: 6px;
+    }
+
+    .month-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    }
+
+    .day-box {
+    text-align: center;
+    font-size: 11px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    padding: 4px;
+    background-color: #fafafa;
+    }
+
+
+    /* ====================== */
+
+    .day-box {
+    width: 60px;
+    height: 60px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    background: #fafafa;
+    }
+
+    .day-box input {
+    position: absolute;
+    opacity: 0;
+    }
+
+    .day-box span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    font-weight: bold;
+    }
+
+    .day-box input:checked + span {
+    background: #337ab7;
+    color: white;
+    }
+
+    .slider.slider-horizontal {
+    width: 100% !important;
+    }
+
+    .slider-track {
+    height: 10px !important;
+    }
+
+    .slider-selection {
+    background: #3c8dbc !important;
+    }
+
+    .slider-handle {
+    background: #222 !important;
+    }
+
+    .time-preview {
+    background: #f7f7f7;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 5px;
+    text-align: center;
+    margin-top: 15px;
+    }
+
+    .time-label {
+    font-size: 20px;
+    font-weight: bold;
+    color: #337ab7;
+    }
+
+    .time-btn.btn-warning {
+    background-color: orange !important;
+    border-color: orange !important;
+    color: white !important;
+    }
+
+</style>
+
+
+
+
+<div class="container">
+
+    <div class="row">
+
+        <div class="col-md-12">
+
+            <div class="schedule-panel">
+
+                <h2>
+                    Doctor Schedule Management
+                </h2>
+
+                <hr />
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <form asp-action="@(Model != null && Model.Id > 0 ? "Edit" : "CreateSchedule")" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" id="ExistingScheduleJson"
+                           value='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ScheduleDetails))' />
+
+                    <input type="hidden" asp-for="IsActive" />
+
+                    <input type="hidden" id="CustomDayTimesJson" name="CustomDayTimesJson" />
+                          
+                    <!-- DOCTOR -->
+
+                    <div class="form-group">
+
+                        <label>Select Doctor</label>
+
+                        <select asp-for="DoctorId" class="form-control">
+
+                            <option value="">
+                                Select Doctor
+                            </option>
+
+                            @foreach (var doc in ViewBag.Doctors)
+                            {
+                                <option value="@doc.Id">
+                                    @doc.Name
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <!-- SCHEDULE NAME -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Schedule Name
+                        </label>
+                        <input asp-for="Name" class="form-control" />
+                    </div>
+
+                    <!-- SCHEDULE TYPE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Schedule Type
+                        </label>
+
+                        <select asp-for="ScheduleType" class="form-control" id="scheduleType">
+                            <option value="1">Weekly</option>
+                            <option value="2">Arbitrary</option>
+                            <option value="3">Monthly</option>
+                        </select>
+                    </div>
+
+                    <!-- WEEKLY -->
+
+                    <div id="weeklyDiv" style="display:none">
+
+                        <div class="section-title">
+                            Weekly Days
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Monday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="1" />
+
+                                        Monday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="1"
+                                            data-dayname="Monday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Tuesday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="2" />
+
+                                        Tuesday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="2"
+                                            data-dayname="Tuesday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Wednesday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="3" />
+
+                                        Wednesday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="3"
+                                            data-dayname="Wednesday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Thursday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="4" />
+
+                                        Thursday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="4"
+                                            data-dayname="Thursday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Friday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="5" />
+
+                                        Friday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="5"
+                                            data-dayname="Friday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Saturday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="6" />
+
+                                        Saturday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="6"
+                                            data-dayname="Saturday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Sunday -->
+                            <div class="col-md-3 week-day">
+
+                                <div style="display:flex;
+                                    align-items:center;
+                                    gap:10px;">
+
+                                    <label style="margin:0;">
+
+                                        <input type="checkbox"
+                                               name="SelectedDays"
+                                               value="7" />
+
+                                        Sunday
+
+                                    </label>
+
+                                    <button type="button"
+                                            class="btn btn-primary btn-xs time-btn"
+                                            data-dayid="7"
+                                            data-dayname="Sunday">
+
+                                        <i class="glyphicon glyphicon-time"></i>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    
+                    <!-- CUSTOM DATE -->
+
+                    <div id="customDateDiv" style="display:none">
+
+                        <div class="section-title">
+                            Arbitrary Dates
+                        </div>
+
+                        <button type="button" class="btn btn-success btn-sm" id="addDateBtn">
+                            + Add Date
+                        </button>
+
+                        <br /><br />
+
+                        <div id="dateContainer"></div>
+
+                        <!-- Hidden field for API -->
+                        <input type="hidden" id="CustomDatesJson" name="CustomDatesJson" />
+
+                    </div>
+
+                    <!-- MONTHLY -->
+
+                    <div id="monthlyDiv" style="display:none">
+
+                        <div class="month-calendar-wrapper">
+
+                            <div class="section-title text-center">
+
+                                @ViewBag.MonthName
+
+                            </div>
+
+                            <!-- WEEK HEADER -->
+
+                            <div class="month-calendar-header">
+
+                                <div>Mon</div>
+                                <div>Tue</div>
+                                <div>Wed</div>
+                                <div>Thu</div>
+                                <div>Fri</div>
+                                <div>Sat</div>
+                                <div>Sun</div>
+
+                            </div>
+
+                            <!-- CALENDAR -->
+
+                            <div class="month-calendar">
+
+                                <!-- EMPTY BOXES -->
+                                @for (int i = 0; i < ViewBag.StartOffset; i++)
+                                {
+                                    <div></div>
+                                }
+
+                                <!-- REAL DAYS -->
+                                @for (int i = 1; i <= ViewBag.DaysInMonth; i++)
+                                {
+                                    <label class="day-box">
+
+                                        <input type="checkbox"
+                                               name="SelectedMonthDays"
+                                               value="@i" />
+
+                                        <span>@i</span>
+
+                                    </label>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <div style="clear:both;"></div>
+
+                        <!-- LAST DAYS -->
+
+                        <div class="checkbox">
+
+                            <label>
+
+                                <input asp-for="IsLastDaysOfMonth" type="checkbox" />
+                                      
+                                Include Last N Days of Month
+
+                            </label>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Select Last Days Count</label>
+
+                            <select asp-for="LastDaysCount"
+                                    class="form-control">
+
+                                <option value="">
+                                    Select Days
+                                </option>
+
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    <option value="@i">
+                                        Last @i Day@(i > 1 ? "s" : "")
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+
+
+                    <!-- TIME RANGE -->
+
+                    <div class="section-title">
+                        Doctor Time Range
+                    </div>
+
+                    <div class="form-group">
+
+                        <input id="timeRange" type="text" />
+                    </div>
+
+                    <!-- TIME PREVIEW -->
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+
+                            <div class="time-preview">
+
+                                <div>
+                                    Start Time
+                                </div>
+
+                                <div class="time-label" id="startPreview">
+
+                                    09:00 AM
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="time-preview">
+
+                                <div>
+                                    End Time
+                                </div>
+
+                                <div class="time-label"
+                                     id="endPreview">
+
+                                    05:00 PM
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- HIDDEN INPUTS -->
+
+                    <input asp-for="StartTime" id="StartTime" type="hidden" />
+
+                    <input asp-for="EndTime" id="EndTime" type="hidden" />
+
+                    <br />
+
+                    <!-- Break Management -->
+
+                    <hr />
+
+                    <h4>Break Management</h4>
+
+                    <button type="button"
+                            id="addBreakBtn"
+                            class="btn btn-success">
+
+                        + Add Break
+
+                    </button>
+
+                    <br />
+                    <br />
+
+                    <div id="breakContainer"></div>
+
+                    <input type="hidden"
+                           id="BreaksJson"
+                           name="BreaksJson" />
+
+
+
+
+                    <!-- SLOT -->
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+
+                                <label>
+                                    Slot Duration
+                                </label>
+
+                                <select asp-for="SlotDurationMinutes"
+                                        class="form-control">
+
+                                    <option value="10">
+                                        10 Minutes
+                                    </option>
+
+                                    <option value="15">
+                                        15 Minutes
+                                    </option>
+
+                                    <option value="20">
+                                        20 Minutes
+                                    </option>
+
+                                    <option value="30">
+                                        30 Minutes
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+
+                                <label>
+                                    Max Patients Per Slot
+                                </label>
+
+                                <input asp-for="MaxPatientsPerSlot" type="number" class="form-control" value="1" />
+                                   
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <button type="submit"
+                            class="btn btn-primary btn-lg">
+
+                        Save Schedule
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function ()
+    {
+
+    $("#timeRange").slider({
+    min: 0,
+    max: 24,
+    step: 1,
+    value: [9, 17],
+    tooltip: 'always'
+    });
+
+    $("#dayTimeRange").slider({
+    min: 0,
+    max: 24,
+    step: 1,
+    value: [9, 17],
+    tooltip: 'always'
+    });
+
+    function formatTime(hour)
+    {
+    let h = Math.floor(hour);
+    let ampm = h >= 12 ? 'PM' : 'AM';
+    let displayHour = h % 12;
+
+    if (displayHour === 0)
+    displayHour = 12;
+
+    return displayHour + ":00 " + ampm;
+    }
+
+    function convertTo24Hour(hour)
+    {
+    let h = Math.floor(hour);
+
+    if (h >= 24)
+    h = 23;
+
+    return (h < 10 ? "0" + h : h) + ":00:00";
+    }
+
+    function updateTime(values)
+    {
+    $("#startPreview").html(formatTime(values[0]));
+    $("#endPreview").html(formatTime(values[1]));
+
+    $("#StartTime").val(convertTo24Hour(values[0]));
+    $("#EndTime").val(convertTo24Hour(values[1]));
+    }
+
+    function updateModalPreview(values)
+    {
+    $("#modalStartPreview").text(formatTime(values[0]));
+    $("#modalEndPreview").text(formatTime(values[1]));
+    }
+
+    $("#timeRange").on("slide", function (e)
+    {
+    updateTime(e.value);
+    });
+
+    $("#dayTimeRange").on("slide", function (e)
+    {
+    updateModalPreview(e.value);
+    });
+
+    $("#scheduleType").change(function ()
+    {
+
+    $("#weeklyDiv,#customDateDiv,#monthlyDiv").hide();
+
+    if (this.value == "1")
+    $("#weeklyDiv").show();
+
+    if (this.value == "2")
+    $("#customDateDiv").show();
+
+    if (this.value == "3")
+    $("#monthlyDiv").show();
+
+    });
+
+    // =========================
+    // WEEKLY TIME STORAGE
+    // =========================
+
+    var customDayTimes = {};
+    var currentDayId = 0;
+    var currentDateRow = null;
+
+    $(".time-btn").click(function ()
+    {
+
+    currentDateRow = null;
+
+    currentDayId = $(this).data("dayid");
+
+    let saved = customDayTimes[currentDayId];
+
+    let start = saved ? saved.StartHour : 9;
+    let end = saved ? saved.EndHour : 17;
+
+    $("#dayTimeRange").slider("setValue", [start, end]);
+
+    updateModalPreview([start, end]);
+
+    $("#timeModal").modal("show");
+
+    });
+
+    $(document).on("click", ".set-date-time-btn", function ()
+    {
+
+    currentDayId = 0;
+
+    currentDateRow = $(this).closest(".date-row");
+
+    $("#dayTimeRange").slider("setValue", [9, 17]);
+
+    updateModalPreview([9, 17]);
+
+    $("#timeModal").modal("show");
+
+    });
+
+    $("#saveDayTime").click(function ()
+    {
+
+    let values = $("#dayTimeRange").slider('getValue');
+
+    let startStr = convertTo24Hour(values[0]);
+    let endStr = convertTo24Hour(values[1]);
+
+    if (currentDayId !== 0)
+    {
+
+    customDayTimes[currentDayId] =
+    {
+    Start: startStr,
+    End: endStr,
+    StartHour: values[0],
+    EndHour: values[1]
+    };
+
+    $('.time-btn[data-dayid="' + currentDayId + '"]')
+    .removeClass("btn-primary")
+    .addClass("btn-warning");
+
+    }
+
+    if (currentDateRow)
+    {
+
+    currentDateRow.find(".start-input").val(startStr);
+    currentDateRow.find(".end-input").val(endStr);
+
+    currentDateRow.find(".selected-time").html(
+    formatTime(values[0]) + " - " + formatTime(values[1])
+    );
+
+    }
+
+    $("#timeModal").modal("hide");
+
+    });
+
+    // =========================
+    // ADD CUSTOM DATE
+    // =========================
+
+    $("#addDateBtn").click(function ()
+    {
+
+    $("#dateContainer").append(`
+    <div class="row date-row" style="margin-bottom:10px">
+
+    <div class="col-md-4">
+    <input type="date"
+    class="form-control date-input" />
+    </div>
+
+    <div class="col-md-4">
+
+    <button type="button"
+    class="btn btn-info set-date-time-btn">
+
+    Set Time
+
+    </button>
+
+    <div class="selected-time"
+    style="margin-top:5px;font-weight:bold;">
+
+    09:00 AM - 05:00 PM
+
+    </div>
+
+    <input type="hidden"
+    class="start-input" />
+
+    <input type="hidden"
+    class="end-input" />
+
+    </div>
+
+    <div class="col-md-2">
+
+    <button type="button"
+    class="btn btn-danger removeRow">
+
+    X
+
+    </button>
+
+    </div>
+
+    </div>
+    `);
+
+    });
+
+    $(document).on("click", ".removeRow", function ()
+    {
+    $(this).closest(".date-row").remove();
+    });
+
+    // new
+
+
+    // =========================
+    // BREAKS
+    // =========================
+
+    $("#addBreakBtn").click(function ()
+    {
+    $("#breakContainer").append(`
+
+    <div class="row break-row"
+    style="margin-bottom:10px">
+
+    <div class="col-md-3">
+
+    <input type="text"
+    class="form-control break-name"
+    placeholder="Lunch Break" />
+
+    </div>
+
+    <div class="col-md-3">
+
+    <input type="time"
+    class="form-control break-start" />
+
+    </div>
+
+    <div class="col-md-3">
+
+    <input type="time"
+    class="form-control break-end" />
+
+    </div>
+
+    <div class="col-md-2">
+
+    <button type="button"
+    class="btn btn-danger remove-break">
+
+    X
+
+    </button>
+
+    </div>
+
+    </div>
+
+    `);
+    });
+
+    $(document).on(
+    "click",
+    ".remove-break",
+    function ()
+    {
+    $(this)
+    .closest(".break-row")
+    .remove();
+    });
+
+    // =========================
+    // FORM SUBMIT
+    // =========================
+
+    $("form").submit(function ()
+    {
+    if (!$("#StartTime").val())
+    {
+    $("#StartTime").val("09:00:00");
+    }
+    if (!$("#EndTime").val())
+    {
+    $("#EndTime").val("17:00:00");
+    }
+
+    // =========================
+    // WEEKLY TIMES
+    // =========================
+    $("#CustomDayTimesJson")
+    .val(JSON.stringify(customDayTimes));
+
+    // =========================
+    // CUSTOM DATES
+    // =========================
+    let arbitraryList = [];
+
+    $(".date-row").each(function ()
+    {
+    let date = $(this).find(".date-input").val();
+    let start = $(this).find(".start-input").val();
+    let end = $(this).find(".end-input").val();
+
+    if (date && start && end)
+    {
+    arbitraryList.push({
+    Date: date,
+    Time:
+    {
+    Start: start,
+    End: end
+    }
+    });
+    }
+    });
+
+    $("#CustomDatesJson")
+    .val(JSON.stringify(arbitraryList));
+
+    // =========================
+    // BREAKS
+    // =========================
+    let breaks = [];
+
+    $(".break-row").each(function ()
+    {
+    let name = $(this).find(".break-name").val();
+    let start = $(this).find(".break-start").val();
+    let end = $(this).find(".break-end").val();
+
+    if (name && start && end)
+    {
+    breaks.push({
+    Name: name,
+    Start: start,
+    End: end
+    });
+    }
+    });
+
+    $("#BreaksJson")
+    .val(JSON.stringify(breaks));
+
+    console.log("Breaks JSON:");
+    console.log($("#BreaksJson").val());
+   
+    });
+
+
+
+
+    // =========================================
+    // EDIT PAGE EXISTING DATA LOAD
+    // =========================================
+
+    var scheduleDetails =
+    @Html.Raw(Json.Serialize(Model.ScheduleDetails));
+
+    console.log("EDIT DATA:", scheduleDetails);
+
+    if (scheduleDetails && scheduleDetails.length > 0)
+    {
+
+    // =========================
+    // SHOW CORRECT TYPE
+    // =========================
+
+    $("#scheduleType")
+    .val("@Model.ScheduleType")
+    .trigger("change");
+
+
+
+    // =========================
+    // GLOBAL TIME
+    // =========================
+
+    let firstItem = scheduleDetails[0];
+
+    if (firstItem.startTime && firstItem.endTime)
+    {
+
+    let startHour =
+    parseInt(firstItem.startTime.split(':')[0]);
+
+    let endHour =
+    parseInt(firstItem.endTime.split(':')[0]);
+
+    $("#timeRange")
+    .slider("setValue", [startHour, endHour]);
+
+    updateTime([startHour, endHour]);
+
+    }
+
+
+
+    // =========================
+    // WEEKLY
+    // =========================
+
+    scheduleDetails.forEach(function (item)
+    {
+
+    if (item.dayOfWeek)
+    {
+
+    $('input[name="SelectedDays"][value="' + item.dayOfWeek + '"]')
+    .prop("checked", true);
+
+    let startHour =
+    parseInt(item.startTime.split(':')[0]);
+
+    let endHour =
+    parseInt(item.endTime.split(':')[0]);
+
+    customDayTimes[item.dayOfWeek] =
+    {
+    Start: item.startTime,
+    End: item.endTime,
+    StartHour: startHour,
+    EndHour: endHour
+    };
+
+    $('.time-btn[data-dayid="' + item.dayOfWeek + '"]')
+    .removeClass("btn-primary")
+    .addClass("btn-warning");
+
+    }
+
+    });
+
+
+
+    // =========================
+    // MONTHLY
+    // =========================
+
+    scheduleDetails.forEach(function (item)
+    {
+
+    if (item.dayOfMonth)
+    {
+
+    $('input[name="SelectedMonthDays"][value="' + item.dayOfMonth + '"]')
+    .prop("checked", true);
+
+    }
+
+    });
+
+
+
+    // =========================
+    // CUSTOM DATES
+    // =========================
+
+    scheduleDetails.forEach(function (item)
+    {
+
+    if (item.customDate)
+    {
+
+    let dateOnly =
+    item.customDate.split('T')[0];
+
+    let startHour =
+    parseInt(item.startTime.split(':')[0]);
+
+    let endHour =
+    parseInt(item.endTime.split(':')[0]);
+
+    $("#dateContainer").append(`
+
+    <div class="row date-row" style="margin-bottom:10px">
+
+    <div class="col-md-4">
+
+    <input type="date"
+    class="form-control date-input"
+    value="${dateOnly}" />
+
+    </div>
+
+    <div class="col-md-4">
+
+    <button type="button"
+    class="btn btn-warning set-date-time-btn">
+
+    Set Time
+
+    </button>
+
+    <div class="selected-time"
+    style="margin-top:5px;font-weight:bold;">
+
+    ${formatTime(startHour)}
+    -
+    ${formatTime(endHour)}
+
+    </div>
+
+    <input type="hidden"
+    class="start-input"
+    value="${item.startTime}" />
+
+    <input type="hidden"
+    class="end-input"
+    value="${item.endTime}" />
+
+    </div>
+
+    <div class="col-md-2">
+
+    <button type="button"
+    class="btn btn-danger removeRow">
+
+    X
+
+    </button>
+
+    </div>
+
+    </div>
+
+    `);
+
+    }
+
+    });
+
+    }
+
+    });
+</script>
+
+
+@* //start modal of Doctor timing,Day custom timings, time range *@
+
+<div class="modal fade"
+     id="timeModal"
+     tabindex="-1"
+     role="dialog">
+
+    <div class="modal-dialog"
+         role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header bg-primary">
+
+                <button type="button"
+                        class="close"
+                        data-dismiss="modal">
+
+                    &times;
+
+                </button>
+
+                <h4 class="modal-title">
+
+                    <span id="selectedDayName"></span>
+                    Custom Timing
+
+                </h4>
+
+            </div>
+
+            <div class="modal-body">
+
+                <label>Select Time Range</label>
+
+                <input id="dayTimeRange" type="text" />
+                      <hr />
+
+                <div style="margin-bottom:10px;">
+                    <strong>Selected Time:</strong>
+                    <span id="modalStartPreview">09:00 AM</span>
+                    -
+                    <span id="modalEndPreview">05:00 PM</span>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-success"
+                        id="saveDayTime">
+
+                    Save Time
+
+                </button>
+
+                <button type="button"
+                        class="btn btn-default"
+                        data-dismiss="modal">
+
+                    Close
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@* //end modal of time range *@
+

@@ -1,0 +1,219 @@
+﻿@model HospMSmvc.DTO.AppointmentResponseVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Appointment Confirmed</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+
+            <!-- Success Message -->
+            <div class="alert alert-success" style="text-align:center;">
+                <i class="fa fa-check-circle fa-2x"></i>
+                <h4>Appointment Successfully Booked!</h4>
+            </div>
+
+            <!-- Token Slip -->
+            <div class="box box-primary" id="tokenSlip">
+                <div class="box-header with-border" style="text-align:center; background:#3c8dbc;">
+                    <h2 style="color:white; margin:0;">
+                        TOKEN # @Model.TokenNumber
+                    </h2>
+                </div>
+
+                <div class="box-body" style="padding:25px;">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th style="width:200px;">Patient Name</th>
+                            <td>@Model.PatientName</td>
+                        </tr>
+                        <tr>
+                            <th>Age / Gender</th>
+                            <td>@Model.Age years / @Model.Gender</td>
+                        </tr>
+                        <tr>
+                            <th>Doctor</th>
+                            <td>
+                                @Model.DoctorName
+                                (@(Model.Specialization ?? "General Physician"))
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Appointment Date & Time</th>
+                            <td><strong>@Model.AppointmentTime</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Booked On</th>
+                            <td>@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                        </tr>
+                    </table>
+
+                    <div class="alert alert-info" style="margin-top:15px;">
+                        <i class="fa fa-info-circle"></i>
+                        Please wait in the lobby. Your token number will be called.
+                    </div>
+                </div>
+
+                <div class="box-footer" style="text-align:center;">
+                    <button type="button" class="btn btn-success" onclick="window.print()">
+                        <i class="fa fa-print"></i> Print Token
+                    </button>
+                    <a asp-controller="Appointment" asp-action="Index" class="btn btn-default">
+                        <i class="fa fa-list"></i> Back to Appointments
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    @@media print {
+        .main-header, .main-sidebar, .content-header, .box-footer, .alert-success {
+            display: none !important;
+        }
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* ----------------------------------------------------- *@
+
+@* @model HospMSmvc.DTO.AppointmentResponseVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Appointment & Prescription Summary</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Appointment Details</h3>
+                </div>
+
+                <div class="box-body" style="padding:25px; background-color:#fff;">
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th>Patient</th>
+                            <td>@Model.PatientName (@Model.Gender, @Model.Age years)</td>
+                        </tr>
+
+                        <tr>
+                            <th>Doctor</th>
+                            <td>
+                                @Model.DoctorName
+                                (@(Model.Specialization ?? "General Physician"))
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Specialization</th>
+                            <td>@Model.Specialization</td>
+                        </tr>
+
+                        <tr>
+                            <th>Appointment Time</th>
+                            <td>
+                                @Model.AppointmentTime <br />
+                                Max Patients: @Model.MaxPatients
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Token Number</th>
+                            <td>@Model.TokenNumber</td>
+                        </tr>
+
+                        <tr>
+                            <th>Created At</th>
+                            <td>@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                        </tr>
+
+                    </table>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="row" style="margin-top:30px;">
+                    <!-- Left Column: Prescription -->
+                    <div class="col-md-6">
+                        <h4 style="border-bottom:2px solid #3c8dbc;">Prescription</h4>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Dosage</th>
+                                    <th>Instructions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Paracetamol 250mg</td>     // HARDCODED
+                                    <td>1 tsp</td>
+                                    <td>Take 3 times daily for fever</td>
+                                </tr>
+                                <tr>
+                                    <td>Salbutamol Nebulizer</td> // HARDCODED
+                                    <td>2 puffs</td>
+                                    <td>Use as needed for wheezing</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Right Column: Doctor Advice -->
+                    <div class="col-md-6">
+                        <h4 style="border-bottom:2px solid #3c8dbc;">Doctor’s Advice / Tests</h4>
+                        <ul style="font-size:15px; line-height:1.8;">
+                            <li>Complete Blood Count (CBC)</li> // HARDCODED
+                            <li>Chest X-Ray</li>                // HARDCODED
+                            <li>Drink plenty of fluids</li>
+                            <li>Rest at home</li>
+                            <li>Follow-up after 7 days</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Signature -->
+                <div style="margin-top:40px; text-align:right;">
+                    <strong>Dr. @Model.DoctorName</strong><br />
+                    <span style="font-style:italic;">Signature</span>
+                </div>
+
+                <!-- Print Button -->
+                <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+                    <button type="button" class="btn btn-success" onclick="window.print()">Print Preview</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+ *@

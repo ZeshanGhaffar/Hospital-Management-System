@@ -1,0 +1,420 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.PatientDetailVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    // int doctorId = ViewBag.DoctorId;
+}
+
+<section class="content-header">
+    <h3>Patient Detail & Prescription</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+
+            <!-- Patient Info -->
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-user"></i>
+                        @Model.PatientName — Token: @Model.TokenNumber
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-bordered">
+                                <tr><th>MRN</th><td>@Model.MRN</td></tr>
+                                <tr><th>Age</th><td>@Model.Age years</td></tr>
+                                <tr><th>Gender</th><td>@Model.Gender</td></tr>
+                                <tr><th>Phone</th><td>@Model.Phone</td></tr>
+                                <tr><th>Slot</th><td>@Model.SlotTime</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Symptoms</th>
+                                    <td>@(Model.Symptoms ?? "Not entered")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* <!-- Vitals -->
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-heartbeat"></i> Vitals
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row text-center">
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-red">
+                                    <i class="fa fa-thermometer"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Temp</span>
+                                    <span class="info-box-number">
+                                        @(Model.Temperature?.ToString("F1") ?? "-") °F
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-pink">
+                                    <i class="fa fa-heartbeat"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Pulse</span>
+                                    <span class="info-box-number">
+                                        @(Model.Pulse?.ToString() ?? "-") bpm
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-blue">
+                                    <i class="fa fa-tachometer"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">BP</span>
+                                    <span class="info-box-number">
+                                        @(Model.SystolicBP?.ToString() ?? "-") /
+                                        @(Model.DiastolicBP?.ToString() ?? "-")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-green">
+                                    <i class="fa fa-flask"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Sugar</span>
+                                    <span class="info-box-number">
+                                        @(Model.SugarLevel?.ToString() ?? "-") mg/dL
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-yellow">
+                                    <i class="fa fa-balance-scale"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Weight</span>
+                                    <span class="info-box-number">
+                                        @(Model.Weight?.ToString() ?? "-") kg
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="info-box">
+                                <span class="info-box-icon bg-purple">
+                                    <i class="fa fa-wind"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Respiratory</span>
+                                    <span class="info-box-number">
+                                        @(Model.Respiratory?.ToString() ?? "-") /min
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> *@
+
+
+            <!-- Vitals -->
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-heartbeat"></i> Vitals
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <div class="small-box bg-red" style="padding:10px; text-align:center;">
+                                <div style="font-size:13px; font-weight:bold;">Temperature</div>
+                                <div style="font-size:20px; font-weight:bold;">
+                                    @(Model.Temperature?.ToString("F1") ?? "-") °F
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small-box bg-gray" style="padding:10px; text-align:center;">
+                                <div style="font-size:13px; font-weight:bold;">Pulse</div>
+                                <div style="font-size:20px; font-weight:bold;">
+                                    @(Model.Pulse?.ToString() ?? "-") bpm
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small-box bg-blue" style="padding:10px; text-align:center;">
+                                <div style="font-size:13px; font-weight:bold;">Blood Pressure</div>
+                                <div style="font-size:20px; font-weight:bold;">
+                                    @(Model.SystolicBP?.ToString() ?? "-") /
+                                    @(Model.DiastolicBP?.ToString() ?? "-")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small-box bg-green" style="padding:10px; text-align:center;">
+                                <div style="font-size:13px; font-weight:bold;">Sugar Level</div>
+                                <div style="font-size:20px; font-weight:bold;">
+                                    @(Model.SugarLevel?.ToString() ?? "-") mg/dL
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small-box bg-yellow" style="padding:10px; text-align:center;">
+                                <div style="font-size:13px; font-weight:bold;">Weight</div>
+                                <div style="font-size:20px; font-weight:bold;">
+                                    @(Model.Weight?.ToString() ?? "-") kg
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small-box bg-purple" style="padding:10px; text-align:center;">
+                                <div style="font-size:13px; font-weight:bold;">Respiratory</div>
+                                <div style="font-size:20px; font-weight:bold;">
+                                    @(Model.Respiratory?.ToString() ?? "-") /min
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+           @*  new *@
+
+            <!-- ✅ DIAGNOSIS SECTION — Prescription se pehle -->
+
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-search"></i> Diagnosis
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Reason / Chief Complaint</label>
+                                <input type="text" id="diagReason" class="form-control"
+                                       placeholder="e.g. Fever and headache"
+                                       value="@(Model.Symptoms ?? "")" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Diagnosis Type</label>
+                                <input type="text" id="diagType" class="form-control"
+                                       placeholder="e.g. Viral Infection" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Severity</label>
+                                <select id="diagSeverity" class="form-control">
+                                    <option value="Mild">Mild</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="Severe">Severe</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Detailed Notes</label>
+                                <textarea id="diagDetails" class="form-control" rows="3"
+                                          placeholder="Doctor's detailed observation..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription -->
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-file-medical"></i> Prescription
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <button type="button"
+                                class="btn btn-success btn-sm"
+                                onclick="addMedicineRow()">
+                            <i class="fa fa-plus"></i> Add Medicine
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <table class="table table-bordered" id="medicineTable">
+                        <thead>
+                            <tr>
+                                <th>Med Type</th>
+                                <th>Medicine Name</th>
+                                <th>Instructions</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicineBody">
+                            <!-- Rows yahan add hongi -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="box-footer">
+                    <button type="button"
+                            class="btn btn-primary"
+                            onclick="savePrescription()">
+                        <i class="fa fa-save"></i> Save Prescription
+                    </button>
+                    <a asp-action="Dashboard" class="btn btn-default">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@section Scripts
+{
+    <script>
+
+        var appointmentId = @Model.AppointmentId;
+        var visitId = @(Model.VisitId ?? 0);
+        var vitalId = @(Model.VitalId ?? 0);
+        
+        var doctorId = @Model.DoctorId;
+
+        // ✅ Pehli row already add karo
+        $(document).ready(function () 
+        {
+            addMedicineRow();
+        });
+
+        function addMedicineRow() 
+        {
+            var row = `
+                <tr>
+                    <td>
+                        <select class="form-control med-type">
+                            <option value="Tablet">Tablet</option>
+                            <option value="Syrup">Syrup</option>
+                            <option value="Injection">Injection</option>
+                            <option value="Capsule">Capsule</option>
+                            <option value="Drop">Drop</option>
+                            <option value="Cream">Cream</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text"
+                               class="form-control med-name"
+                               placeholder="e.g. Paracetamol 500mg" />
+                    </td>
+                    <td>
+                        <input type="text"
+                               class="form-control med-instructions"
+                               placeholder="e.g. 1 tab 3 times daily" />
+                    </td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-danger btn-xs"
+                                onclick="removeRow(this)">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            $("#medicineBody").append(row);
+        }
+
+        function removeRow(btn) {
+            $(btn).closest("tr").remove();
+        }
+
+                function savePrescription() {
+            var medicines = [];
+
+            $("#medicineBody tr").each(function () {
+                var name = $(this).find(".med-name").val().trim();
+                if (name) {
+                    medicines.push({
+                        medType: $(this).find(".med-type").val(),
+                        medicineName: name,
+                        instructions: $(this).find(".med-instructions").val()
+                    });
+                }
+            });
+
+            if (medicines.length === 0) {
+                alert("❌ Kam az kam ek medicine add karo!");
+                return;
+            }
+
+            // ✅ Step 1 — Diagnosis save karo pehle
+            var diagnosisData = {
+                appointmentId: appointmentId,
+                reason: $("#diagReason").val(),
+                diagnosisType: $("#diagType").val(),
+                severity: $("#diagSeverity").val(),
+                details: $("#diagDetails").val()
+            };
+
+            $.ajax({
+                url: '/Doctor/SaveDiagnosis',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(diagnosisData),
+                success: function () {
+
+                    // ✅ Step 2 — Phir Prescription save karo
+                    var data = {
+                        appointmentId: appointmentId,
+                        visitId: visitId,
+                        doctorId: doctorId,
+                        vitalId: vitalId,
+                        medicines: medicines
+                    };
+
+                    $.ajax({
+                        url: '/Doctor/SavePrescription',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(data),
+                        success: function (prescriptionId) {
+                            // alert("✅ Diagnosis & Prescription saved successfully!");
+                            window.location.href = '/Doctor/PrintPrescription?prescriptionId=' + prescriptionId;
+                        },
+                        error: function () {
+                            alert("❌ Prescription save failed.");
+                        }
+                    });
+                },
+                error: function () {
+                    alert("❌ Diagnosis save failed.");
+                }
+            });
+        }
+    </script>
+}

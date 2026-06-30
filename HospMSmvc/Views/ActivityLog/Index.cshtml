@@ -1,0 +1,82 @@
+﻿@model List<Hospital.Shared.ViewModels.User.ActivityLogVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>User Activity Log</h3>
+    <small>Last 200 activities</small>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-history"></i> Activity Log
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                                <th>Entity</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var log in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@log.UserName</strong></td>
+                                        <td>
+                                            <span class="label label-info">@log.Role</span>
+                                        </td>
+                                        <td>
+                                            @if (log.ActionType == "Created")
+                                            {
+                                                <span class="label label-success">@log.ActionType</span>
+                                            }
+                                            else if (log.ActionType == "Deleted")
+                                            {
+                                                <span class="label label-danger">@log.ActionType</span>
+                                            }
+                                            else if (log.ActionType == "Updated")
+                                            {
+                                                <span class="label label-warning">@log.ActionType</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">@log.ActionType</span>
+                                            }
+                                        </td>
+                                        <td>@log.EntityName</td>
+                                        <td>@log.Timestamp.ToString("dd MMM yyyy hh:mm tt")</td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        No activity logs found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

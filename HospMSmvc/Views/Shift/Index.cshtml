@@ -1,0 +1,118 @@
+﻿@model List<Hospital.Shared.Models.Shift>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Shift Management</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Shifts</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Create" class="btn btn-success btn-sm">
+                            <i class="fa fa-plus"></i> Add Shift
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Shift Name</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var s in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@s.ShiftName</strong></td>
+                                        <td>@DateTime.Today.Add(s.StartTime).ToString("hh:mm tt")</td>
+                                        <td>@DateTime.Today.Add(s.EndTime).ToString("hh:mm tt")</td>
+                                        <td>
+                                            @if (s.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-primary btn-xs">
+                                                <i class="fa fa-pencil"></i> Edit
+
+                                            </a>
+                                            <button onclick="deleteShift(@s.Id, '@s.ShiftName')" class="btn btn-danger btn-xs">
+                                                <i class="fa fa-trash"></i> Delete
+
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        No shifts found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function deleteShift(id, name) {
+            $("#modalTitle").text("Delete Shift");
+            $("#modalContent").html(`
+                <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+                    Kya aap <strong>${name}</strong> shift delete karna chahte hain?
+                </div>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-danger" onclick="doDeleteShift(${id})">
+                        <i class="fa fa-trash"></i> Confirm Delete
+                    </button>
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                </div>
+            `);
+            $("#appModal").modal("show");
+        }
+
+        function doDeleteShift(id) {
+            $.ajax({
+                url: `/Shift/Delete/${id}`,
+                type: "POST",
+                success: function () {
+                    $("#appModal").modal("hide");
+                    location.reload();
+                },
+                error: function (xhr) {
+                    alert("❌ " + xhr.responseText);
+                }
+            });
+        }
+    </script>
+}

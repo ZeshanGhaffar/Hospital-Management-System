@@ -1,0 +1,477 @@
+﻿@model Hospital.Shared.Models.Patient
+
+@{
+    var isPopup = ViewBag.IsPopup != null && (bool)ViewBag.IsPopup;
+
+    if (isPopup)
+    {
+        Layout = null;
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+}
+
+<section class="content-header">
+
+    <h2>
+        Patient Registration
+    </h2>
+
+</section>
+
+
+<section class="content">
+
+    <div class="row">
+
+        <div class="col-md-10 col-md-offset-1">
+
+            <div class="box box-primary">
+
+                <!-- Header -->
+                <div class="box-header with-border">
+
+                    <h3 class="box-title">
+                        Patient Registration Form
+                    </h3>
+
+                </div>
+
+
+                <!-- Body -->
+                <div class="box-body"
+                     style="padding:25px; background-color:#fff;">
+
+                    <form id="patientForm"
+                          asp-action="Create"
+                          asp-controller="Patient"
+                          method="post">
+
+                        <input type="hidden" id="IsExistingPatient" value="false" />
+
+                        <input type="hidden"
+                               name="popup"
+                               value="@isPopup" />
+
+
+                        <!-- ROW 1 -->
+                        <div class="row">
+
+                            <!-- Phone Number -->
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label asp-for="PhoneNo"></label>
+
+                                    @if (isPopup)
+                                    {
+                                        <!-- SIMPLE INPUT FOR MODAL -->
+
+                                        <input asp-for="PhoneNo"
+                                               id="PhoneNo"
+                                               class="form-control"
+                                               placeholder="Enter Phone Number" />
+                                    }
+                                    else
+                                    {
+                                        <!-- SELECT2 FOR MAIN PAGE -->
+
+                                        <select asp-for="PhoneNo"
+                                                id="PhoneNo"
+                                                name="PhoneNo"
+                                                class="form-control"
+                                                style="width:100%;">
+
+                                            <option value="">
+                                                Enter or Select Phone Number
+                                            </option>
+
+                                        </select>
+                                    }
+
+                                    <span asp-validation-for="PhoneNo"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- MRN -->
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label asp-for="MRN"></label>
+
+                                    <div class="input-group">
+
+                                        <div class="input-group-addon">
+                                            <i class="fa fa-user"></i>
+                                        </div>
+
+                                        <input asp-for="MRN"
+                                               class="form-control"
+                                               placeholder="Auto Generated" />
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- ROW 2 -->
+                        <div class="row">
+
+                            <!-- Patient Name -->
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label asp-for="PName"></label>
+
+                                    <div class="input-group">
+
+                                        <div class="input-group-addon">
+                                            <i class="fa fa-user"></i>
+                                        </div>
+
+                                        <input asp-for="PName"
+                                               class="form-control"
+                                               placeholder="Enter Full Name"
+                                               autofocus />
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- CNIC -->
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label asp-for="CNIC"></label>
+
+                                    <div class="input-group">
+
+                                        <div class="input-group-addon">
+                                            <i class="fa fa-id-card"></i>
+                                        </div>
+
+                                        <input asp-for="CNIC"
+                                               class="form-control"
+                                               placeholder="35202-1234567-8" />
+
+                                    </div>
+
+                                    <span asp-validation-for="CNIC"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- ROW 3 -->
+                        <div class="row">
+
+                            <!-- Age -->
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label asp-for="Age"></label>
+
+                                    <div class="input-group">
+
+                                        <div class="input-group-addon">
+                                            <i class="fa fa-hashtag"></i>
+                                        </div>
+
+                                        <input asp-for="Age"
+                                               class="form-control"
+                                               placeholder="Enter Age" />
+
+                                    </div>
+
+                                    <span asp-validation-for="Age"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Gender -->
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label asp-for="Gender"></label>
+
+                                    <div class="input-group">
+
+                                        <div class="input-group-addon">
+                                            <i class="fa fa-venus-mars"></i>
+                                        </div>
+
+                                        <select asp-for="Gender"
+                                                class="form-control">
+
+                                            <option value="">
+                                                -- Select Gender --
+                                            </option>
+
+                                            <option value="Male">
+                                                Male
+                                            </option>
+
+                                            <option value="Female">
+                                                Female
+                                            </option>
+
+                                            <option value="Transgender">
+                                                Transgender
+                                            </option>
+
+                                            <option value="Other">
+                                                Prefer not to say
+                                            </option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <span asp-validation-for="Gender"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- ROW 4 -->
+                        <div class="row">
+
+                            <!-- Address -->
+                            <div class="col-md-12">
+
+                                <div class="form-group">
+
+                                    <label asp-for="Address"></label>
+
+                                    <div class="input-group">
+
+                                        <div class="input-group-addon">
+                                            <i class="fa fa-home"></i>
+                                        </div>
+
+                                        <input asp-for="Address"
+                                               class="form-control"
+                                               placeholder="House #12, Model Town, Lahore" />
+
+                                    </div>
+
+                                    <span asp-validation-for="Address"
+                                          class="text-danger"></span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ✅ Message placeholder -->
+                        <div id="formMessage"></div>
+
+                        <!-- FOOTER BUTTONS -->
+                        <div style="margin-top:20px;
+                            display:flex;
+                            justify-content:flex-end;">
+
+                            <button type="submit" class="btn btn-primary" style="margin-right:10px;">
+                                Save
+                            </button>
+                              
+                            @if (!isPopup)
+                            {
+                                @* <a asp-action="Create"
+                                   class="btn btn-default">
+
+                                    Patient List
+
+                                </a> *@
+                            }
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    
+
+
+    <!-- Existing Patients Table -->
+    <div class="row"
+         style="margin-top:20px;">
+
+        <div class="col-md-10 col-md-offset-1">
+
+            <div id="existingPatientsWrapper"
+                 style="display:none;">
+
+                <div class="box box-info">
+
+                    <div class="box-header with-border">
+
+                        <h3 class="box-title">
+                            Existing Patients Against Same Phone Number
+                        </h3>
+
+                    </div>
+
+                    <div class="box-body">
+
+                        <div id="existingPatientsContainer"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- Specialization Modal -->
+<div class="modal fade"
+     id="specializationModal"
+     tabindex="-1"
+     role="dialog">
+
+    <div class="modal-dialog modal-lg" role="document">
+
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Problem Domain
+                </h5>
+
+                <button type="button"
+                        class="close"
+                        data-dismiss="modal">
+
+                    <span>&times;</span>
+
+                </button>
+
+            </div>
+
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+
+                <!-- Hidden PatientId -->
+                <input type="hidden" id="SelectedPatientId" />
+                       
+
+
+                <!-- Specialization Dropdown -->
+                <div class="form-group">
+
+                    <label for="SpecializationId">
+                        Specialization
+                    </label>
+
+                    <select id="SpecializationId" class="form-control">
+                            
+
+                        <option value="">
+                            -- Select Specialization --
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Doctor Schedule Table -->
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped"
+                           id="doctorScheduleTable">
+
+                        <thead class="thead-dark">
+
+                            <tr>
+
+                                <th>Doctor</th>
+
+                                <th>Date</th>
+
+                                <th>Start Time</th>
+
+                                <th>End Time</th>
+
+                                <th>Slot Duration</th>
+
+                                <th>Max Patients</th>
+
+                                <th>Availability</th>
+
+                                <th>Schedule Type</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+

@@ -1,0 +1,164 @@
+﻿@model HospMSmvc.DTO.AppointmentVM
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var groupedSlots = Model.AvailableSlots.GroupBy(s => s.SlotDate.ToString("dd MMM yyyy")).ToList();
+}
+
+<section class="content-header">
+    <h3>Book Appointment</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+
+                <!-- Header -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">Select Doctor's Available Slot</h3>
+                </div>
+
+                <!-- Body -->
+                <div class="box-body" style="padding:25px; background-color:#fff;">
+
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Patient</th>
+                            <td>@Model.PatientName</td>
+                        </tr>
+                        <tr>
+                            <th>Doctor</th>
+                            <td>@Model.DoctorName</td>
+                        </tr>
+                        <tr>
+                            <th>Specialization</th>
+                            <td>@Model.Specialization</td>
+                        </tr>
+                        <tr>
+                            <th>Appointment Time</th>
+                            <td>
+                                @Model.AppointmentTime <br />
+                               @*  Max Patients: @Model.MaxPatients *@
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Token Number</th>
+                            <td>@Model.TokenNumber</td>
+                        </tr>
+                    </table>
+
+                    <!-- SLOT SELECTION SECTION -->
+                    <h4>Select Slot</h4>
+
+                    <!-- Date Tabs -->
+                    <div style="margin-bottom:15px;">
+                        @foreach (var group in groupedSlots)
+                        {
+                            <button type="button"
+                                    class="btn btn-default date-tab-btn"
+                                    style="margin-right:5px; margin-bottom:5px;"
+                                    onclick="showDateSlots('@group.Key', this)">
+                                @group.Key
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Slots grouped by date -->
+                    @foreach (var group in groupedSlots)
+                    {
+                        <div class="date-slot-group"
+                             id="group_@group.Key.Replace(" ", "_")"
+                             style="display:none;">
+                            <div class="row">
+                                @foreach (var slot in group)
+                                {
+                                    <div class="col-md-3" style="margin-bottom:10px;">
+                                        <button type="button"
+                                                class="btn btn-info btn-block slot-btn"
+                                                onclick="selectSlot(@slot.ScheduleDetailId,
+                                            '@slot.SlotStart.ToString("yyyy-MM-ddTHH:mm:ss")',
+                                            '@slot.SlotEnd.ToString("yyyy-MM-ddTHH:mm:ss")',
+                                            this)">
+                                            <strong>@slot.DisplayDate</strong><br />
+                                            @slot.DisplayStartTime - @slot.DisplayEndTime
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <form asp-action="Create" asp-controller="Appointment" method="post">
+                        <input type="hidden" asp-for="DoctorId" />
+                        <input type="hidden" asp-for="PatientId" />
+                        <input type="hidden" id="SelectedScheduleDetailId" name="SelectedScheduleDetailId" />
+                        <input type="hidden" asp-for="AppointmentDate" />
+                        <input type="hidden" id="SelectedSlotStart" name="SlotStartTime" />
+                        <input type="hidden" id="SelectedSlotEnd" name="SlotEndTime" />
+
+                        <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary" style="margin-right:5px;">
+                                Confirm Appointment
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+
+        // Pehli date automatically show karo
+        document.addEventListener("DOMContentLoaded", function () {
+            var firstGroup = document.querySelector(".date-slot-group");
+            if (firstGroup) firstGroup.style.display = "block";
+
+            var firstBtn = document.querySelector(".date-tab-btn");
+            if (firstBtn) {
+                firstBtn.classList.remove("btn-default");
+                firstBtn.classList.add("btn-primary");
+            }
+        });
+
+        function showDateSlots(dateKey, btn) 
+        {
+            // Sab groups hide karo
+            document.querySelectorAll(".date-slot-group").forEach(function (el) 
+            {
+                el.style.display = "none";
+            });
+
+            // Sab tabs reset karo
+            document.querySelectorAll(".date-tab-btn").forEach(function (b) 
+            {
+                b.classList.remove("btn-primary");
+                b.classList.add("btn-default");
+            });
+
+            // Selected group show karo
+            var key = dateKey.replace(/ /g, "_");
+            var group = document.getElementById("group_" + key);
+            if (group) group.style.display = "block";
+
+            // Selected tab active karo
+            btn.classList.remove("btn-default");
+            btn.classList.add("btn-primary");
+        }
+
+        function selectSlot(scheduleDetailId, slotStart, slotEnd, button) 
+        {
+            $("#SelectedScheduleDetailId").val(scheduleDetailId);
+            $("#SelectedSlotStart").val(slotStart);
+            $("#SelectedSlotEnd").val(slotEnd);
+
+            $(".slot-btn").removeClass("btn-success").addClass("btn-info");
+            $(button).removeClass("btn-info").addClass("btn-success");
+        }
+
+    </script>
+}

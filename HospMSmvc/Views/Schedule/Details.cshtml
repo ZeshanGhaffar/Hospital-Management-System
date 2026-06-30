@@ -1,0 +1,486 @@
+﻿@model HospMSmvc.ViewModels.ScheduleDetailsVM
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+
+    <h2>
+        Schedule Details
+    </h2>
+
+</section>
+
+
+<section class="content">
+
+    <!-- TOP INFO -->
+    <div class="row">
+
+        <div class="col-md-3">
+
+            <div class="info-box">
+
+                <span class="info-box-icon bg-aqua">
+                    <i class="fa fa-user-md"></i>
+                </span>
+
+                <div class="info-box-content">
+
+                    <span class="info-box-text">
+                        Doctor
+                    </span>
+
+                    <span class="info-box-number">
+                        @Model.DoctorName
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="info-box">
+
+                <span class="info-box-icon bg-green">
+                    <i class="fa fa-calendar"></i>
+                </span>
+
+                <div class="info-box-content">
+
+                    <span class="info-box-text">
+                        Schedule
+                    </span>
+
+                    <span class="info-box-number">
+                        @Model.ScheduleName
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="info-box">
+
+                <span class="info-box-icon bg-yellow">
+                    <i class="fa fa-clock-o"></i>
+                </span>
+
+                <div class="info-box-content">
+
+                    <span class="info-box-text">
+                        Shift
+                    </span>
+
+                    <span class="info-box-number">
+                        @Model.Shift
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="info-box">
+
+                <span class="info-box-icon bg-red">
+                    <i class="fa fa-bed"></i>
+                </span>
+
+                <div class="info-box-content">
+
+                    <span class="info-box-text">
+                        Room
+                    </span>
+
+                    <span class="info-box-number">
+                        @Model.RoomNo
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- DOCTOR INFO -->
+    <div class="box box-primary">
+
+        <div class="box-header with-border">
+
+            <h3 class="box-title">
+                Doctor Information
+            </h3>
+
+        </div>
+
+        <div class="box-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <strong>Doctor Name:</strong>
+                    @Model.DoctorName
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Specialization:</strong>
+                    @Model.Specialization
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Phone:</strong>
+                    @Model.PhoneNo
+                </div>
+
+            </div>
+
+            <br />
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <strong>Consultation Fee:</strong>
+                    Rs. @Model.ConsultationFee
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Schedule Type:</strong>
+                    @Model.ScheduleType
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Status:</strong>
+
+                    @if (Model.IsActive)
+                    {
+                        <span class="label label-success">
+                            Active
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="label label-danger">
+                            Inactive
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- APPOINTMENT STATS -->
+    <div class="row">
+
+        <div class="col-md-3">
+
+            <div class="small-box bg-green">
+
+                <div class="inner">
+
+                    <h3>@Model.TotalSlots</h3>
+
+                    <p>Total Slots</p>
+
+                </div>
+
+                <div class="icon">
+                    <i class="fa fa-calendar-check-o"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="small-box bg-aqua">
+
+                <div class="inner">
+
+                    <h3>@Model.BookedAppointments</h3>
+
+                    <p>Booked</p>
+
+                </div>
+
+                <div class="icon">
+                    <i class="fa fa-user"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="small-box bg-yellow">
+
+                <div class="inner">
+
+                    <h3>@Model.RemainingSlots</h3>
+
+                    <p>Remaining</p>
+
+                </div>
+
+                <div class="icon">
+                    <i class="fa fa-clock-o"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="small-box bg-red">
+
+                <div class="inner">
+
+                    <h3>@Model.CancelledAppointments</h3>
+
+                    <p>Cancelled</p>
+
+                </div>
+
+                <div class="icon">
+                    <i class="fa fa-times"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ALL SCHEDULES MERGED -->
+    <div class="box box-info">
+
+        <div class="box-header with-border">
+            <h3 class="box-title">
+                Doctor Availability Schedule
+            </h3>
+        </div>
+
+        <div class="box-body table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Slot Duration</th>
+                        <th>Max Patients</th>
+                        <th>Availability</th>
+                        <th>Schedule Type</th>
+                        <th>Breaks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @{
+                        var mergedSchedules = new List<dynamic>();
+
+                        foreach (var item in Model.ScheduleDetails)
+                        {
+                            DateTime? actualDate = null;
+                            string scheduleType = "";
+
+                            // =========================
+                            // WEEKLY
+                            // =========================
+                            if (item.DayOfWeek != null)
+                            {
+                                var baseDate = DateTime.Today;
+                                var targetDay = (DayOfWeek)item.DayOfWeek.Value;
+
+                                int daysUntil =
+                                    ((int)targetDay - (int)baseDate.DayOfWeek + 7) % 7;
+
+                                actualDate = baseDate.AddDays(daysUntil);
+                                scheduleType = "Weekly";
+                            }
+
+                            // =========================
+                            // MONTHLY
+                            // =========================
+                            else if (item.DayOfMonth != null)
+                            {
+                                try
+                                {
+                                    actualDate = new DateTime(
+                                        DateTime.Today.Year,
+                                        DateTime.Today.Month,
+                                        item.DayOfMonth.Value
+                                    );
+
+                                    if (actualDate < DateTime.Today)
+                                        actualDate = actualDate.Value.AddMonths(1);
+                                }
+                                catch
+                                {
+                                    actualDate = null;
+                                }
+
+                                scheduleType = "Monthly";
+                            }
+
+                            // =========================
+                            // CUSTOM
+                            // =========================
+                            else if (item.CustomDate != null)
+                            {
+                                actualDate = item.CustomDate.Value.Date;
+                                scheduleType = "Custom";
+                            }
+
+                            // =========================
+                            // ONLY FUTURE DATES
+                            // =========================
+                            if (actualDate != null &&
+                                actualDate.Value.Date >= DateTime.Today)
+                            {
+                                mergedSchedules.Add(new
+                                {
+                                    Date = actualDate.Value,
+                                    item.StartTime,
+                                    item.EndTime,
+                                    item.SlotDurationMinutes,
+                                    item.MaxPatientsPerSlot,
+                                    item.IsAvailable,
+                                    ScheduleType = scheduleType,
+
+                                    ScheduleBreaks = item.ScheduleBreaks
+                                });
+                            }
+                        }
+
+                        mergedSchedules = mergedSchedules
+                            .OrderBy(s => s.Date)
+                            .ThenBy(s => s.StartTime)
+                            .ToList();
+                    }
+
+                    @foreach (var item in mergedSchedules)
+                    {
+                        <tr>
+
+                            <td>@item.Date.ToString("dd-MMM-yyyy")</td>
+
+                            <td>@(item.StartTime?.ToString("hh:mm tt"))</td>
+
+                            <td>@(item.EndTime?.ToString("hh:mm tt"))</td>
+
+                            <td>@item.SlotDurationMinutes Min</td>
+
+                            <td>@item.MaxPatientsPerSlot</td>
+
+                            <td>
+                                @if (item.IsAvailable)
+                                {
+                                    <span class="label label-success">Available</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">Unavailable</span>
+                                }
+                            </td>
+
+                            <td>@item.ScheduleType</td>
+
+                            <!-- ⭐ BREAKS COLUMN FIXED -->
+                            <td>
+                                @if (item.ScheduleBreaks != null && item.ScheduleBreaks.Count > 0)
+                                {
+                                    foreach (var br in item.ScheduleBreaks)
+                                    {
+                                        <div style="color:red;font-size:12px;">
+                                            🕒 @br.Name :
+                                            @br.Start - @br.End
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span style="color:gray;">No Breaks</span>
+                                }
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    
+
+    <!-- ACTION BUTTONS -->
+    <div style="display:flex;
+        justify-content:flex-end;
+        margin-top:20px;">
+@* 
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning" style="margin-right:10px;">
+            Edit Schedule
+
+        </a> *@
+
+        <a class="btn btn-danger"
+           style="margin-right:10px;">
+
+            Disable
+
+        </a>
+
+         <button class="btn btn-success"
+                style="margin-right:10px;"
+                onclick="window.print();">
+
+            Print
+
+        </button> 
+
+        <a asp-action="Index" asp-controller="Doctor"
+           class="btn btn-default">
+
+            Back To List
+
+        </a>
+
+    </div>
+
+</section>

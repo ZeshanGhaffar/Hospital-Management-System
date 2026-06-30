@@ -1,0 +1,297 @@
+﻿@model List<Hospital.Shared.Models.Schedule>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h2>
+        Doctor Schedule Management
+    </h2>
+
+    <div class="d-flex justify-content-between align-items-center"
+         style="display:flex; justify-content:flex-end;">
+
+        <a asp-action="CreateSchedule"
+           class="btn btn-primary">
+
+            + Add Schedule
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<section class="content">
+
+    <!-- SEARCH FILTERS -->
+    <div class="box box-primary">
+
+        <div class="box-header">
+            <h3 class="box-title">
+                Search Filters
+            </h3>
+        </div>
+
+        <div class="box-body">
+
+            <div class="row">
+
+                <!-- Search Doctor -->
+                <div class="col-md-3">
+
+                    <input type="text"
+                           id="searchDoctor"
+                           class="form-control"
+                           placeholder="Search Doctor..." />
+
+                </div>
+
+
+                <!-- Schedule Type -->
+                <div class="col-md-2">
+
+                    <select id="scheduleType"
+                            class="form-control">
+
+                        <option value="">All Types</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="arbitrary">Arbitrary</option>
+                        <option value="monthly">Monthly</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Search Button -->
+                <div class="col-md-2">
+
+                    <button id="searchBtn"
+                            class="btn btn-success">
+
+                        Search
+
+                    </button>
+
+                    <a asp-controller="Schedule"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        Refresh
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TABLE -->
+    <div class="box box-info">
+
+        <div class="box-header">
+
+            <h3 class="box-title">
+                Schedule List
+            </h3>
+
+        </div>
+
+        <div class="box-body table-responsive">
+
+            <table id="scheduleTable"
+                   class="table table-bordered table-striped">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Doctor</th>
+                        <th>Schedule Name</th>
+                        <th>Type</th>
+                        <th>Total Slots</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th width="140">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@item.Id</td>
+
+                            <td>
+                                @item.Doctor?.Name
+                            </td>
+
+                            <td>
+                                @item.Name
+                            </td>
+                            <td>
+
+                                @(item.ScheduleType == 1 ? "Weekly" :
+                                  item.ScheduleType == 2 ? "Arbitrary" :
+                                  item.ScheduleType == 3 ? "Monthly" : "Unknown")
+
+                            </td>
+
+                            <td>
+                                @item.ScheduleDetails.Count
+                            </td>
+
+                            <td>
+
+                                @if (item.IsActive)
+                                {
+                                    <span class="label label-success">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">
+                                        Inactive
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+                                @item.CreatedAt.ToString("dd-MMM-yyyy")
+                            </td>
+
+                            <td>
+
+                                @* <a class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-danger btn-sm">
+
+                                    Delete
+
+                                </a> *@
+
+                                @* <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+
+                                    Details
+
+                                </a> *@
+                                <div class="action-buttons" style="display:flex; flex-direction:column; gap:4px;">
+
+                                    <a asp-controller="Schedule" asp-action="DoctorSchedules"
+                                       asp-route-doctorId="@item.DoctorId"
+                                       class="btn btn-success btn-sm" style="width:100px;">
+                                        View Schedules
+                                    </a> 
+
+                                    <a asp-controller="Schedule" asp-action="History"
+                                       asp-route-doctorId="@item.DoctorId"
+                                       class="btn btn-info btn-sm" style="width:100px;">
+                                        Schedule History
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+@section Scripts
+{
+    <script>
+
+        $(document).ready(function () {
+
+            // 🔹 Search Button Filter
+            $("#searchBtn").click(function ()
+            {
+
+                var doctorSearch =
+                    $("#searchDoctor").val().toLowerCase();
+
+                var scheduleType =
+                    $("#scheduleType").val().toLowerCase();
+
+                $("#scheduleTable tbody tr").filter(function () 
+                {
+
+                    var row = $(this);
+
+                    // Doctor Column = td:eq(1)
+                    var doctorName =
+                        row.find("td:eq(1)")
+                           .text()
+                           .toLowerCase();
+
+                    // Type Column = td:eq(3)
+                    var type =
+                        row.find("td:eq(3)")
+                           .text()
+                           .toLowerCase();
+
+                    var show =
+                        doctorName.indexOf(doctorSearch) > -1 &&
+                        (scheduleType == "" ||
+                         type.indexOf(scheduleType) > -1);
+
+                    row.toggle(show);
+
+                });
+
+            });
+
+
+            // 🔹 Live Search
+            $("#searchDoctor").keyup(function ()
+            {
+
+                $("#searchBtn").click();
+
+            });
+
+
+            // 🔹 Dropdown Change Auto Filter
+            $("#scheduleType").change(function ()
+            {
+
+                $("#searchBtn").click();
+
+            });
+
+        });
+
+    </script>
+}

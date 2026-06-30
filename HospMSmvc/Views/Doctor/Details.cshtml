@@ -1,0 +1,900 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var doctor = Model.Doctor;
+}
+
+
+
+<section class="content-header">
+    <h2>
+        <i class="fa fa-user-md"></i>
+        Doctor Details
+    </h2>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+
+            <div class="box box-primary">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        Doctor Information
+                    </h3>
+                </div>
+
+                <div class="box-body">
+
+                    <!-- Tabs -->
+                    <ul class="nav nav-tabs">
+                        <li class="active">
+                            <a data-toggle="tab" href="#basic">
+                                <i class="fa fa-user"></i> Basic Info
+                            </a>
+                        </li>
+
+                        <li>
+                            <a data-toggle="tab" href="#professional">
+                                <i class="fa fa-stethoscope"></i> Professional
+                            </a>
+                        </li>
+
+                        <li>
+                            <a data-toggle="tab" href="#contact">
+                                <i class="fa fa-phone"></i> Contact
+                            </a>
+                        </li>
+
+                        <li>
+                            <a data-toggle="tab" href="#statistics">
+                                <i class="fa fa-bar-chart"></i> Statistics
+                            </a>
+                        </li>
+
+                        <li>
+                            <a data-toggle="tab" href="#audit">
+                                <i class="fa fa-history"></i> Audit
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" style="padding-top:20px;">
+
+                        <!-- ================================= -->
+                        <!-- BASIC INFO -->
+                        <!-- ================================= -->
+                        <div id="basic" class="tab-pane fade in active">
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Name</label>
+                                        <input class="form-control"
+                                               value="@doctor.Name"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>CNIC</label>
+                                        <input class="form-control"
+                                               value="@doctor.CNIC"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Gender</label>
+                                        <input class="form-control"
+                                               value="@doctor.Gender"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Age</label>
+                                        <input class="form-control"
+                                               value="@doctor.Age"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ================================= -->
+                        <!-- PROFESSIONAL INFO -->
+                        <!-- ================================= -->
+                        <div id="professional" class="tab-pane fade">
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Specialization</label>
+                                        <input class="form-control"
+                                               value="@doctor.Specialization?.Name"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>PMDC No</label>
+                                        <input class="form-control"
+                                               value="@doctor.PMDCNo"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Qualification</label>
+                                        <input class="form-control"
+                                               value="@doctor.Qualification"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Experience</label>
+                                        <input class="form-control"
+                                               value="@doctor.ExperienceYears"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Consultation Fee</label>
+                                        <input class="form-control"
+                                               value="@doctor.ConsultationFee"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Shift</label>
+                                        <input class="form-control"
+                                               value="@doctor.Shift"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Room No</label>
+                                        <input class="form-control"
+                                               value="@doctor.RoomNo"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ================================= -->
+                        <!-- CONTACT INFO -->
+                        <!-- ================================= -->
+                        <div id="contact" class="tab-pane fade">
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Phone</label>
+                                        <input class="form-control"
+                                               value="@doctor.PhoneN"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Email</label>
+                                        <input class="form-control"
+                                               value="@doctor.Email"
+                                               readonly />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label>Address</label>
+
+                                        <textarea class="form-control"
+                                                  rows="3"
+                                                  readonly>@doctor.Address</textarea>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- Static INFO -->
+                        <!-- ================================= -->
+
+                            <div id="statistics" class="tab-pane fade">
+
+                                <div class="row">
+
+                                    <div class="col-md-6">
+
+                                        <div class="box box-primary">
+                                            <div class="box-header">
+                                                <h4>Schedules</h4>
+                                            </div>
+
+                                            <div class="box-body">
+
+                                                <p>
+                                                    <strong>Total Schedules:</strong>
+                                                    @Model.TotalSchedules
+                                                </p>
+
+                                                <p>
+                                                    <strong>Active Schedules:</strong>
+                                                    @Model.ActiveSchedules
+                                                </p>
+
+                                                <p>
+                                                    <strong>Inactive Schedules:</strong>
+                                                    @Model.InactiveSchedules
+                                                </p>
+
+                                                <a asp-controller="Schedule"
+                                                   asp-action="DoctorSchedules"
+                                                   asp-route-doctorId="@doctor.Id"
+                                                   class="btn btn-primary">
+
+                                                    View Schedules
+                                                </a>
+
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-6">
+
+                                        <div class="box box-success">
+
+                                            <div class="box-header">
+                                                <h4>Appointments</h4>
+                                            </div>
+
+                                            <div class="box-body">
+
+                                                <p>
+                                                    <strong>Total Appointments:</strong>
+                                                    @Model.TotalAppointments
+                                                </p>
+
+                                                <p>
+                                                    <strong>Today's Appointments:</strong>
+                                                    @Model.TodayAppointments
+                                                </p>
+
+                                                <p>
+                                                    <strong>Upcoming Appointments:</strong>
+                                                    @Model.UpcomingAppointments
+                                                </p>
+
+                                                <p>
+                                                    <strong>Cancelled Appointments:</strong>
+                                                    @Model.CancelledAppointments
+                                                </p>
+
+                                                <a asp-controller="Appointment"
+                                                   asp-action="Index"
+                                                   class="btn btn-success">
+
+                                                    View Appointments
+                                                </a>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+
+                        <!-- ================================= -->
+                        <!-- AUDIT INFO -->
+                        <!-- ================================= -->
+                        <div id="audit" class="tab-pane fade">
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Created At</label>
+                                        <input class="form-control"
+                                               value="@doctor.CreatedAt"
+                                               readonly />
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Created By</label>
+                                        <input class="form-control"
+                                               value="@doctor.CreatedBy"
+                                               readonly />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Updated At</label>
+                                        <input class="form-control"
+                                               value="@doctor.UpdatedAt"
+                                               readonly />
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Updated By</label>
+                                        <input class="form-control"
+                                               value="@doctor.UpdatedBy"
+                                               readonly />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+
+                                    <label>Status</label>
+
+                                    <br />
+
+                                    @if (doctor.IsActive == true)
+                                    {
+                                        <span class="label label-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">
+                                            Inactive
+                                        </span>
+                                    }
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label>Availability</label>
+
+                                    <br />
+
+                                    @if (doctor.IsAvailable == true)
+                                    {
+                                        <span class="label label-primary">
+                                            Available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-warning">
+                                            Not Available
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Footer Buttons -->
+                    <hr />
+
+                    <div class="text-right">
+
+                        <a asp-action="Edit"
+                           asp-route-id="@doctor.Id"
+                           class="btn btn-primary">
+
+                            <i class="fa fa-edit"></i>
+                            Edit
+                        </a>
+
+                        <a asp-action="Index"
+                           class="btn btn-default">
+
+                            <i class="fa fa-arrow-left"></i>
+                            Back to List
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@*     @model Hospital.Shared.Models.Doctor
+
+    @{
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+
+    <section class="content-header">
+
+        <h2>
+            Doctor Registration
+        </h2>
+
+    </section>
+
+
+    <section class="content">
+
+        <div class="row">
+
+            <div class="col-md-10 col-md-offset-1">
+
+                <div class="box box-primary">
+
+                    <!-- Header -->
+                    <div class="box-header with-border">
+
+                        <h3 class="box-title">
+                            Doctor Information 
+                        </h3>
+
+                    </div>
+
+
+                    <!-- Body -->
+                    <div class="box-body" style="padding:25px;">
+
+                        <form asp-action="Create" method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- Tabs -->
+                            <ul class="nav nav-tabs" id="doctorTab" role="tablist">
+
+                                <li class="active">
+                                    <a data-toggle="tab" href="#basic">
+                                        Basic Info
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a data-toggle="tab" href="#professional">
+                                        Professional Info
+                                   @*  </a>
+                                </li>
+
+                                <li>
+                                    <a data-toggle="tab" href="#contact">
+                                        Contact Info
+                                    </a>
+                                </li>
+
+                            </ul>
+
+
+                            <!-- Tab Content -->
+                            <div class="tab-content"
+                                 style="border:1px solid #ddd;
+                                border-top:none;
+                                padding:25px;
+                                background-color:#fff;
+                                min-height:450px;">
+
+                                <!-- BASIC INFO -->
+                                <div class="tab-pane fade in active" id="basic">
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Name"></label>
+
+                                                <input asp-for="Name"
+                                                       class="form-control"
+                                                       placeholder="Enter Doctor Name" />
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="CNIC"></label>
+
+                                                <input asp-for="CNIC"
+                                                       class="form-control"
+                                                       placeholder="Enter CNIC" />
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label>
+                                                    Gender
+                                                </label>
+
+                                                <div style="margin-top:8px;">
+
+                                                    <label style="margin-right:20px;">
+
+                                                        <input type="radio"
+                                                               asp-for="Gender"
+                                                               value="Male" />
+
+                                                        Male
+
+                                                    </label>
+
+                                                    <label>
+
+                                                        <input type="radio"
+                                                               asp-for="Gender"
+                                                               value="Female" />
+
+                                                        Female
+
+                                                    </label>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Age"></label>
+
+                                                <input asp-for="Age"
+                                                       type="number"
+                                                       class="form-control"
+                                                       placeholder="Enter Age" />
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="PMDCNo"></label>
+
+                                                <input asp-for="PMDCNo"
+                                                       class="form-control"
+                                                       placeholder="Enter PMDC Number" />
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Qualification"></label>
+
+                                                <input asp-for="Qualification"
+                                                       class="form-control"
+                                                       placeholder="Enter Qualification" />
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div> *@
+
+
+
+                                <!-- PROFESSIONAL INFO -->
+                              @*   <div class="tab-pane fade" id="professional">
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Specialization"></label>
+
+                                                <select asp-for="SpecializationId"
+                                                        asp-items="ViewBag.Specializations"
+                                                        class="form-control">
+
+                                                    <option value="">
+                                                        -- Select Specialization --
+                                                    </option>
+
+                                                </select>
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="ExperienceYears"></label>
+
+                                                <input asp-for="ExperienceYears"
+                                                       type="number"
+                                                       class="form-control"
+                                                       placeholder="Enter Experience" />
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="ConsultationFee"></label>
+
+                                                <input asp-for="ConsultationFee"
+                                                       class="form-control"
+                                                       placeholder="Enter Consultation Fee" />
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Shift"></label>
+
+                                                <select asp-for="Shift"
+                                                        class="form-control">
+
+                                                    <option>Morning</option>
+                                                    <option>Evening</option>
+                                                    <option>Night</option>
+
+                                                </select>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="RoomNo"></label>
+
+                                                <input asp-for="RoomNo"
+                                                       class="form-control"
+                                                       placeholder="Enter Room Number" />
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+
+                                <!-- CONTACT INFO -->
+                                <div class="tab-pane fade" id="contact">
+
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="PhoneN"></label>
+
+                                                <input asp-for="PhoneN"
+                                                       class="form-control"
+                                                       placeholder="Enter Phone Number" />
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Email"></label>
+
+                                                <input asp-for="Email"
+                                                       class="form-control"
+                                                       placeholder="Enter Email Address" />
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="row">
+
+                                        <div class="col-md-12">
+
+                                            <div class="form-group">
+
+                                                <label asp-for="Address"></label>
+
+                                                <textarea asp-for="Address"
+                                                          class="form-control"
+                                                          rows="4"
+                                                          placeholder="Enter Full Address"></textarea>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Footer Buttons -->
+                            <div style="margin-top:20px;
+                                display:flex;
+                                justify-content:flex-end;">
+
+                                <a asp-action="Update" asp-controller="Doctor"
+                                        class="btn btn-primary"
+                                        style="margin-right:10px;">
+
+                                    Edit
+
+                                </a> 
+
+                                <a asp-action="Index"
+                                   class="btn btn-default">
+
+                                    Doctor List
+
+                                </a>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section> *@ 

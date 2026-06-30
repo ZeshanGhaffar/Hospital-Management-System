@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Hospital.Shared/Hospital.Shared.csproj" Id="284a6c58-62d2-4c14-bd60-7bc56d125635" />
+  <Project Path="HospMSmvc/HospMSmvc.csproj" Id="e50bee05-5012-4e43-9ee0-2382d0adf02b" />
+  <Project Path="JwtAuth/JwtAuth.csproj" />
+</Solution>

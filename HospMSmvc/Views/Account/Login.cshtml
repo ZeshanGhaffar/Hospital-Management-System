@@ -1,0 +1,67 @@
+﻿@model HospMSmvc.DTO.LoginRequest
+
+@{
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="login-box">
+    <div class="login-logo">
+        <a href="#"><b>Hospital Management System</b></a>
+    </div>
+
+    <div class="login-box-body">
+        <p class="login-box-msg">Sign in to start your session</p>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="UserLoginName" class="form-control" placeholder="Enter Your Name" />
+                <span class="glyphicon glyphicon-user form-control-feedback"></span>
+            </div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="Password" type="password" class="form-control" placeholder="Password" />
+                <span class="glyphicon glyphicon-lock form-control-feedback"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="checkbox icheck">
+                        <label>
+                            <input type="checkbox"> Remember Me
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-xs-4">
+                    <button type="submit" class="btn btn-primary btn-block btn-flat">
+                        Sign In
+                    </button>
+                </div>
+            </div>
+
+        </form>
+
+        <div class="social-auth-links text-center">
+            <p>- OR -</p>
+            <a href="#" class="btn btn-block btn-social btn-facebook btn-flat">
+                <i class="fa fa-facebook"></i> Sign in using Facebook
+            </a>
+            <a href="#" class="btn btn-block btn-social btn-google btn-flat">
+                <i class="fa fa-google-plus"></i> Sign in using Google+
+            </a>
+        </div>
+
+        <a href="#">I forgot my password</a>
+        <br>
+
+        <div class="text-center" style="margin-top:10px;">
+            <a asp-controller="Account" asp-action="Register">
+                Register New User
+            </a>
+        </div>
+
+    </div>
+</div>

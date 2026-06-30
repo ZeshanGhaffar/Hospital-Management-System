@@ -1,0 +1,95 @@
+﻿@model List<Hospital.Shared.ViewModels.Nurse.NurseAppointmentVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Nurse Dashboard — Today's Appointments</h3>
+    <small>@DateTime.Today.ToString("dd MMM yyyy")</small>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-calendar"></i>
+                        Today's Patient List
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Token #</th>
+                                <th>Patient</th>
+                                <th>MRN</th>
+                                <th>Doctor</th>
+                                <th>Slot Time</th>
+                                <th>Status</th>
+                                <th>Vitals</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var appt in Model)
+                                {
+                                    <tr>
+                                        <td><strong>@appt.TokenNumber</strong></td>
+                                        <td>@appt.PatientName</td>
+                                        <td>@appt.PatientMRN</td>
+                                        <td>@appt.DoctorName</td>
+                                        <td>@appt.SlotTime</td>
+                                        <td>
+                                            @if (appt.Status == "Confirmed")
+                                            {
+                                                <span class="label label-success">Confirmed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-warning">@appt.Status</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (appt.VitalsEntered)
+                                            {
+                                                <span class="label label-success">
+                                                    <i class="fa fa-check"></i> Done
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">
+                                                    <i class="fa fa-times"></i> Pending
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="EnterVitals"
+                                               asp-route-appointmentId="@appt.AppointmentId"
+                                               asp-route-patientId="@appt.PatientId"
+                                               class="btn btn-primary btn-xs">
+                                                <i class="fa fa-heartbeat"></i> Enter Vitals
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        No appointments today.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

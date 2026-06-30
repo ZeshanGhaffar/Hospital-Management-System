@@ -1,0 +1,137 @@
+﻿@model List<HospMSmvc.ViewModels.ScheduleDetailsVM>
+
+<section class="content-header">
+    <h2>Past Schedule History</h2>
+</section>
+
+<section class="content">
+
+    <!-- TOP INFO -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-aqua">
+                    <i class="fa fa-user-md"></i>
+                </span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Doctor</span>
+                    <span class="info-box-number">@Model.FirstOrDefault()?.DoctorName</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-green">
+                    <i class="fa fa-calendar"></i>
+                </span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Schedules</span>
+                    <span class="info-box-number">@Model.Count()</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-yellow">
+                    <i class="fa fa-money"></i>
+                </span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Consultation Fee</span>
+                    <span class="info-box-number">
+                        Rs. @(Model.FirstOrDefault()?.ConsultationFee ?? 0)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-red">
+                    <i class="fa fa-clock-o"></i>
+                </span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Status</span>
+                    <span class="info-box-number">
+                        @(Model.FirstOrDefault()?.IsActive == true ? "Active" : "Inactive")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="box box-info">
+        <div class="box-header with-border">
+            <h3 class="box-title">Past Slots</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Schedule Name</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Slot Duration</th>
+                        <th>Max Patients</th>
+                        <th>Consultation Fee</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var schedule in Model)
+                    {
+                        foreach (var detail in schedule.ScheduleDetails)
+                        {
+                            <tr>
+                                <td>@schedule.DoctorName</td>
+                                <td>@schedule.ScheduleName</td>
+                                <td>@schedule.ScheduleType</td>
+                                @* <td>
+                                    @(
+                                      detail.CustomDate != null ? detail.CustomDate.Value.ToString("dd-MMM-yyyy") :
+                                      detail.DayOfMonth != null ? new DateTime(schedule.CreatedAt.Year, schedule.CreatedAt.Month, detail.DayOfMonth.Value).ToString("dd-MMM-yyyy") :
+                                      ""
+                                    )
+                                </td> *@
+
+                                <td>@detail.DisplayDate</td>
+
+                                <td>@detail.StartTime?.ToString("hh:mm tt")</td>
+                                <td>@detail.EndTime?.ToString("hh:mm tt")</td>
+                                <td>@detail.SlotDurationMinutes Min</td>
+                                <td>@detail.MaxPatientsPerSlot</td>
+                                <td>
+                                    @if (schedule.ConsultationFee > 0)
+                                    {
+                                        <span>Rs. @schedule.ConsultationFee</span>
+                                    }
+                                    else
+                                    {
+                                        <span>N/A</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                
+            </table>
+            <div style="margin-top:20px;
+                display:flex;
+                justify-content:flex-end;">
+
+                <a asp-action="Index"
+                   class="btn btn-default">
+
+                    Schedule List
+
+                </a>
+
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,227 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int appointmentId = ViewBag.AppointmentId;
+    int patientId = ViewBag.PatientId;
+}
+
+<section class="content-header">
+    <h3>Enter Patient Vitals</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-heartbeat"></i> Vitals Entry
+                    </h3>
+                </div>
+                <div class="box-body" style="padding:25px;">
+
+                    <div class="row">
+
+                        <!-- Temperature -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-thermometer"></i>
+                                    Temperature (°F)
+                                </label>
+                                <input type="number" step="0.1"
+                                       id="Temperature"
+                                       class="form-control"
+                                       placeholder="e.g. 98.6" />
+                            </div>
+                        </div>
+
+                        <!-- Pulse -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-heartbeat"></i>
+                                    Pulse (beats/min)
+                                </label>
+                                <input type="number"
+                                       id="Pulse"
+                                       class="form-control"
+                                       placeholder="e.g. 72" />
+                            </div>
+                        </div>
+
+                        <!-- BP Systolic -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-tachometer"></i>
+                                    Systolic BP (mmHg)
+                                </label>
+                                <input type="number"
+                                       id="SystolicBP"
+                                       class="form-control"
+                                       placeholder="e.g. 120" />
+                            </div>
+                        </div>
+
+                        <!-- BP Diastolic -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-tachometer"></i>
+                                    Diastolic BP (mmHg)
+                                </label>
+                                <input type="number"
+                                       id="DiastolicBP"
+                                       class="form-control"
+                                       placeholder="e.g. 80" />
+                            </div>
+                        </div>
+
+                        <!-- Respiratory -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-wind"></i>
+                                    Respiratory Rate (breaths/min)
+                                </label>
+                                <input type="number"
+                                       id="Respiratory"
+                                       class="form-control"
+                                       placeholder="e.g. 16" />
+                            </div>
+                        </div>
+
+                        <!-- Sugar Level -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-flask"></i>
+                                    Sugar Level (mg/dL)
+                                </label>
+                                <input type="number" step="0.1"
+                                       id="SugarLevel"
+                                       class="form-control"
+                                       placeholder="e.g. 100" />
+                            </div>
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-balance-scale"></i>
+                                    Weight (kg)
+                                </label>
+                                <input type="number" step="0.1"
+                                       id="Weight"
+                                       class="form-control"
+                                       placeholder="e.g. 70" />
+                            </div>
+                        </div>
+
+                        <!-- Symptoms -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fa fa-stethoscope"></i>
+                                    Symptoms
+                                </label>
+                                <textarea id="Symptoms"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Patient ke symptoms likhen...">
+                                </textarea>
+                            </div>
+                        </div>
+
+                        <!-- Other Details -->
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Other Details</label>
+                                <textarea id="OtherDetails"
+                                          class="form-control"
+                                          rows="2"
+                                          placeholder="Koi aur details...">
+                                </textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div style="display:flex; gap:10px; margin-top:20px;">
+                        <button type="button"
+                                class="btn btn-primary"
+                                onclick="saveVitals()">
+                            <i class="fa fa-save"></i> Save Vitals
+                        </button>
+                        <a asp-action="Index" class="btn btn-default">
+                            <i class="fa fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        var appointmentId = @appointmentId;
+        var patientId = @patientId;
+
+                function saveVitals() {
+            var data = {
+                patientId: patientId,
+                visitId: 0,
+                temperature: parseFloat($("#Temperature").val()) || null,
+                pulse: parseFloat($("#Pulse").val()) || null,
+                systolicBP: parseFloat($("#SystolicBP").val()) || null,
+                diastolicBP: parseFloat($("#DiastolicBP").val()) || null,
+                respiratory: parseInt($("#Respiratory").val()) || null,
+                sugarLevel: parseFloat($("#SugarLevel").val()) || null,
+                weight: parseFloat($("#Weight").val()) || null,
+                otherDetails: $("#OtherDetails").val(),
+                symptoms: $("#Symptoms").val(),
+                nurseId: 4,
+                createdBy: 1,
+                updatedBy: 1,
+                isActive: true
+            };
+
+            // Step 1 — Visit create karo
+            $.ajax({
+                url: '/Nurse/SaveVisit',  // ✅ MVC
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    patientId: patientId,
+                    symptoms: data.symptoms
+                }),
+                success: function (visit) {
+
+                    // Step 2 — Vitals save karo
+                    data.visitId = visit.id;
+
+                    $.ajax({
+                        url: '/Nurse/SaveVitals',  // ✅ MVC
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(data),
+                        success: function () {
+                            alert("✅ Vitals saved successfully!");
+                            window.location.href = '/Nurse/Index';
+                        },
+                        error: function () {
+                            alert("❌ Vitals save failed.");
+                        }
+                    });
+                },
+                error: function () {
+                    alert("❌ Visit create failed.");
+                }
+            });
+        }
+    </script>
+}

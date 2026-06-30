@@ -1,0 +1,109 @@
+﻿@model Hospital.Shared.Models.StaffMember
+
+@{
+    Layout = null;
+    var doctors = ViewBag.Doctors as List<Hospital.Shared.Models.Doctor> ?? new();
+}
+
+<form id="StaffForm" asp-action="Create" asp-controller="Staff" method="post">
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age"></label>
+        <input asp-for="Age" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Gender"></label>
+        <input asp-for="Gender" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Designation"></label>
+        <select asp-for="Designation" class="form-control" id="designationSelect" onchange="toggleDoctorSelect()">
+            <option value="">-- Select Designation --</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Nurse">Nurse</option>
+            <option value="Receptionist">Receptionist</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </div>
+
+    <!-- ✅ Doctor select — sirf Designation=Doctor par dikhega -->
+    <div class="form-group" id="doctorDiv" style="display:none;">
+        <label>Link to Doctor Record <span class="text-danger">*</span></label>
+        <select asp-for="DoctorId" class="form-control">
+            <option value="">-- Select Doctor --</option>
+            @foreach (var d in doctors)
+            {
+                <option value="@d.Id">@d.Name</option>
+            }
+        </select>
+        <small class="text-muted">Yeh staff member kis Doctor record se link hoga</small>
+    </div>
+
+ @*    //dropdown *@
+    @{
+        var shifts = ViewBag.Shifts as List<Hospital.Shared.Models.Shift> ?? new();
+    }
+
+    <div class="form-group">
+        <label>Shift</label>
+        <select asp-for="ShiftId" class="form-control">
+            <option value="">-- Select Shift --</option>
+            @foreach (var s in shifts)
+            {
+                <option value="@s.Id">
+                    @s.ShiftName
+                    (@DateTime.Today.Add(s.StartTime).ToString("hh:mm tt") -
+                    @DateTime.Today.Add(s.EndTime).ToString("hh:mm tt"))
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="PhoneNo"></label>
+        <input asp-for="PhoneNo" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="CNIC"></label>
+        <input asp-for="CNIC" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="Address"></label>
+        <input asp-for="Address" class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label asp-for="Qualification"></label>
+        <input asp-for="Qualification" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="JoiningDate"></label>
+        <input asp-for="JoiningDate" type="date" class="form-control" />
+    </div>
+    <button id="saveBtn" type="button" class="btn btn-success">Save</button>
+</form>
+
+<script>
+    function toggleDoctorSelect() {
+        var designation = $("#designationSelect").val();
+        if (designation === "Doctor") {
+            $("#doctorDiv").show();
+        } else {
+            $("#doctorDiv").hide();
+        }
+    }
+
+    // Page load par bhi check karo (Edit ke liye)
+    $(document).ready(function () {
+        toggleDoctorSelect();
+    });
+</script>

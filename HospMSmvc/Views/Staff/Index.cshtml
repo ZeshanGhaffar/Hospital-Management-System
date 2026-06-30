@@ -1,0 +1,49 @@
+﻿@model List<StaffMember>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Staff List</h3>
+    <div class="text-right mb-2">
+        <a href="javascript:void(0);" class="btn btn-primary"
+           onclick="openModal('Add Staff', '/Staff/Create', 'StaffForm')">
+            ➕ Add Staff
+        </a>
+    </div>
+</section>
+
+<section class="content">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Name</td>
+                    <td>@s.Designation</td>
+                    <td>@s.PhoneNo</td>
+                    <td>@s.Email</td>
+                    <td>
+                        <a href="javascript:void(0);" class="btn btn-info btn-xs"
+                           onclick="openModal('Staff Details', '/Staff/Details/@s.Id', 'StaffForm')">
+                            Details
+                        </a>
+                        <a href="javascript:void(0);" class="btn btn-danger btn-xs"
+                           onclick="doDelete(@s.Id)">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

@@ -1,0 +1,102 @@
+﻿@model Hospital.Shared.Models.Appointment
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Appointment Details</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+
+            <!-- Token Header -->
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        Token: <strong>@Model.TokenNumber</strong>
+                    </h3>
+                    <div class="box-tools pull-right">
+                        @if (Model.Status == "Confirmed")
+                        {
+                            <span class="label label-success" style="font-size:14px;">Confirmed</span>
+                        }
+                        else if (Model.Status == "Cancelled")
+                        {
+                            <span class="label label-danger" style="font-size:14px;">Cancelled</span>
+                        }
+                        else
+                        {
+                            <span class="label label-warning" style="font-size:14px;">@Model.Status</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="box-body" style="padding:25px;">
+
+                    <!-- Patient Info -->
+                    <div class="box box-default">
+                        <div class="box-header with-border">
+                            <h4><i class="fa fa-user"></i> Patient Information</h4>
+                        </div>
+                        <div class="box-body">
+                            <table class="table table-bordered">
+                                <tr><th>Name</th><td>@Model.Patient?.PName</td></tr>
+                                <tr><th>Phone</th><td>@Model.Patient?.PhoneNo</td></tr>
+                                <tr><th>Gender</th><td>@Model.Patient?.Gender</td></tr>
+                                <tr><th>Age</th><td>@Model.Patient?.Age years</td></tr>
+                                <tr><th>MRN</th><td>@Model.Patient?.MRN</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Info -->
+                    <div class="box box-default">
+                        <div class="box-header with-border">
+                            <h4><i class="fa fa-stethoscope"></i> Doctor Information</h4>
+                        </div>
+                        <div class="box-body">
+                            <table class="table table-bordered">
+                                <tr><th>Name</th><td>@Model.Doctor?.Name</td></tr>
+                                <tr><th>Specialization</th><td>@Model.Doctor?.Specialization?.Name</td></tr>
+                                <tr><th>PMDC No</th><td>@Model.Doctor?.PMDCNo</td></tr>
+                                <tr><th>Room No</th><td>@Model.Doctor?.RoomNo</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Appointment Info -->
+                    <div class="box box-default">
+                        <div class="box-header with-border">
+                            <h4><i class="fa fa-calendar"></i> Appointment Information</h4>
+                        </div>
+                        <div class="box-body">
+                            <table class="table table-bordered">
+                                <tr><th>Date</th><td>@Model.AppointmentDate.ToString("dd MMM yyyy")</td></tr>
+                                <tr><th>Slot</th><td>@Model.SlotStartTime.ToString("hh:mm tt") - @Model.SlotEndTime.ToString("hh:mm tt")</td></tr>
+                                <tr><th>Status</th><td>@Model.Status</td></tr>
+                                <tr><th>Created At</th><td>@Model.CreatedAt.ToString("dd MMM yyyy hh:mm tt")</td></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="box-footer" style="display:flex; gap:10px;">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                        <i class="fa fa-pencil"></i> Edit Status
+                    </a>
+                    <a asp-action="Index" class="btn btn-default">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </a>
+                    @* <button type="button" class="btn btn-success" onclick="window.print()">
+                        <i class="fa fa-print"></i> Print
+                    </button> *@
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>

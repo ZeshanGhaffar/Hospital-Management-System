@@ -1,0 +1,108 @@
+﻿@model List<Hospital.Shared.ViewModels.Doctor.DoctorPatientVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Doctor Dashboard — Today's Patients</h3>
+    <small>@DateTime.Today.ToString("dd MMM yyyy")</small>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-users"></i> Today's Patient List
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Token #</th>
+                                <th>Patient</th>
+                                <th>MRN</th>
+                                <th>Age/Gender</th>
+                                <th>Slot Time</th>
+                                <th>Status</th>
+                                <th>Vitals</th>
+                                <th>Prescription</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var p in Model)
+                                {
+                                    <tr>
+                                        <td><strong>@p.TokenNumber</strong></td>
+                                        <td>@p.PatientName</td>
+                                        <td>@p.PatientMRN</td>
+                                        <td>@p.Age yrs / @p.Gender</td>
+                                        <td>@p.SlotTime</td>
+                                        <td>
+                                            @if (p.Status == "Confirmed")
+                                            {
+                                                <span class="label label-success">Confirmed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-warning">@p.Status</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (p.VitalsEntered)
+                                            {
+                                                <span class="label label-success">
+                                                    <i class="fa fa-check"></i> Done
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">
+                                                    <i class="fa fa-times"></i> Pending
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (p.PrescriptionDone)
+                                            {
+                                                <span class="label label-success">
+                                                    <i class="fa fa-check"></i> Done
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">
+                                                    <i class="fa fa-times"></i> Pending
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="PatientDetail"
+                                               asp-route-appointmentId="@p.AppointmentId"
+                                               class="btn btn-primary btn-xs">
+                                                <i class="fa fa-stethoscope"></i> See Patient
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted">
+                                        No patients today.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
