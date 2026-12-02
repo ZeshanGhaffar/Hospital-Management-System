@@ -1,0 +1,148 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+    var deptName = doctor?.StaffMember?.Department?.Name ?? "-";
+    var designation = doctor?.StaffMember?.Designation ?? "-";
+    var status = doctor?.StaffMember?.EmploymentStatus ?? "-";
+    var specName = doctor?.Specialization?.Name ?? "-";
+    var joiningDate = doctor?.StaffMember?.JoiningDate?.ToString("dd MMM yyyy") ?? "-";
+}
+
+<div id="transfer" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+
+                <!-- BOX HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-exchange"></i> Department Transfer History
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-primary">Department Movement Log</span>
+                    </div>
+                </div>
+
+                <!-- BOX BODY -->
+                <div class="box-body">
+
+                    <!-- SUMMARY CARDS -->
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-aqua">
+                                <span class="info-box-icon"><i class="fa fa-building"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Current Department</span>
+                                    <span class="info-box-number">@deptName</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-green">
+                                <span class="info-box-icon"><i class="fa fa-random"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Total Transfers</span>
+                                    <span class="info-box-number">1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-yellow">
+                                <span class="info-box-icon"><i class="fa fa-calendar"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Last Transfer</span>
+                                    <span class="info-box-number">15-Jan-2026</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-purple">
+                                <span class="info-box-icon"><i class="fa fa-check-circle"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Current Status</span>
+                                    <span class="info-box-number">@(doctor?.IsActive == true ? "Active" : "Inactive")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- TRANSFER HISTORY TABLE -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead>
+                                <tr class="bg-light-blue">
+                                    <th style="width: 5%;">#</th>
+                                    <th style="width: 20%;">Old Department</th>
+                                    <th style="width: 20%;">New Department</th>
+                                    <th style="width: 15%;">Transfer Date</th>
+                                    <th style="width: 15%;">Approved By</th>
+                                    <th style="width: 25%;">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>General Medicine</td>
+                                    <td><strong>@deptName</strong></td>
+                                    <td>15-Jan-2026</td>
+                                    <td>Medical Director</td>
+                                    <td>Promoted as Senior Consultant in @specName Department.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr />
+
+                    <!-- CURRENT ASSIGNMENT -->
+                    <div class="callout callout-info">
+                        <h4><i class="fa fa-info-circle"></i> Current Department Assignment</h4>
+                        <div class="table-responsive">
+                            <table class="table table-bordered bg-white">
+                                <tbody>
+                                    <tr>
+                                        <th width="30%">Current Department</th>
+                                        <td>@deptName</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Reporting Department</th>
+                                        <td>@deptName</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Designation</th>
+                                        <td>@designation</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Employment Status</th>
+                                        <td>@status</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Effective Since</th>
+                                        <td>@joiningDate</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN NOTES -->
+                    <div class="callout callout-warning">
+                        <h4><i class="fa fa-warning"></i> Administrative Notes</h4>
+                        <p>
+                            Department transfers are approved by Hospital Administration after reviewing staffing
+                            requirements, departmental workload, doctor specialization, and organizational policies.
+                            Every transfer record is permanently maintained for audit, HR compliance, and reporting purposes.
+                        </p>
+                    </div>
+
+                </div> <!-- /.box-body -->
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

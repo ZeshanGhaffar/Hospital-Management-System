@@ -1,335 +1,938 @@
-﻿@* @model Hospital.Shared.ViewModels.Doctor.PrescriptionPrintVM
-
-@{
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
-
-<section class="content">
-    <div class="row">
-        <div class="col-md-8 col-md-offset-2">
-            <div class="box box-primary" id="prescriptionSlip">
-
-                <!-- Hospital Header -->
-                <div class="box-header with-border" style="text-align:center;">
-                    <h2>City Hospital</h2>
-                    <p>123 Main Road, Lahore | Ph: 042-1234567</p>
-                </div>
-
-                <div class="box-body" style="padding:25px;">
-
-                    <table class="table table-bordered">
-                        <tr>
-                            <th>Patient</th>
-                            <td>@Model.PatientName (@Model.Age yrs, @Model.Gender)</td>
-                            <th>Token #</th>
-                            <td>@Model.TokenNumber</td>
-                        </tr>
-                        <tr>
-                            <th>Doctor</th>
-                            <td>@Model.DoctorName (@Model.Specialization)</td>
-                            <th>Date</th>
-                            <td>@Model.Date.ToString("dd-MMM-yyyy")</td>
-                        </tr>
-                        <tr>
-                            <th>Symptoms</th>
-                            <td colspan="3">@Model.Symptoms</td>
-                        </tr>
-                    </table>
-
-                    <h4 style="margin-top:20px;">℞ Prescription</h4>
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Type</th>
-                                <th>Medicine</th>
-                                <th>Instructions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @{
-                                int i = 1;
-                            }
-                            @foreach (var med in Model.Medicines)
-                            {
-                                <tr>
-                                    <td>@i</td>
-                                    <td>@med.MedType</td>
-                                    <td><strong>@med.MedicineName</strong></td>
-                                    <td>@med.Instructions</td>
-                                </tr>
-                                i++;
-                            }
-                        </tbody>
-                    </table>
-
-                    <div style="margin-top:50px; text-align:right;">
-                        <strong>Dr. @Model.DoctorName</strong><br />
-                        <span style="font-style:italic;">Signature</span>
-                    </div>
-
-                </div>
-
-                <div class="box-footer" style="text-align:center;">
-                    <button class="btn btn-success" onclick="window.print()">
-                        <i class="fa fa-print"></i> Print Prescription
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<style>
-    @@media print {
-        .main-header, .main-sidebar, .box-footer {
-            display: none !important;
-        }
-    }
-</style> *@
-
-
-
+﻿
 @model Hospital.Shared.ViewModels.Doctor.PrescriptionPrintVM
 
 @{
+    ViewData["Title"] = "Prescription";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <section class="content">
+
     <div class="row">
+
         <div class="col-md-10 col-md-offset-1">
 
             <div class="box box-primary" id="prescriptionSlip">
 
+                <!-- ===================================================== -->
                 <!-- Hospital Header -->
+                <!-- ===================================================== -->
+
                 <div class="box-header text-center">
 
-                    <h1 style="margin-bottom:5px;">
+                    <h2 style="margin:0;font-weight:bold;">
                         CITY HOSPITAL
-                    </h1>
+                    </h2>
 
-                    <p>
-                        Main Boulevard Lahore, Pakistan<br />
-                        Phone: 042-1234567 |
-                        Email: info@cityhospital.com
+                    <p style="margin-top:5px;margin-bottom:2px;">
+                        Main Boulevard Lahore, Pakistan
+                    </p>
+
+                    <p style="margin:0;">
+                        Phone : 042-1234567
+                        |
+                        Email : info@cityhospital.com
                     </p>
 
                     <hr />
+
+                    <h3 style="margin-top:20px;">
+                        PRESCRIPTION
+                    </h3>
+
                 </div>
 
-                <!-- Body -->
-                <div class="box-body" style="padding:25px;">
 
+                <div class="box-body">
+
+                    <!-- ===================================================== -->
                     <!-- Patient Information -->
+                    <!-- ===================================================== -->
 
-                    <table class="table table-bordered">
+                    <div class="panel panel-primary">
 
-                        <tr>
-                            <th width="15%">MRN</th>
-                            <td width="35%">@Model.MRN</td>
+                        <div class="panel-heading">
 
-                            <th width="15%">Date</th>
-                            <td width="35%">
-                                @Model.Date.ToString("dd-MMM-yyyy")
-                            </td>
-                        </tr>
+                            <strong>
 
-                        <tr>
-                            <th>Patient</th>
-                            <td>@Model.PatientName</td>
+                                Patient Information
 
-                            <th>Token No</th>
-                            <td>@Model.TokenNumber</td>
-                        </tr>
+                            </strong>
 
-                        <tr>
-                            <th>Age / Gender</th>
-                            <td>
-                                @Model.Age Years /
-                                @Model.Gender
-                            </td>
+                        </div>
 
-                            <th>Doctor</th>
-                            <td>@Model.DoctorName</td>
-                        </tr>
+                        <div class="panel-body">
 
-                        <tr>
-                            <th>Specialization</th>
-                            <td>@Model.Specialization</td>
+                            <table class="table table-bordered">
 
-                            <th>PMDC No</th>
-                            <td>@Model.PMDCNo</td>
-                        </tr>
+                                <tr>
 
-                    </table>
+                                    <th width="18%">
+                                        Patient Name
+                                    </th>
+
+                                    <td width="32%">
+                                        @Model.PatientName
+                                    </td>
+
+                                    <th width="18%">
+                                        MRN
+                                    </th>
+
+                                    <td width="32%">
+                                        @Model.MRN
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        CNIC
+                                    </th>
+
+                                    <td>
+                                        @Model.CNIC
+                                    </td>
+
+                                    <th>
+                                        Phone
+                                    </th>
+
+                                    <td>
+                                        @Model.PhoneNo
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Age
+                                    </th>
+
+                                    <td>
+                                        @Model.Age Years
+                                    </td>
+
+                                    <th>
+                                        Gender
+                                    </th>
+
+                                    <td>
+                                        @Model.Gender
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Address
+                                    </th>
+
+                                    <td colspan="3">
+
+                                        @Model.Address
+
+                                    </td>
+
+                                </tr>
+
+                            </table>
+
+                        </div>
+
+                    </div>
 
 
-                    <!-- Symptoms -->
+                    <!-- ===================================================== -->
+                    <!-- Visit Information -->
+                    <!-- ===================================================== -->
+
+                    <div class="panel panel-info">
+
+                        <div class="panel-heading">
+
+                            <strong>
+
+                                Visit Information
+
+                            </strong>
+
+                        </div>
+
+                        <div class="panel-body">
+
+                            <table class="table table-bordered">
+
+                                <tr>
+
+                                    <th width="18%">
+                                        Visit No
+                                    </th>
+
+                                    <td width="32%">
+                                        @Model.VisitNumber
+                                    </td>
+
+                                    <th width="18%">
+                                        Token No
+                                    </th>
+
+                                    <td width="32%">
+                                        @Model.TokenNumber
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Visit Date
+                                    </th>
+
+                                    <td>
+                                        @Model.VisitDate.ToString("dd-MMM-yyyy")
+                                    </td>
+
+                                    <th>
+                                        Prescription No
+                                    </th>
+
+                                    <td>
+                                        @Model.PrescriptionNumber
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Prescription Date
+                                    </th>
+
+                                    <td colspan="3">
+                                        @Model.PrescriptionDate.ToString("dd-MMM-yyyy hh:mm tt")
+                                    </td>
+
+                                </tr>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ===================================================== -->
+                    <!-- Doctor Information -->
+                    <!-- ===================================================== -->
+
+                    <div class="panel panel-success">
+
+                        <div class="panel-heading">
+
+                            <strong>
+
+                                Doctor Information
+
+                            </strong>
+
+                        </div>
+
+                        <div class="panel-body">
+
+                            <table class="table table-bordered">
+
+                                <tr>
+
+                                    <th width="18%">
+                                        Doctor
+                                    </th>
+
+                                    <td width="32%">
+                                        Dr. @Model.DoctorName
+                                    </td>
+
+                                    <th width="18%">
+                                        PMDC No
+                                    </th>
+
+                                    <td width="32%">
+                                        @Model.PMDCNo
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Department
+                                    </th>
+
+                                    <td>
+                                        @Model.Department
+                                    </td>
+
+                                    <th>
+                                        Specialization
+                                    </th>
+
+                                    <td>
+                                        @Model.Specialization
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Qualification
+                                    </th>
+
+                                    <td>
+                                        @Model.Qualification
+                                    </td>
+
+                                    <th>
+                                        Room
+                                    </th>
+
+                                    <td>
+                                        @Model.RoomNo
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th>
+                                        Shift
+                                    </th>
+
+                                    <td>
+                                        @Model.Shift
+                                    </td>
+
+                                    <th>
+                                        Nurse
+                                    </th>
+
+                                    <td>
+                                        @Model.NurseName
+                                    </td>
+
+                                </tr>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ===================================================== -->
+                    <!-- Vitals -->
+                    <!-- ===================================================== -->
+
+                    <div class="panel panel-warning">
+
+                        <div class="panel-heading">
+
+                            <strong>
+
+                                Patient Vitals
+
+                            </strong>
+
+                        </div>
+
+                        <div class="panel-body">
+
+                            <table class="table table-bordered text-center">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Temp</th>
+
+                                        <th>BP</th>
+
+                                        <th>Pulse</th>
+
+                                        <th>Resp.</th>
+
+                                        <th>Sugar</th>
+
+                                        <th>Weight</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <tr>
+
+                                        <td>
+
+                                            @(Model.Temperature?.ToString() ?? "-")
+
+                                            °F
+
+                                        </td>
+
+                                        <td>
+
+                                            @(Model.SystolicBP?.ToString() ?? "-")
+
+                                            /
+
+                                            @(Model.DiastolicBP?.ToString() ?? "-")
+
+                                        </td>
+
+                                        <td>
+
+                                            @(Model.Pulse?.ToString() ?? "-")
+
+                                        </td>
+
+                                        <td>
+
+                                            @(Model.Respiratory?.ToString() ?? "-")
+
+                                        </td>
+
+                                        <td>
+
+                                            @(Model.SugarLevel?.ToString() ?? "-")
+
+                                        </td>
+
+                                        <td>
+
+                                            @(Model.Weight?.ToString() ?? "-")
+
+                                            Kg
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.OtherVitals))
+                            {
+                                <div class="alert alert-info">
+
+                                    <strong>Other Vitals :</strong>
+
+                                    @Model.OtherVitals
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ========================================================= -->
+                    <!-- Chief Complaint -->
+                    <!-- ========================================================= -->
+
+                    <div class="panel panel-default" style="margin-top:20px;">
+
+                        <div class="panel-heading bg-info">
+
+                            <strong>
+                                <i class="fa fa-stethoscope"></i>
+                                Chief Complaint
+                            </strong>
+
+                        </div>
+
+                        <div class="panel-body">
+
+                            @if (string.IsNullOrWhiteSpace(Model.Symptoms))
+                            {
+                                <span class="text-muted">
+                                    No chief complaint recorded.
+                                </span>
+                            }
+                            else
+                            {
+                                @Model.Symptoms
+                            }
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ========================================================= -->
+                    <!-- Diagnosis -->
+                    <!-- ========================================================= -->
+                    @* Diagnosis Panel: Sirf tab render hoga jab kam se kam 1 diagnosis field present ho *@
+                    @if (!string.IsNullOrWhiteSpace(Model.DiagnosisReason) ||
+                         !string.IsNullOrWhiteSpace(Model.DiagnosisType) ||
+                         !string.IsNullOrWhiteSpace(Model.Severity) ||
+                         !string.IsNullOrWhiteSpace(Model.DiagnosisDetails))
+                    {
+                        <div class="panel panel-danger">
+                            <div class="panel-heading">
+                                <strong>
+                                    <i class="fa fa-heartbeat"></i> Diagnosis
+                                </strong>
+                            </div>
+                            <table class="table table-bordered">
+                                @if (!string.IsNullOrWhiteSpace(Model.DiagnosisReason))
+                                {
+                                    <tr>
+                                        <th style="width:180px;">Diagnosis Reason</th>
+                                        <td>@Model.DiagnosisReason</td>
+                                    </tr>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.DiagnosisType))
+                                {
+                                    <tr>
+                                        <th>Diagnosis Type</th>
+                                        <td>@Model.DiagnosisType</td>
+                                    </tr>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.Severity))
+                                {
+                                    <tr>
+                                        <th>Severity</th>
+                                        <td>
+                                            @if (Model.Severity == "Severe")
+                                            {
+                                                <span class="label label-danger">@Model.Severity</span>
+                                            }
+                                            else if (Model.Severity == "Moderate")
+                                            {
+                                                <span class="label label-warning">@Model.Severity</span>
+                                            }
+                                            else if (Model.Severity == "Mild")
+                                            {
+                                                <span class="label label-success">@Model.Severity</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@Model.Severity</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.DiagnosisDetails))
+                                {
+                                    <tr>
+                                        <th>Clinical Notes</th>
+                                        <td>@Model.DiagnosisDetails</td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                    }
+
+
+
+                    <!-- ========================================================= -->
+                    <!-- Prescription -->
+                    <!-- ========================================================= -->
+
+                    <div class="panel panel-success">
+
+                        <div class="panel-heading">
+
+                            <strong>
+
+                                ℞ Prescription
+
+                            </strong>
+
+                        </div>
+
+                        <table class="table table-bordered table-striped">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th style="width:5%">
+                                        #
+                                    </th>
+
+                                    <th style="width:22%">
+                                        Medicine
+                                    </th>
+
+                                    <th style="width:10%">
+                                        Strength
+                                    </th>
+
+                                    <th style="width:12%">
+                                        Route
+                                    </th>
+
+                                    <th style="width:13%">
+                                        Frequency
+                                    </th>
+
+                                    <th style="width:13%">
+                                        Duration
+                                    </th>
+
+                                    <th style="width:25%">
+                                        Instructions
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @if (Model.Medicines != null && Model.Medicines.Any())
+                                {
+                                    int sr = 1;
+
+                                    foreach (var med in Model.Medicines)
+                                    {
+
+                                        <tr>
+
+                                            <td>
+
+                                                @sr
+
+                                            </td>
+
+                                            <td>
+
+                                                <strong>
+
+                                                    @med.MedicineName
+
+                                                </strong>
+
+                                                @if (!string.IsNullOrWhiteSpace(med.MedType))
+                                                {
+                                                    <br />
+
+                                                    <small class="text-muted">
+
+                                                        @med.MedType
+
+                                                    </small>
+                                                }
+
+                                            </td>
+
+                                            <td>
+
+                                                @(string.IsNullOrWhiteSpace(med.Strength)
+                                                    ? "-"
+                                                    : med.Strength)
+
+                                            </td>
+
+                                            <td>
+
+                                                @(string.IsNullOrWhiteSpace(med.Route)
+                                                    ? "-"
+                                                    : med.Route)
+
+                                            </td>
+
+                                            <td>
+
+                                                @(string.IsNullOrWhiteSpace(med.Frequency)
+                                                    ? "-"
+                                                    : med.Frequency)
+
+                                            </td>
+
+                                            <td>
+
+                                                @(string.IsNullOrWhiteSpace(med.Duration)
+                                                    ? "-"
+                                                    : med.Duration)
+
+                                            </td>
+
+                                            <td>
+
+                                                @(string.IsNullOrWhiteSpace(med.Instructions)
+                                                    ? "-"
+                                                    : med.Instructions)
+
+                                            </td>
+
+                                        </tr>
+
+                                        sr++;
+
+                                    }
+                                }
+                                else
+                                {
+
+                                    <tr>
+
+                                        <td colspan="7" class="text-center text-muted">
+
+                                            No medicines prescribed.
+
+                                        </td>
+
+                                    </tr>
+
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- Investigations -->
+                    <!-- ========================================= -->
+
+                    <div class="panel panel-default" style="margin-top:25px;">
+
+                        <div class="panel-heading">
+                            <strong>
+                                Recommended Investigations
+                            </strong>
+                        </div>
+
+                        <div class="panel-body">
+
+                            @if (Model.Investigations.Any())
+                            {
+                                <table class="table table-bordered table-striped">
+
+                                    <thead>
+
+                                        <tr>
+                                            <th width="5%">#</th>
+                                            <th width="40%">Investigation</th>
+                                            <th>Notes</th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @{
+                                            int inv = 1;
+                                        }
+
+                                        @foreach (var item in Model.Investigations)
+                                        {
+                                            <tr>
+
+                                                <td>@inv</td>
+
+                                                <td>
+                                                    @item.InvestigationName
+                                                </td>
+
+                                                <td>
+                                                    @item.Notes
+                                                </td>
+
+                                            </tr>
+
+                                            inv++;
+                                        }
+
+                                    </tbody>
+
+                                </table>
+                            }
+                            else
+                            {
+                                <p class="text-muted">
+                                    No investigations recommended.
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- Advice -->
+                    <!-- ========================================= -->
 
                     <div class="panel panel-default">
 
                         <div class="panel-heading">
-                            <strong>Chief Complaints / Symptoms</strong>
+                            <strong>
+                                Doctor Advice
+                            </strong>
                         </div>
 
                         <div class="panel-body">
-                            @(string.IsNullOrWhiteSpace(Model.Symptoms)
-                                ? "No symptoms entered"
-                                : Model.Symptoms)
+
+                            @if (Model.Advice.Any())
+                            {
+                                <ul style="padding-left:20px;">
+
+                                    @foreach (var advice in Model.Advice)
+                                    {
+                                        <li>
+                                            @advice.AdviceText
+                                        </li>
+                                    }
+
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="text-muted">
+                                    No advice added.
+                                </p>
+                            }
+
                         </div>
 
                     </div>
 
-                    <!-- Diagnosis -->
-
-                    <h4 style="margin-top:20px;">Diagnosis</h4>
-                    <table class="table table-bordered">
-                        <tr>
-                            <th style="width:150px;">Reason</th>
-                            <td>@Model.DiagnosisReason</td>
-                        </tr>
-                        <tr>
-                            <th>Type</th>
-                            <td>@Model.DiagnosisType</td>
-                        </tr>
-                        <tr>
-                            <th>Severity</th>
-                            <td>
-                                @if (Model.Severity == "Severe")
-                                {
-                                    <span class="label label-danger">@Model.Severity</span>
-                                }
-                                else if (Model.Severity == "Moderate")
-                                {
-                                    <span class="label label-warning">@Model.Severity</span>
-                                }
-                                else
-                                {
-                                    <span class="label label-success">@Model.Severity</span>
-                                }
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>Notes</th>
-                            <td>@Model.DiagnosisDetails</td>
-                        </tr>
-                    </table>
-
-                    <!-- Prescription -->
-
-                    <h3 style="margin-top:30px;">
-                        ℞ Prescription
-                    </h3>
-
-                    <table class="table table-bordered">
-
-                        <thead>
-
-                            <tr>
-                                <th width="5%">#</th>
-                                <th width="15%">Type</th>
-                                <th width="35%">Medicine</th>
-                                <th width="45%">Instructions</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @{
-                                int i = 1;
-                            }
-
-                            @foreach (var med in Model.Medicines)
-                            {
-                                <tr>
-                                    <td>@i</td>
-                                    <td>@med.MedType</td>
-                                    <td>
-                                        <strong>
-                                            @med.MedicineName
-                                        </strong>
-                                    </td>
-                                    <td>@med.Instructions</td>
-                                </tr>
-
-                                i++;
-                            }
-
-                        </tbody>
-
-                    </table>
-
-
-                    <!-- Investigations -->
-
-                    <div style="margin-top:30px;">
-
-                        <h4>
-                            Recommended Investigations
-                        </h4>
-
-                        <ul>
-                            <li>CBC</li>
-                            <li>LFT</li>
-                            <li>RFT</li>
-                            <li>Blood Sugar</li>
-                        </ul>
-
-                    </div>
-
-
-                    <!-- Advice -->
-
-                    <div style="margin-top:30px;">
-
-                        <h4>Advice</h4>
-
-                        <ul>
-                            <li>Take medicines on time.</li>
-                            <li>Drink plenty of water.</li>
-                            <li>Avoid oily food.</li>
-                            <li>Complete medicine course.</li>
-                        </ul>
-
-                    </div>
-
-
+                    <!-- ========================================= -->
                     <!-- Follow Up -->
+                    <!-- ========================================= -->
 
-                    <div style="margin-top:30px;">
+                    <div class="panel panel-default">
 
-                        <strong>
-                            Follow-Up Date:
-                        </strong>
+                        <div class="panel-heading">
 
-                        ____________________
+                            <strong>
+                                Follow-Up
+                            </strong>
+
+                        </div>
+
+                        <div class="panel-body">
+
+                            @if (Model.FollowUp != null)
+                            {
+
+                                <table class="table table-bordered">
+
+                                    <tr>
+
+                                        <th width="180">
+                                            Follow-Up Date
+                                        </th>
+
+                                        <td>
+
+                                            @(Model.FollowUp.FollowUpDate?.ToString("dd-MMM-yyyy"))
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <th>
+                                            Notes
+                                        </th>
+
+                                        <td>
+
+                                            @Model.FollowUp.Notes
+
+                                        </td>
+
+                                    </tr>
+
+                                </table>
+
+                            }
+                            else
+                            {
+                                <p class="text-muted">
+
+                                    No Follow-Up Scheduled.
+
+                                </p>
+                            }
+
+                        </div>
 
                     </div>
 
+                    <!-- ========================================= -->
+                    <!-- Doctor Signature -->
+                    <!-- ========================================= -->
 
-                    <!-- Signature -->
-
-                    <div style="margin-top:70px;">
+                    <div style="margin-top:60px;">
 
                         <div class="row">
 
                             <div class="col-md-6">
 
                                 <strong>
+
                                     Prescription No:
+
                                 </strong>
 
-                                RX-@Model.PrescriptionId
+                                @Model.PrescriptionNumber
+
+                                <br />
+
+                                <strong>
+
+                                    Printed On:
+
+                                </strong>
+
+                                @Model.PrintedOn.ToString("dd-MMM-yyyy hh:mm tt")
 
                             </div>
 
-                            <div class="col-md-6 text-right">
+                            <div class="col-md-6 text-center">
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SignaturePath))
+                                {
+                                    <img src="@Url.Content(Model.SignaturePath)"
+                                         style="height:70px;" />
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.StampPath))
+                                {
+                                    <br />
+
+                                    <img src="@Url.Content(Model.StampPath)"
+                                         style="height:80px;" />
+                                }
+
+                                <hr style="margin-top:5px;margin-bottom:5px;" />
 
                                 <strong>
+
                                     Dr. @Model.DoctorName
+
                                 </strong>
+
+                                <br />
+
+                                @Model.Qualification
 
                                 <br />
 
@@ -340,66 +943,244 @@
                                 PMDC:
                                 @Model.PMDCNo
 
-                                <br /><br />
-
-                                ______________________
-
-                                <br />
-
-                                Signature & Stamp
-
                             </div>
 
                         </div>
 
                     </div>
 
-                </div>
 
-                <!-- Footer -->
+                    <!-- ========================================= -->
+                    <!-- Footer -->
+                    <!-- ========================================= -->
 
-                <div class="box-footer text-center">
+                    <hr />
 
-                    <button class="btn btn-success"
-                            onclick="window.print()">
+                    <div class="text-center">
 
-                        <i class="fa fa-print"></i>
+                        <small>
 
-                        Print Prescription
+                            @Model.FooterMessage
 
-                    </button>
+                        </small>
+
+                        <br />
+
+                        <small>
+
+                            Printed By :
+                            @Model.PrintedBy
+
+                        </small>
+
+                    </div>
+
+                    <div class="box-footer text-center no-print">
+
+                        <button class="btn btn-success"
+                                onclick="window.print();">
+
+                            <i class="fa fa-print"></i>
+
+                            Print Prescription
+
+                        </button>
+
+                    </div>
+
 
                 </div>
 
             </div>
 
         </div>
+
     </div>
+
 </section>
 
-<style>
 
-    @@media print {
-
-        .main-header,
-        .main-sidebar,
-        .box-footer,
-        .content-header {
-            display: none !important;
-        }
-
+@section Styles
+{
+    <style>
+        /*==========================================================
+                    GENERAL SCREEN STYLES
+                ==========================================================*/
         body {
-            background: white !important;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            color: #222;
+            background: #ecf0f5;
         }
 
         #prescriptionSlip {
-            border: none !important;
-            box-shadow: none !important;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 0 12px rgba(0,0,0,.15);
+            margin: 20px auto;
+            padding: 25px;
+            max-width: 900px;
         }
 
-        table {
-            page-break-inside: avoid;
-        }
-    }
+            #prescriptionSlip h1,
+            #prescriptionSlip h2,
+            #prescriptionSlip h3,
+            #prescriptionSlip h4 {
+                margin-top: 0;
+                font-weight: 700;
+            }
 
-</style>
+        .panel-heading {
+            font-weight: bold;
+            font-size: 15px;
+            padding: 8px 12px;
+        }
+
+        .table {
+            margin-bottom: 12px;
+            width: 100%;
+        }
+
+            .table > thead > tr > th {
+                background: #f5f5f5;
+                text-align: center;
+                vertical-align: middle;
+            }
+
+            .table > tbody > tr > td {
+                vertical-align: middle;
+            }
+
+        .table-bordered,
+        .table-bordered > tbody > tr > td,
+        .table-bordered > thead > tr > th {
+            border: 1px solid #444;
+        }
+
+        .label {
+            font-size: 11px;
+        }
+
+        .panel {
+            margin-bottom: 15px;
+        }
+
+        .panel-body {
+            padding: 12px;
+        }
+
+        .signature-box {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+            .signature-box img {
+                max-height: 70px;
+            }
+
+        .signature-line {
+            border-top: 1px solid black;
+            margin-top: 5px;
+            padding-top: 4px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: #555;
+        }
+
+        /*==========================================================
+                    PRINT STYLES (PURE A4 PORTRAIT FORCE FIX)
+                ==========================================================*/
+        @@page {
+            size: portrait;
+            margin: 5mm;
+        }
+
+        @@media print {
+            /* 1. Hide AdminLTE Layout Controls */
+            .main-header,
+            .main-sidebar,
+            .main-footer,
+            .content-header,
+            .navbar,
+            .breadcrumb,
+            .btn,
+            .no-print,
+            header,
+            footer:not(.footer) {
+                display: none !important;
+            }
+            /* 2. Reset Containers to Full Canvas */
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                font-size: 10px !important;
+            }
+
+            .content-wrapper,
+            .content,
+            .wrapper {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                border: none !important;
+            }
+
+            #prescriptionSlip {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            /* 3. Compact Elements */
+            .panel {
+                margin-bottom: 4px !important;
+                border: 1px solid #333 !important;
+                page-break-inside: avoid !important;
+            }
+
+            .panel-heading {
+                padding: 2px 5px !important;
+                font-size: 11px !important;
+                background: #eee !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .panel-body {
+                padding: 3px !important;
+            }
+
+            .table {
+                margin-bottom: 2px !important;
+                page-break-inside: avoid !important;
+            }
+
+                .table > tbody > tr > td,
+                .table > thead > tr > th {
+                    padding: 2px 4px !important;
+                    font-size: 10px !important;
+                }
+
+            .signature-box {
+                margin-top: 10px !important;
+                page-break-inside: avoid !important;
+            }
+
+            .footer {
+                margin-top: 5px !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+}
+

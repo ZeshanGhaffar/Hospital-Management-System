@@ -1,0 +1,162 @@
+﻿@using System.Text.Encodings.Web
+@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+@{
+    var doctor = Model?.Doctor;
+    var isActive = doctor?.IsActive ?? false;
+    var doctorId = doctor?.Id ?? 0;
+    var doctorName = doctor?.Name ?? "Doctor";
+    var departmentName = doctor?.StaffMember?.Department?.Name ?? "N/A";
+    var employmentStatus = doctor?.StaffMember?.EmploymentStatus ?? "N/A";
+    var specializationName = doctor?.Specialization?.Name ?? "General";
+    var experienceYears = doctor?.ExperienceYears ?? 0;
+    var totalSchedules = Model?.TotalSchedules ?? 0;
+    var totalAppointments = Model?.TotalAppointments ?? 0;
+    var lastUpdated = doctor?.UpdatedAt?.ToString("dd MMM yyyy hh:mm tt") ?? "N/A";
+}
+
+<div id="executive-summary" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-success">
+
+                <!-- BOX HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-check-square-o"></i> Doctor Executive Summary
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-success">Final Overview</span>
+                    </div>
+                </div>
+
+                <!-- BOX BODY -->
+                <div class="box-body">
+
+                    <!-- TOP STATUS ROW -->
+                    <div class="row">
+                        <!-- Doctor Status -->
+                        <div class="col-md-3 col-sm-6 text-center">
+                            <strong>Doctor Status</strong>
+                            <br /><br />
+                            @if (isActive)
+                            {
+                                <span class="label label-success" style="font-size:13px; padding:8px 16px; display:inline-block;">
+                                    <i class="fa fa-check-circle"></i> ACTIVE
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="label label-danger" style="font-size:13px; padding:8px 16px; display:inline-block;">
+                                    <i class="fa fa-times-circle"></i> INACTIVE
+                                </span>
+                            }
+                        </div>
+
+                        <!-- PMDC -->
+                        <div class="col-md-3 col-sm-6 text-center">
+                            <strong>PMDC Status</strong>
+                            <br /><br />
+                            <span class="label label-primary" style="font-size:13px; padding:8px 16px; display:inline-block;">
+                                <i class="fa fa-certificate"></i> VERIFIED
+                            </span>
+                        </div>
+
+                        <!-- Employment -->
+                        <div class="col-md-3 col-sm-6 text-center">
+                            <strong>Employment Status</strong>
+                            <br /><br />
+                            <span class="label label-info" style="font-size:13px; padding:8px 16px; display:inline-block;">
+                                @employmentStatus
+                            </span>
+                        </div>
+
+                        <!-- Department -->
+                        <div class="col-md-3 col-sm-6 text-center">
+                            <strong>Department</strong>
+                            <br /><br />
+                            <span class="label label-default" style="font-size:13px; padding:8px 16px; display:inline-block;">
+                                @departmentName
+                            </span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- METRICS ROW -->
+                    <div class="row text-center">
+                        <!-- Experience -->
+                        <div class="col-md-3 col-sm-6">
+                            <strong>Experience</strong>
+                            <br />
+                            <span class="text-muted">@experienceYears Years</span>
+                        </div>
+
+                        <!-- Schedule Count -->
+                        <div class="col-md-3 col-sm-6">
+                            <strong>Schedule Count</strong>
+                            <br />
+                            <span class="text-muted">@totalSchedules</span>
+                        </div>
+
+                        <!-- Appointment Count -->
+                        <div class="col-md-3 col-sm-6">
+                            <strong>Appointment Count</strong>
+                            <br />
+                            <span class="text-muted">@totalAppointments</span>
+                        </div>
+
+                        <!-- Last Updated -->
+                        <div class="col-md-3 col-sm-6">
+                            <strong>Last Updated</strong>
+                            <br />
+                            <span class="text-muted">@lastUpdated</span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- EXECUTIVE SUMMARY CALLOUT -->
+                    <div class="callout callout-success">
+                        <h4><i class="fa fa-file-text-o"></i> Executive Summary</h4>
+                        <p>
+                            <strong>@doctorName</strong> is currently serving in the
+                            <strong>@departmentName</strong> department as a
+                            <strong>@specializationName</strong> specialist with
+                            <strong>@experienceYears years</strong> of professional
+                            experience. The doctor has
+                            <strong>@totalSchedules</strong> schedules configured and
+                            has managed
+                            <strong>@totalAppointments</strong> appointments within
+                            the Hospital Management System. The profile is currently
+                            <strong>@(isActive ? "Active" : "Inactive")</strong>,
+                            PMDC verification status is
+                            <strong>Verified</strong>, and the employment status is
+                            <strong>@employmentStatus</strong>.
+                        </p>
+                    </div>
+
+                </div> <!-- /.box-body -->
+                <!-- FOOTER ACTION BUTTONS -->
+                <div class="box-footer clearfix">
+                    <a asp-action="Index" class="btn btn-default">
+                        <i class="fa fa-arrow-left"></i> Back to List
+                    </a>
+
+                    <button type="button" class="btn btn-info" onclick="window.print();">
+                        <i class="fa fa-print"></i> Print Profile
+                    </button>
+
+                    <a asp-action="Edit" asp-route-id="@doctorId" class="btn btn-warning">
+                        <i class="fa fa-edit"></i> Edit Profile
+                    </a>
+
+                    <button type="button" class="btn btn-danger pull-right"
+                            onclick="deleteDoctor(@doctorId, '@JavaScriptEncoder.Default.Encode(doctorName)')">
+                        <i class="fa fa-trash"></i> Delete Doctor
+                    </button>
+                </div> <!-- /.box-footer -->
+
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

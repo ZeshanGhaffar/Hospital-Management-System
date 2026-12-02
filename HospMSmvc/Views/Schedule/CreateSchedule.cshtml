@@ -201,25 +201,37 @@
 
                     <input type="hidden" id="CustomDayTimesJson" name="CustomDayTimesJson" />
                           
-                    <!-- DOCTOR -->
+                    <!--Depart & DOCTOR -->
 
+                    <!-- 1. Department Dropdown -->
                     <div class="form-group">
-
-                        <label>Select Doctor</label>
-
-                        <select asp-for="DoctorId" class="form-control">
-
-                            <option value="">
-                                Select Doctor
-                            </option>
-
-                            @foreach (var doc in ViewBag.Doctors)
+                        <label>Select Department</label>
+                        <select id="ddlDepartment" class="form-control">
+                            <option value="">-- Select Department --</option>
+                            @if (ViewBag.Departments != null)
                             {
-                                <option value="@doc.Id">
-                                    @doc.Name
-                                </option>
+                                foreach (var dept in (List<Hospital.Shared.Models.Department>)ViewBag.Departments)
+                                {
+                                    <option value="@dept.Id">@dept.Name</option>
+                                }
                             }
+                        </select>
+                    </div>
 
+                    <!-- 2. Doctor Dropdown -->
+                    <div class="form-group">
+                        <label>Select Doctor</label>
+                        <select id="doctorId" asp-for="DoctorId" class="form-control">
+                            <option value="">-- Select Doctor --</option>
+                            @if (ViewBag.Doctors != null)
+                            {
+                                foreach (var doc in ViewBag.Doctors)
+                                {
+                                    <option value="@doc.Id" data-dept="@doc.DepartmentId">
+                                        @doc.Name
+                                    </option>
+                                }
+                            }
                         </select>
                     </div>
 
@@ -760,6 +772,27 @@
 <script>
     $(document).ready(function ()
     {
+
+        // DEPARTMENT BASED DOCTOR FILTER 
+        
+        $("#ddlDepartment").on("change", function () {
+            var selectedDeptId = $(this).val();
+
+            $("#doctorId option").each(function () {
+                var docDeptId = $(this).data("dept");
+
+                // Agar Department select na ho, ya doctor ka department match kare, to show karein
+                if (!selectedDeptId || docDeptId == selectedDeptId || !docDeptId) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+
+            // Reset doctor selection whenever department changes
+            $("#doctorId").val("");
+        });
+
 
     $("#timeRange").slider({
     min: 0,

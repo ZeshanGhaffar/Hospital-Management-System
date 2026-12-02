@@ -1,0 +1,511 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model?.Doctor;
+    var staff = doctor?.StaffMember;
+}
+
+<div id="statistics" class="tab-pane fade">
+
+    <!-- ========================================== -->
+    <!-- DASHBOARD CARDS -->
+    <!-- ========================================== -->
+
+    <div class="row">
+
+        <!-- Total Appointments -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="small-box bg-aqua">
+                <div class="inner">
+                    <h3>@Model.TotalAppointments</h3>
+                    <p>Total Appointments</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-calendar"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Patients -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="small-box bg-green">
+                <div class="inner">
+                    <h3>@Model.TodayAppointments</h3>
+                    <p>Today's Patients</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-user-md"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="small-box bg-yellow">
+                <div class="inner">
+                    <h3>@Model.UpcomingAppointments</h3>
+                    <p>Upcoming Appointments</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-clock-o"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="small-box bg-red">
+                <div class="inner">
+                    <h3>@Model.CancelledAppointments</h3>
+                    <p>Cancelled Appointments</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-times-circle"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECOND ROW: Schedule Summary -->
+    <!-- ========================================== -->
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-calendar"></i>
+                        Schedule Summary
+                    </h3>
+                </div>
+
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr class="bg-light-blue">
+                                <th width="60%">Schedule Information</th>
+                                <th width="40%">Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-calendar text-primary"></i>
+                                    Total Schedules
+                                </td>
+                                <td>
+                                    <span class="badge bg-blue">
+                                        @Model.TotalSchedules
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-check-circle text-green"></i>
+                                    Active Schedules
+                                </td>
+                                <td>
+                                    <span class="label label-success">
+                                        @Model.ActiveSchedules
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-ban text-red"></i>
+                                    Inactive Schedules
+                                </td>
+                                <td>
+                                    <span class="label label-danger">
+                                        @Model.InactiveSchedules
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-user-md text-aqua"></i>
+                                    Doctor Availability
+                                </td>
+                                <td>
+                                    @if (doctor.IsAvailable == true)
+                                    {
+                                        <span class="label label-success">AVAILABLE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-warning">NOT AVAILABLE</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-clock-o text-orange"></i>
+                                    Current Shift
+                                </td>
+                                <td>
+                                    @doctor.Shift
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="box-footer clearfix">
+                    <a asp-controller="Schedule"
+                       asp-action="DoctorSchedules"
+                       asp-route-doctorId="@doctor.Id"
+                       class="btn btn-primary">
+                        <i class="fa fa-calendar"></i>
+                        View Schedule
+                    </a>
+
+                    <a asp-controller="Schedule"
+                       asp-action="Create"
+                       asp-route-doctorId="@doctor.Id"
+                       class="btn btn-success pull-right">
+                        <i class="fa fa-plus"></i>
+                        Add Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- THIRD ROW: Appointment Summary + Doctor Performance -->
+    <!-- ========================================== -->
+
+    <div class="row">
+
+        <!-- Appointment Summary -->
+        <div class="col-md-6">
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-calendar-check-o"></i>
+                        Appointment Summary
+                    </h3>
+                </div>
+
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr class="bg-green">
+                                <th width="65%">Appointment Information</th>
+                                <th width="35%">Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-calendar text-primary"></i>
+                                    Total Appointments
+                                </td>
+                                <td>
+                                    <span class="badge bg-blue">
+                                        @Model.TotalAppointments
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-user text-green"></i>
+                                    Today's Patients
+                                </td>
+                                <td>
+                                    <span class="label label-success">
+                                        @Model.TodayAppointments
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-clock-o text-orange"></i>
+                                    Upcoming Appointments
+                                </td>
+                                <td>
+                                    <span class="label label-warning">
+                                        @Model.UpcomingAppointments
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <i class="fa fa-times-circle text-red"></i>
+                                    Cancelled Appointments
+                                </td>
+                                <td>
+                                    <span class="label label-danger">
+                                        @Model.CancelledAppointments
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <hr />
+
+                    <div class="callout callout-success">
+                        <h4>Patient Flow Summary</h4>
+                        <p>
+                            <strong>@doctor.Name</strong> currently has <strong>@Model.TodayAppointments</strong> scheduled patients today and <strong>@Model.UpcomingAppointments</strong> upcoming appointments.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="box-footer text-right">
+                    <a asp-controller="Appointment"
+                       asp-action="Index"
+                       class="btn btn-success">
+                        <i class="fa fa-calendar"></i>
+                        View Appointments
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor Performance -->
+        <div class="col-md-6">
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-line-chart"></i>
+                        Doctor Performance
+                    </h3>
+                </div>
+
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr class="bg-yellow">
+                                <th width="65%">Performance Metric</th>
+                                <th width="35%">Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Experience</td>
+                                <td>@doctor.ExperienceYears Years</td>
+                            </tr>
+                            <tr>
+                                <td>Consultation Fee</td>
+                                <td>Rs. @doctor.ConsultationFee</td>
+                            </tr>
+                            <tr>
+                                <td>Department</td>
+                                <td>@doctor.StaffMember?.Department?.Name</td>
+                            </tr>
+                            <tr>
+                                <td>Room Number</td>
+                                <td>@doctor.RoomNo</td>
+                            </tr>
+                            <tr>
+                                <td>Current Shift</td>
+                                <td>@doctor.Shift</td>
+                            </tr>
+                            <tr>
+                                <td>Employment Status</td>
+                                <td>@doctor.StaffMember?.EmploymentStatus</td>
+                            </tr>
+                            <tr>
+                                <td>Availability</td>
+                                <td>
+                                    @if (doctor.IsAvailable == true)
+                                    {
+                                        <span class="label label-success">Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">Not Available</span>
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <hr />
+
+                    <div class="callout callout-warning">
+                        <h4>Performance Summary</h4>
+                        <p>
+                            <strong>@doctor.Name</strong> is serving in the <strong>@doctor.Specialization?.Name</strong> department with <strong>@doctor.ExperienceYears years</strong> of experience. Consultation fee is <strong>Rs. @doctor.ConsultationFee</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="box-footer text-right">
+                    <a asp-controller="Doctor"
+                       asp-action="Edit"
+                       asp-route-id="@doctor.Id"
+                       class="btn btn-warning">
+                        <i class="fa fa-edit"></i>
+                        Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FOURTH ROW: Quick Actions + System Summary -->
+    <!-- ========================================================= -->
+
+    <div class="row">
+
+        <!-- Quick Actions -->
+        <div class="col-md-6">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-bolt"></i>
+                        Quick Actions
+                    </h3>
+                </div>
+
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-6">
+                            <a asp-controller="Appointment"
+                               asp-action="Create"
+                               asp-route-doctorId="@doctor.Id"
+                               class="btn btn-success btn-block btn-lg">
+                                <i class="fa fa-calendar-plus-o"></i>
+                                <br />
+                                New Appointment
+                            </a>
+                        </div>
+                        <div class="col-md-6 col-sm-6">
+                            <a asp-controller="Schedule"
+                               asp-action="Create"
+                               asp-route-doctorId="@doctor.Id"
+                               class="btn btn-primary btn-block btn-lg">
+                                <i class="fa fa-calendar"></i>
+                                <br />
+                                Add Schedule
+                            </a>
+                        </div>
+                    </div>
+
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-6 col-sm-6">
+                            <a asp-controller="Doctor"
+                               asp-action="Edit"
+                               asp-route-id="@doctor.Id"
+                               class="btn btn-warning btn-block btn-lg">
+                                <i class="fa fa-edit"></i>
+                                <br />
+                                Edit Profile
+                            </a>
+                        </div>
+                        <div class="col-md-6 col-sm-6">
+                            <button class="btn btn-danger btn-block btn-lg"
+                                    onclick="deleteDoctor(@doctor.Id,'@doctor.Name')">
+                                <i class="fa fa-trash"></i>
+                                <br />
+                                Delete Doctor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Summary -->
+        <div class="col-md-6">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-info-circle"></i>
+                        System Summary
+                    </h3>
+                </div>
+
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody>
+                            <tr>
+                                <th width="45%">Doctor Name</th>
+                                <td>@doctor.Name</td>
+                            </tr>
+                            <tr>
+                                <th>Department</th>
+                                <td>@doctor.StaffMember?.Department?.Name</td>
+                            </tr>
+                            <tr>
+                                <th>Specialization</th>
+                                <td>@doctor.Specialization?.Name</td>
+                            </tr>
+                            <tr>
+                                <th>PMDC No</th>
+                                <td>@doctor.PMDCNo</td>
+                            </tr>
+                            <tr>
+                                <th>Employment Status</th>
+                                <td>@doctor.StaffMember?.EmploymentStatus</td>
+                            </tr>
+                            <tr>
+                                <th>Account Status</th>
+                                <td>
+                                    @if (doctor.IsActive == true)
+                                    {
+                                        <span class="label label-success">ACTIVE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">INACTIVE</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Availability</th>
+                                <td>
+                                    @if (doctor.IsAvailable == true)
+                                    {
+                                        <span class="label label-primary">AVAILABLE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-warning">NOT AVAILABLE</span>
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FINAL FOOTER -->
+    <!-- ========================================================= -->
+
+    <hr />
+
+    <div class="text-right">
+        <a asp-controller="Doctor"
+           asp-action="Edit"
+           asp-route-id="@doctor.Id"
+           class="btn btn-warning">
+            <i class="fa fa-edit"></i>
+            Edit Profile
+        </a>
+
+        <button class="btn btn-info" onclick="window.print()">
+            <i class="fa fa-print"></i>
+            Print Profile
+        </button>
+
+        <button class="btn btn-danger" onclick="deleteDoctor(@doctor.Id,'@doctor.Name')">
+            <i class="fa fa-trash"></i>
+            Delete Doctor
+        </button>
+    </div>
+
+</div>

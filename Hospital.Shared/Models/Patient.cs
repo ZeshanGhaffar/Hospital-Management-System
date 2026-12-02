@@ -13,15 +13,17 @@ public class Patient
     public string? MRN { get; set; }    // NVARCHAR(50), NOT NULL, UNIQUE
 
     [Display(Name = "Patient Name *")]
-    public string PName { get; set; }
+    public string? PName { get; set; }
 
     public string? CNIC { get; set; }           // NVARCHAR(50), NULL
     [Display(Name = "Gender *")]
-    public string Gender { get; set; }         // NVARCHAR(50), NOT NULL
+    public string? Gender { get; set; }         // NVARCHAR(50), NOT NULL
 
     [Display(Name = "Phone Number *")]
-    public string PhoneNo { get; set; }        // NVARCHAR(20), NOT NULL
+    public string? PhoneNo { get; set; }        // NVARCHAR(20), NOT NULL
 
+    [Display(Name = "Email Address")]
+    public string? Email { get; set; }
     public string? Address { get; set; }        // NVARCHAR(100), NULL
 
     public DateTime CreatedAt { get; set; }    // datetime2(7), NOT NULL

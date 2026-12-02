@@ -1,0 +1,414 @@
+﻿@model List<Hospital.Shared.DTO.LabOrderDTO>
+
+@{
+    ViewData["Title"] = "Pathology & Lab Workstation";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <h1>
+        <i class="fa fa-flask text-purple"></i> Clinical Pathology & Diagnostics
+        <small>Real-time Lab Queue, Sample Tracking & Result Processing</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+        <li><a href="#">Diagnostics</a></li>
+        <li class="active">Pathology Queue</li>
+    </ol>
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+    <!-- KPI Summary Cards -->
+    <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-aqua">
+                <span class="info-box-icon"><i class="fa fa-hourglass-start"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Pending Samples</span>
+                    <span class="info-box-number">@Model.Count(x => x.OrderStatus == "Pending")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-yellow">
+                <span class="info-box-icon"><i class="fa fa-vial"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">In Processing</span>
+                    <span class="info-box-number">@Model.Count(x => x.OrderStatus == "SampleCollected")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-check-circle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Completed Orders</span>
+                    <span class="info-box-number">@Model.Count(x => x.OrderStatus == "Completed")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-red">
+                <span class="info-box-icon"><i class="fa fa-times-circle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Cancelled</span>
+                    <span class="info-box-number">@Model.Count(x => x.OrderStatus == "Cancelled")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Orders Data Table -->
+    <div class="box box-primary" style="box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+        <div class="box-header with-border" style="background-color: #f9fafc; padding: 12px 15px;">
+            <h3 class="box-title" style="font-weight: 600; font-size: 16px;">
+                <i class="fa fa-list-alt text-primary"></i> Active Diagnostic Orders
+            </h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" onclick="location.reload()" title="Refresh Queue">
+                    <i class="fa fa-refresh"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="box-body table-responsive no-padding">
+            <table class="table table-hover table-striped align-middle" style="margin-bottom: 0;">
+                <thead style="background-color: #3c8dbc; color: #ffffff;">
+                    <tr>
+                        <th style="width: 100px;">Order #</th>
+                        <th>Patient Information</th>
+                        <th>Ordering Doctor</th>
+                        <th style="width: 32%;">Prescribed Lab Tests & Status</th>
+                        <th style="text-align: center;">Workflow Status</th>
+                        <th style="text-align: center;">Billing</th>
+                        <th style="text-align: center; width: 170px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong class="text-primary" style="font-size: 14px;">#LAB-@item.Id</strong><br />
+                                    <small class="text-muted"><i class="fa fa-clock-o"></i> @item.OrderDate.ToString("yyyy-MM-dd HH:mm")</small>
+                                </td>
+
+                                <td>
+                                    <strong>@item.PatientName</strong><br />
+                                    @if (!string.IsNullOrEmpty(item.MRN) || !string.IsNullOrEmpty(item.GenderAge))
+                                    {
+                                        <small class="text-muted">
+                                            @(!string.IsNullOrEmpty(item.MRN) ? "MRN: " + item.MRN : "")
+                                            @(!string.IsNullOrEmpty(item.MRN) && !string.IsNullOrEmpty(item.GenderAge) ? " | " : "")
+                                            @item.GenderAge
+                                        </small>
+                                    }
+                                </td>
+
+                                <td>
+                                    <i class="fa fa-user-md text-info"></i> <strong>@item.DoctorName</strong><br />
+                                    <small class="text-muted">Consultant Physician</small>
+                                </td>
+
+                                <td>
+                                    <ul class="list-unstyled mb-0" style="font-size: 13px; padding-left: 0;">
+                                        @if (item.TestItems != null && item.TestItems.Any())
+                                        {
+                                            foreach (var test in item.TestItems)
+                                            {
+                                                <li style="margin-bottom: 4px; border-bottom: 1px dotted #e2e2e2; padding-bottom: 2px;">
+                                                    <i class="fa fa-flask text-purple"></i> <strong>@test.TestName</strong>
+                                                    @if (!string.IsNullOrEmpty(test.ResultValue))
+                                                    {
+                                                        <span class="pull-right label label-success">
+                                                            @test.ResultValue @test.Unit
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="pull-right label label-default">Awaiting Result</span>
+                                                    }
+                                                </li>
+                                            }
+                                        }
+                                    </ul>
+                                </td>
+
+                                <td style="text-align: center; vertical-align: middle;">
+                                    @if (item.OrderStatus == "Pending")
+                                    {
+                                        <span class="label label-warning" style="font-size: 11px; padding: 5px 8px;">
+                                            <i class="fa fa-hourglass-start"></i> Sample Pending
+                                        </span>
+                                    }
+                                    else if (item.OrderStatus == "SampleCollected")
+                                    {
+                                        <span class="label label-info" style="font-size: 11px; padding: 5px 8px;">
+                                            <i class="fa fa-vial"></i> Sample Collected
+                                        </span>
+                                    }
+                                    else if (item.OrderStatus == "Completed")
+                                    {
+                                        <span class="label label-success" style="font-size: 11px; padding: 5px 8px;">
+                                            <i class="fa fa-check"></i> Completed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger" style="font-size: 11px; padding: 5px 8px;">
+                                            @item.OrderStatus
+                                        </span>
+                                    }
+                                </td>
+
+                                <td style="text-align: center; vertical-align: middle;">
+                                    @if (item.PaymentStatus == "Paid")
+                                    {
+                                        <span class="badge bg-green">Paid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-yellow">Unpaid Counter</span>
+                                    }
+                                </td>
+
+                                <td style="text-align: center; vertical-align: middle;">
+                                    @if (item.OrderStatus == "Pending")
+                                    {
+                                        <button type="button" class="btn btn-primary btn-xs btn-block" onclick="collectSample(@item.Id)">
+                                            <i class="fa fa-vial"></i> Collect Sample
+                                        </button>
+                                        <button type="button" class="btn btn-default btn-xs btn-block" onclick="cancelOrder(@item.Id)">
+                                            <i class="fa fa-times text-danger"></i> Cancel Order
+                                        </button>
+                                    }
+                                    else if (item.OrderStatus == "SampleCollected")
+                                    {
+                                        <button type="button" class="btn btn-success btn-xs btn-block" onclick='openResultModal(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(item)))'>
+                                            <i class="fa fa-edit"></i> Enter Results
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-default btn-xs btn-block" disabled>
+                                            <i class="fa fa-check-double"></i> Complete
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted" style="padding: 40px;">
+                                <i class="fa fa-folder-open-o fa-3x" style="margin-bottom: 10px; display: block;"></i>
+                                <span>No active lab orders found in queue.</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Result Entry Dynamic Modal -->
+<div class="modal fade" id="resultModal" tabindex="-1" role="dialog" aria-labelledby="resultModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="border-radius: 4px;">
+            <div class="modal-header bg-primary" style="border-top-left-radius: 4px; border-top-right-radius: 4px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 0.8;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="resultModalLabel" style="font-weight: 600;">
+                    <i class="fa fa-flask"></i> Laboratory Test Result Entry
+                </h4>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalOrderId" />
+                <div class="well well-sm" style="background-color: #f4f6f9; border-left: 4px solid #3c8dbc; margin-bottom: 15px;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Patient Name:</strong> <span id="modalPatientName"></span><br />
+                            <strong>Order Ref:</strong> <span id="modalOrderRef" class="text-primary font-weight-bold"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Ordering Doctor:</strong> <span id="modalDoctorName"></span><br />
+                            <strong>Sample Status:</strong> <span class="label label-info">Sample Collected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="table table-bordered table-striped" id="testResultsTable">
+                    <thead style="background-color: #f0f3f8;">
+                        <tr>
+                            <th style="width: 35%;">Test Parameter</th>
+                            <th style="width: 25%;">Result Reading <span class="text-danger">*</span></th>
+                            <th style="width: 20%;">Unit</th>
+                            <th style="width: 20%;">Reference Interval</th>
+                        </tr>
+                    </thead>
+                    <tbody id="testResultsBody">
+                        <!-- Dynamic Rows injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer" style="background-color: #f9f9f9;">
+                <button type="button" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Close
+                </button>
+                <button type="button" class="btn btn-success" id="btnSaveResults" onclick="submitTestResults()">
+                    <i class="fa fa-save"></i> Save & Verify Results
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        // 1. Collect Sample Action
+        async function collectSample(orderId) {
+            if (!confirm("Confirm sample collection for Order #LAB-" + orderId + "?")) return;
+
+            try {
+                const response = await fetch('/Pathology/CollectSample', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `orderId=${orderId}&sampleType=Blood`
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    alert(res.message);
+                    location.reload();
+                } else {
+                    alert("Error: " + res.message);
+                }
+            } catch (err) {
+                alert("Execution Error: " + err.message);
+            }
+        }
+
+        // 2. Open Result Entry Modal
+        function openResultModal(order) {
+            document.getElementById('modalOrderId').value = order.Id;
+            document.getElementById('modalOrderRef').innerText = '#LAB-' + order.Id;
+            document.getElementById('modalPatientName').innerText = order.PatientName;
+            document.getElementById('modalDoctorName').innerText = order.DoctorName;
+
+            const tbody = document.getElementById('testResultsBody');
+            tbody.innerHTML = '';
+
+            order.TestItems.forEach(test => {
+                const row = `
+                    <tr data-item-id="${test.Id}" data-order-id="${order.Id}">
+                        <td style="vertical-align: middle;">
+                            <strong>${test.TestName}</strong>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control input-sm result-val" value="${test.ResultValue || ''}" placeholder="Enter reading" required />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control input-sm unit-val" value="${test.Unit || ''}" placeholder="e.g. g/dL" />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control input-sm ref-val" value="${test.ReferenceRange || ''}" placeholder="e.g. 12-16" />
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+
+            $('#resultModal').modal('show');
+        }
+
+        // 3. Submit Results Action
+        async function submitTestResults() {
+            const rows = document.querySelectorAll('#testResultsBody tr');
+            const payload = [];
+            let isValid = true;
+
+            rows.forEach(row => {
+                const id = parseInt(row.getAttribute('data-item-id'));
+                const labOrderId = parseInt(row.getAttribute('data-order-id'));
+                const resultVal = row.querySelector('.result-val').value.trim();
+                const unitVal = row.querySelector('.unit-val').value.trim();
+                const refVal = row.querySelector('.ref-val').value.trim();
+
+                if (!resultVal) {
+                    isValid = false;
+                }
+
+                payload.push({
+                    Id: id,
+                    LabOrderId: labOrderId,
+                    ResultValue: resultVal,
+                    Unit: unitVal,
+                    ReferenceRange: refVal
+                });
+            });
+
+            if (!isValid) {
+                alert("Please fill in all result reading values.");
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveResults');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+
+            try {
+                const response = await fetch('/Pathology/SaveResults', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    alert(res.message);
+                    $('#resultModal').modal('hide');
+                    location.reload();
+                } else {
+                    alert("Error: " + res.message);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa fa-save"></i> Save & Verify Results';
+                }
+            } catch (err) {
+                alert("Execution Error: " + err.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa fa-save"></i> Save & Verify Results';
+            }
+        }
+
+        // 4. Cancel Order Action
+        async function cancelOrder(orderId) {
+            const reason = prompt("Enter reason for cancelling Order #LAB-" + orderId + ":");
+            if (!reason) return;
+
+            try {
+                const response = await fetch('/Pathology/CancelOrder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `orderId=${orderId}&reason=${encodeURIComponent(reason)}`
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    alert(res.message);
+                    location.reload();
+                } else {
+                    alert("Error: " + res.message);
+                }
+            } catch (err) {
+                alert("Execution Error: " + err.message);
+            }
+        }
+    </script>
+}

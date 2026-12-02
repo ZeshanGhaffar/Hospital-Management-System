@@ -1,0 +1,52 @@
+﻿@model List<LabOrder>
+
+@{
+    ViewData["Title"] = "My Lab Reports";
+}
+
+<div class="container mt-4">
+    <h2>My Laboratory Reports</h2>
+    <hr />
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No lab reports found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Order Date</th>
+                        <th>Status</th>
+                        <th>Tests</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>#@order.Id</td>
+                            <td>@order.OrderDate.ToString("dd-MMM-yyyy")</td>
+                            <td>
+                                <span class="badge @(order.OrderStatus == "Completed" ? "bg-success" : "bg-warning")">
+                                    @order.OrderStatus
+                                </span>
+                            </td>
+                            <td>
+                                <ul>
+                                    @foreach (var detail in order.Details)
+                                    {
+                                        <li>@detail.TestName (@detail.Status)</li>
+                                    }
+                                </ul>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <a asp-action="Dashboard" class="btn btn-secondary mt-3">Back to Dashboard</a>
+</div>

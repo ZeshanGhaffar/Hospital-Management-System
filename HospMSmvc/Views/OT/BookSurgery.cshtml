@@ -1,0 +1,106 @@
+﻿
+@model Hospital.Shared.ViewModels.Op_Th___Surgical_Management.SurgeryBookingVM
+
+@{
+    ViewData["Title"] = "Book Surgery";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-calendar-plus-o text-blue"></i> Operation Theatre
+        <small>Schedule New Surgery</small>
+    </h1>
+</section>
+
+<section class="content">
+    <div class="box box-info">
+        <div class="box-header with-border">
+            <h3 class="box-title">Surgery Booking Form</h3>
+        </div>
+        <form asp-action="BookSurgery" method="post" class="form-horizontal">
+            <div class="box-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <!-- Patient Dynamic Dropdown -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Select Patient</label>
+                    <div class="col-sm-10">
+                        <select asp-for="PatientId" asp-items="Model.PatientsList" class="form-control select2" required>
+                            <option value="">-- Select Patient --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Surgeon Doctor Dynamic Dropdown -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Chief Surgeon</label>
+                    <div class="col-sm-10">
+                        <select asp-for="DoctorId" asp-items="Model.DoctorsList" class="form-control select2" required>
+                            <option value="">-- Select Surgeon --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Theatre Room Dynamic Dropdown -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Theatre Room</label>
+                    <div class="col-sm-10">
+                        <select asp-for="OperationTheaterName" asp-items="Model.RoomsList" class="form-control" required>
+                            <option value="">-- Select OT Room --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Surgery Name -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Surgery Name</label>
+                    <div class="col-sm-10">
+                        <input asp-for="SurgeryName" class="form-control" placeholder="e.g., Appendectomy, CABG, Knee Replacement" required />
+                    </div>
+                </div>
+
+                <!-- Scheduled Date & Time -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Scheduled Date & Time</label>
+                    <div class="col-sm-10">
+                        <input asp-for="ScheduledDate" type="datetime-local" class="form-control" required />
+                    </div>
+                </div>
+
+                <!-- Estimated Duration -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Est. Duration (Minutes)</label>
+                    <div class="col-sm-10">
+                        <input asp-for="EstimatedDurationMinutes" type="number" class="form-control" required />
+                    </div>
+                </div>
+
+                <!-- Priority -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Priority</label>
+                    <div class="col-sm-10">
+                        <select asp-for="Priority" class="form-control">
+                            <option value="Elective">Elective</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pre-Op Notes -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Pre-Op Notes</label>
+                    <div class="col-sm-10">
+                        <textarea asp-for="PreOpNotes" class="form-control" rows="3" placeholder="Enter pre-operative notes, clinical instructions..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box-footer">
+                <a asp-action="Index" class="btn btn-default">Cancel</a>
+                <button type="submit" class="btn btn-info pull-right"><i class="fa fa-save"></i> Confirm Surgery Booking</button>
+            </div>
+        </form>
+    </div>
+</section>

@@ -17,6 +17,7 @@ public class ScheduleDetailsVM
     // Doctor Info
 
     public string DoctorName { get; set; }
+    public string DepartmentName { get; set; }
 
     public string Specialization { get; set; }
 

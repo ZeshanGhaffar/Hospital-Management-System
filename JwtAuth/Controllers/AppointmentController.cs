@@ -35,10 +35,35 @@ public class AppointmentController : ControllerBase
        .Where(a => a.IsActive == true)
        .Include(a => a.Patient)
        .Include(a => a.Doctor)
-       .ThenInclude(a => a.Specialization)
+       .ThenInclude(d => d.DoctorSpecializations)
+       .ThenInclude(ds => ds.Specialization)
        .ToListAsync();
+
         return Ok(appointments);
     }
+
+
+    //[Authorize(Roles = "Receptionist,Admin")]
+    //[HttpPost("create")]
+    //public async Task<IActionResult> Create([FromBody] CreateAppointmentRequest obj)
+    //{
+    //    if (!ModelState.IsValid)
+    //        return BadRequest(ModelState);
+
+    //    try
+    //    {
+    //        var appointmentVM = await _dservice.CreateAppointmentAsync(obj);
+    //        return Ok(appointmentVM);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        return BadRequest(new
+    //        {
+    //            message = ex.Message,
+    //            inner = ex.InnerException?.Message
+    //        });
+    //    }
+    //}
 
     [Authorize(Roles = "Receptionist,Admin")]
     [HttpPost("create")]
@@ -49,7 +74,13 @@ public class AppointmentController : ControllerBase
 
         try
         {
-            var appointmentVM = await _dservice.CreateAppointmentAsync(obj);
+            // 1. Logged-in User ki ID Claims / JWT Token se extract karein
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("id")?.Value;
+
+            int currentUserId = int.TryParse(userIdClaim, out int parsedId) ? parsedId : 1; // Fallback to 1 if parsing fails
+
+            // 2. Service call main currentUserId pass karein
+            var appointmentVM = await _dservice.CreateAppointmentAsync(obj, currentUserId);
             return Ok(appointmentVM);
         }
         catch (Exception ex)
@@ -62,6 +93,8 @@ public class AppointmentController : ControllerBase
         }
     }
 
+
+
     [Authorize(Roles = "Admin,Doctor,Nurse,Receptionist")]
     [HttpGet("details/{id}")]
     public async Task<IActionResult> GetById(int id)
@@ -69,7 +102,8 @@ public class AppointmentController : ControllerBase
         var appointment = await _context.appointment
             .Include(a => a.Patient)
             .Include(a => a.Doctor)
-                .ThenInclude(d => d.Specialization)
+                .ThenInclude(d => d.DoctorSpecializations)
+                    .ThenInclude(ds => ds.Specialization) 
             .Include(a => a.ScheduleDetail)
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -97,7 +131,7 @@ public class AppointmentController : ControllerBase
     }
 
 
-    [Authorize(Roles = "Receptionist,Admin")]
+    [Authorize(Roles = "Receptionist, Admin")]
     [HttpDelete("delete/{id}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -119,25 +153,25 @@ public class AppointmentController : ControllerBase
 
 
 
-    //nenw ( ye extar functionality ha jo tab hoti ha jab patient online appointment book kary)
+    //nenw (  extar functionality, jo tab hoti ha jab patient online appointment book kary)
 
-    [Authorize(Roles = "Admin,Receptionist")]
-    [HttpPost]
-    public async Task<IActionResult> LockSlot(LockSlotVM obj)
-    {
-        var lockEntry = new SlotLock
-        {
-            ScheduleDetailId = obj.ScheduleDetailId,
-            DoctorId = obj.DoctorId,
-            PatientId = obj.PatientId,
-            LockedAt = DateTime.Now,
-            ExpiresAt = DateTime.Now.AddMinutes(5),
-            IsConfirmed = false
-        };
+    //[Authorize(Roles = "Admin,Receptionist")]
+    //[HttpPost]
+    //public async Task<IActionResult> LockSlot(LockSlotVM obj)
+    //{
+    //    var lockEntry = new SlotLock
+    //    {
+    //        ScheduleDetailId = obj.ScheduleDetailId,
+    //        DoctorId = obj.DoctorId,
+    //        PatientId = obj.PatientId,
+    //        LockedAt = DateTime.Now,
+    //        ExpiresAt = DateTime.Now.AddMinutes(5),
+    //        IsConfirmed = false
+    //    };
 
-        _context.slotLocks.Add(lockEntry);
-        await _context.SaveChangesAsync();
+    //    _context.slotLocks.Add(lockEntry);
+    //    await _context.SaveChangesAsync();
 
-        return Ok(lockEntry.Id);
-    }
+    //    return Ok(lockEntry.Id);
+    //}
 }

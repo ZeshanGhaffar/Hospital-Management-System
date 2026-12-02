@@ -1,0 +1,159 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+    var doctorId = doctor?.Id ?? 0;
+    var staffId = doctor?.StaffId ?? 0;
+}
+
+<div id="quick-links" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+
+                <!-- BOX HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-external-link"></i> Quick Links Panel
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-primary">Quick Navigation</span>
+                    </div>
+                </div>
+
+                <!-- BOX BODY -->
+                <div class="box-body">
+
+                    <!-- FIRST ROW OF QUICK LINKS -->
+                    <div class="row">
+                        <!-- View Appointments -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Appointment"
+                               asp-action="Index"
+                               asp-route-doctorId="@doctorId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-calendar-check-o fa-2x text-aqua"></i>
+                                <br />
+                                View Appointments
+                            </a>
+                        </div>
+
+                        <!-- View Schedule -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Schedule"
+                               asp-action="DoctorSchedules"
+                               asp-route-doctorId="@doctorId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-calendar fa-2x text-green"></i>
+                                <br />
+                                View Schedule
+                            </a>
+                        </div>
+
+                        <!-- View Leaves -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Leave"
+                               asp-action="Index"
+                               asp-route-staffId="@staffId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-plane fa-2x text-yellow"></i>
+                                <br />
+                                View Leaves
+                            </a>
+                        </div>
+
+                        <!-- View Payroll -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Payroll"
+                               asp-action="Index"
+                               asp-route-staffId="@staffId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-money fa-2x text-red"></i>
+                                <br />
+                                View Payroll
+                            </a>
+                        </div>
+                    </div>
+
+                    <br />
+
+                    <!-- SECOND ROW OF QUICK LINKS -->
+                    <div class="row">
+                        <!-- Documents -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Document"
+                               asp-action="Index"
+                               asp-route-doctorId="@doctorId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-folder-open fa-2x text-purple"></i>
+                                <br />
+                                View Documents
+                            </a>
+                        </div>
+
+                        <!-- Certificates -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Certificate"
+                               asp-action="Index"
+                               asp-route-doctorId="@doctorId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-certificate fa-2x text-orange"></i>
+                                <br />
+                                View Certificates
+                            </a>
+                        </div>
+
+                        <!-- Login History (commented, do not remove) -->
+                        @*
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="UserActivity"
+                               asp-action="LoginHistory"
+                               asp-route-userId="@doctor.UserId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-sign-in fa-2x text-navy"></i>
+                                <br />
+                                View Login History
+                            </a>
+                        </div>
+                        *@
+
+                        <!-- Edit Doctor -->
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <a asp-controller="Doctor"
+                               asp-action="Edit"
+                               asp-route-id="@doctorId"
+                               class="btn btn-app"
+                               style="width:100%;height:95px;">
+                                <i class="fa fa-edit fa-2x text-maroon"></i>
+                                <br />
+                                Edit Doctor
+                            </a>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- CALLOUT SUMMARY -->
+                    <div class="callout callout-info">
+                        <h4><i class="fa fa-info-circle"></i> Quick Navigation</h4>
+                        <p>
+                            This panel provides one-click access to all major modules related to this doctor,
+                            including appointments, schedules, leave management, payroll, professional
+                            documents, certificates, and login history. It enables administrators,
+                            HR staff, and hospital managers to quickly navigate across interconnected
+                            hospital modules without returning to the main menu.
+                        </p>
+                    </div>
+
+                </div> <!-- /.box-body -->
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

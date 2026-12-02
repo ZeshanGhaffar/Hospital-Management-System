@@ -1,0 +1,191 @@
+﻿@using Hospital.Shared.ViewModels.Department
+@using Hospital.Shared.Models
+@model Hospital.Shared.ViewModels.Doctor.DoctorCreateEditVM
+
+@{
+    var doctorStaff = ViewBag.DoctorStaff as List<StaffMember> ?? new List<StaffMember>();
+    var departments = ViewBag.Departments as List<DepartmentListVM> ?? new List<DepartmentListVM>();
+
+    // Determine if we are in Edit mode
+    bool isEdit = Model != null && Model.Id > 0;
+
+    // Resolve Staff Name for display
+    string displayName = Model?.StaffName ?? ViewBag.StaffName as string;
+}
+
+<!-- SECTION 1: BASIC & STAFF INFO -->
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label>Doctor Staff <span class="text-danger">*</span></label>
+
+        @if (isEdit)
+        {
+            <!-- 🔴 EDIT MODE: Show Readonly Text Field & Hidden Input for StaffId -->
+            <input type="hidden" asp-for="StaffId" />
+
+            <div class="input-group">
+                <span class="input-group-addon"><i class="fa fa-user-md"></i></span>
+                <input type="text"
+                       class="form-control"
+                       value="@(string.IsNullOrEmpty(displayName) ? $"Staff #{Model.StaffId}" : displayName)"
+                       readonly="readonly"
+                       style="background-color: #eef1f5; font-weight: bold; color: #333;" />
+            </div>
+            <small class="text-muted"><i class="fa fa-lock"></i> Staff Member cannot be changed in Edit mode.</small>
+        }
+        else
+        {
+            <!-- 🟢 CREATE MODE: Show Dropdown -->
+            <select asp-for="StaffId" id="StaffId" class="form-control">
+                <option value="">-- Select Doctor Staff --</option>
+                @if (doctorStaff != null && doctorStaff.Any())
+                {
+                    @foreach (var s in doctorStaff)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                }
+            </select>
+            <span asp-validation-for="StaffId" class="text-danger"></span>
+            <small class="text-muted">Select the Staff Member designated as Doctor.</small>
+
+            @if (doctorStaff == null || !doctorStaff.Any())
+            {
+                <div class="alert alert-warning" style="margin-top: 10px;">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <strong>No Available Staff Found!</strong><br />
+                    Doctor register karne ke liye pehle Staff Management se Active Staff Member add karein.
+                </div>
+            }
+        }
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label>Specializations <span class="text-danger">*</span></label>
+
+        <!-- 🟢 FIX: SpecializationIds (List) aur multiple attribute add kar diya gaya hai -->
+        <select asp-for="SpecializationIds"
+                id="SpecializationIds"
+                asp-items="ViewBag.Specializations"
+                class="form-control select2"
+                multiple="multiple">
+        </select>
+
+        <span asp-validation-for="SpecializationIds" class="text-danger"></span>
+    </div>
+</div>
+
+
+
+<!-- SECTION 2: PROFESSIONAL INFO -->
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label>PMDC License No</label>
+        <input asp-for="PMDCNo" class="form-control" placeholder="e.g. 12345-P" />
+        <span asp-validation-for="PMDCNo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label>PMDC Status</label>
+        <select asp-for="PMDCStatus" class="form-control">
+            <option value="">-- Select PMDC Status --</option>
+            <option value="Verified">Verified</option>
+            <option value="Pending">Pending</option>
+            <option value="Expired">Expired</option>
+        </select>
+        <span asp-validation-for="PMDCStatus" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label>Qualification</label>
+        <input asp-for="Qualification" class="form-control" placeholder="e.g. MBBS, FCPS" />
+        <span asp-validation-for="Qualification" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label>Experience (Years)</label>
+        <input asp-for="ExperienceYears" type="number" min="0" max="60" class="form-control" />
+        <span asp-validation-for="ExperienceYears" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label>Department</label>
+        <select asp-for="DepartmentId" class="form-control">
+            <option value="">-- Select Department --</option>
+            @if (departments != null && departments.Any())
+            {
+                @foreach (var d in departments)
+                {
+                    <option value="@d.Id">@d.Name</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label>Consultation Fee</label>
+        <input asp-for="ConsultationFee" type="number" step="0.01" class="form-control" placeholder="0.00" />
+        <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+    </div>
+</div>
+
+<!-- SECTION 3: HOSPITAL & SHIFT INFO -->
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label>Shift</label>
+        <select asp-for="Shift" class="form-control">
+            <option value="">-- Select Shift --</option>
+            <option value="Morning">Morning</option>
+            <option value="Evening">Evening</option>
+            <option value="Night">Night</option>
+        </select>
+        <span asp-validation-for="Shift" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label>Room No</label>
+        <input asp-for="RoomNo" class="form-control" placeholder="e.g. Room 102" />
+        <span asp-validation-for="RoomNo" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label>Availability</label>
+        <select asp-for="IsAvailable" class="form-control">
+            <option value="true">Available</option>
+            <option value="false">Not Available</option>
+        </select>
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label>Status</label>
+        <select asp-for="IsActive" class="form-control">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+    </div>
+</div>
+
+<!-- SECTION 4: PMDC DATES -->
+<div class="row">
+    <div class="col-md-4 form-group">
+        <label>PMDC Verification Date</label>
+        <input asp-for="PMDCVerificationDate" type="date" class="form-control" />
+    </div>
+
+    <div class="col-md-4 form-group">
+        <label>PMDC Renewal Date</label>
+        <input asp-for="PMDCRenewalDate" type="date" class="form-control" />
+    </div>
+
+    <div class="col-md-4 form-group">
+        <label>PMDC Expiry Date</label>
+        <input asp-for="PMDCExpiryDate" type="date" class="form-control" />
+    </div>
+</div>

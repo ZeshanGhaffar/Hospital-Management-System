@@ -5,6 +5,8 @@ using HospMSmvc.Services.Interfaces;
 using HospMSmvc.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using System.Text.Json;
 
 namespace HospMSmvc.Controllers;
 
@@ -13,9 +15,7 @@ public class AppointmentController : Controller
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IAppointmentClientService _appointmentService;
 
-    public AppointmentController(
-        IHttpClientFactory httpClientFactory,
-        IAppointmentClientService appointmentService)
+    public AppointmentController(IHttpClientFactory httpClientFactory, IAppointmentClientService appointmentService)
     {
         _httpClientFactory = httpClientFactory;
         _appointmentService = appointmentService;
@@ -29,11 +29,24 @@ public class AppointmentController : Controller
         return View(appointments);
     }
 
-    //new
     
+    //new
     [HttpGet]
-    public async Task<IActionResult> Create(int doctorId, int patientId, int scheduleDetailId)
+    public async Task<IActionResult> Create(int doctorId = 0, int patientId = 0, int scheduleDetailId = 0)
     {
+        // Agar sidebar se direct click kiya gaya hai aur IDs nahi hain
+        if (doctorId == 0 || patientId == 0)
+        {
+            var emptyVm = new AppointmentVM
+            {
+                PatientName = "Please select a patient from Directory",
+                DoctorName = "Please select a doctor",
+                AvailableSlots = new List<AvailableSlotVM>()
+            };
+            ViewBag.Message = "Please select a patient and doctor first to issue a token.";
+            return View(emptyVm);
+        }
+
         try
         {
             var vm = await _appointmentService.BuildCreateVMAsync(doctorId, patientId, scheduleDetailId);
@@ -41,7 +54,7 @@ public class AppointmentController : Controller
         }
         catch
         {
-            return NotFound();
+            return RedirectToAction("Index", "Patient");
         }
     }
 
@@ -49,8 +62,13 @@ public class AppointmentController : Controller
     [HttpPost]
     public async Task<IActionResult> Create(AppointmentVM appointment)
     {
+
+
+
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+
+
 
         var request = await _appointmentService.BuildRequestAsync(appointment);
         var result = await _appointmentService.CreateAsync(request);
@@ -70,7 +88,7 @@ public class AppointmentController : Controller
     public async Task<IActionResult> Details(int id)
     {
         var appointment = await _appointmentService.GetByIdAsync(id);
-        if (appointment == null) 
+        if (appointment == null)
             return NotFound();
         return View(appointment);
     }
@@ -95,7 +113,7 @@ public class AppointmentController : Controller
     }
 
 
-    [Authorize(Roles = "Receptionist ,Admin")]
+    [Authorize(Roles = "Receptionist, Admin")]
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {

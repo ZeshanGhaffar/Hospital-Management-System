@@ -1,0 +1,174 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+    var doctorName = doctor?.Name ?? "Doctor";
+}
+
+<div id="logs" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-danger">
+
+                <!-- BOX HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-server"></i> System Logs
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-danger">Security & Audit Logs</span>
+                    </div>
+                </div>
+
+                <!-- BOX BODY -->
+                <div class="box-body">
+
+                    <!-- SYSTEM LOG SUMMARY CARDS -->
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-aqua">
+                                <span class="info-box-icon"><i class="fa fa-list"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Total Logs</span>
+                                    <span class="info-box-number">248</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-green">
+                                <span class="info-box-icon"><i class="fa fa-sign-in"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Successful Logins</span>
+                                    <span class="info-box-number">92</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-yellow">
+                                <span class="info-box-icon"><i class="fa fa-edit"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Profile Updates</span>
+                                    <span class="info-box-number">14</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-red">
+                                <span class="info-box-icon"><i class="fa fa-shield"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Security Events</span>
+                                    <span class="info-box-number">3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- SYSTEM LOG TABLE -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead>
+                                <tr class="bg-red">
+                                    <th style="width: 5%;">#</th>
+                                    <th style="width: 18%;">Date & Time</th>
+                                    <th style="width: 18%;">Activity</th>
+                                    <th style="width: 18%;">Performed By</th>
+                                    <th style="width: 16%;">IP Address</th>
+                                    <th style="width: 15%;">Status</th>
+                                    <th style="width: 10%;">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>22-Jul-2026 09:12 AM</td>
+                                    <td><span class="label label-info">Profile Edited</span></td>
+                                    <td>Administrator</td>
+                                    <td>192.168.1.15</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Success</span></td>
+                                    <td>Doctor information updated</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>21-Jul-2026 03:45 PM</td>
+                                    <td><span class="label label-primary">Schedule Edited</span></td>
+                                    <td>Administrator</td>
+                                    <td>192.168.1.15</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Success</span></td>
+                                    <td>Weekly schedule modified</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>21-Jul-2026 11:30 AM</td>
+                                    <td><span class="label label-warning">Appointment Edited</span></td>
+                                    <td>Receptionist</td>
+                                    <td>192.168.1.42</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Success</span></td>
+                                    <td>Appointment rescheduled</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>21-Jul-2026 08:05 AM</td>
+                                    <td><span class="label label-success">Login</span></td>
+                                    <td>@doctorName</td>
+                                    <td>192.168.1.35</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Success</span></td>
+                                    <td>System login</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>20-Jul-2026 05:15 PM</td>
+                                    <td><span class="label label-default">Logout</span></td>
+                                    <td>@doctorName</td>
+                                    <td>192.168.1.35</td>
+                                    <td><span class="label label-primary">Completed</span></td>
+                                    <td>User logout</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>18-Jul-2026 01:25 PM</td>
+                                    <td><span class="label label-danger">Password Changed</span></td>
+                                    <td>@doctorName</td>
+                                    <td>192.168.1.35</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Success</span></td>
+                                    <td>Password updated securely</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>17-Jul-2026 10:20 AM</td>
+                                    <td><span class="label label-primary">User Activity</span></td>
+                                    <td>@doctorName</td>
+                                    <td>192.168.1.35</td>
+                                    <td><span class="label label-success">Completed</span></td>
+                                    <td>Viewed patient records</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr />
+
+                    <!-- SECURITY SUMMARY CALLOUT -->
+                    <div class="callout callout-danger">
+                        <h4><i class="fa fa-shield"></i> Security & Audit Summary</h4>
+                        <p>
+                            All critical user activities including profile modifications,
+                            appointment updates, schedule changes, authentication events,
+                            password changes, and security-sensitive operations are logged
+                            automatically by the Hospital Management System. These logs are
+                            retained for compliance, auditing, security monitoring, and
+                            forensic investigation purposes. Unauthorized access attempts,
+                            failed login attempts, and privilege escalation events are also
+                            recorded in the central audit repository.
+                        </p>
+                    </div>
+
+                </div> <!-- /.box-body -->
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

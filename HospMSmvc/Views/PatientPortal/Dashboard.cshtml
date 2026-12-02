@@ -1,0 +1,68 @@
+﻿@model Hospital.Shared.ViewModels.Patient.PatientPortalDashboardVM
+
+@{
+    ViewData["Title"] = "Patient Portal Dashboard";
+    // Agar aapke paas ViewBag mein saare patients ki list hai toh yahan receive kar sakte hain
+    var patientsList = ViewBag.Patients as List<Hospital.Shared.Models.Patient> ?? new List<Hospital.Shared.Models.Patient>();
+}
+
+<div class="container mt-4">
+
+    @* 🟢 Agar User Admin hai, toh uske liye Patient Selector Dropdown show karein *@
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="card bg-light p-3 mb-3 shadow-sm">
+            <form method="get" asp-action="Dashboard" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Select Patient (Admin View):</label>
+                </div>
+                <div class="col-md-6">
+                    <select name="patientId" class="form-control select2" onchange="this.form.submit()">
+                        <option value="">-- Choose Patient --</option>
+                        @foreach (var p in patientsList)
+                        {
+                            <option value="@p.Id" selected="@(Context.Request.Query["patientId"] == p.Id.ToString())">
+                                @p.PName (MRN: @p.MRN - @p.PhoneNo)
+                            </option>
+                        }
+                    </select>
+                </div>
+            </form>
+        </div>
+    }
+
+    <div class="card bg-primary text-white p-4 rounded shadow-sm mb-4">
+        <h2>Welcome Back, @Model.PatientName</h2>
+        <p class="mb-0">MRN: @Model.MRN | Phone: @Model.PhoneNo | Gender: @Model.Gender | Age: @Model.Age</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Past Prescriptions</h5>
+                    <h3>@Model.TotalPrescriptions</h3>
+                    <a asp-action="MyPrescriptions" asp-route-patientId="@Context.Request.Query["patientId"]" class="btn btn-light btn-sm mt-2">View Prescriptions</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Lab Reports</h5>
+                    <h3>@Model.TotalLabReports</h3>
+                    <a asp-action="MyLabReports" asp-route-patientId="@Context.Request.Query["patientId"]" class="btn btn-light btn-sm mt-2">View Reports</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Pending Invoices</h5>
+                    <h3>@Model.UnpaidInvoicesCount</h3>
+                    <a asp-action="MyInvoices" asp-route-patientId="@Context.Request.Query["patientId"]" class="btn btn-light btn-sm mt-2">View Invoices</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

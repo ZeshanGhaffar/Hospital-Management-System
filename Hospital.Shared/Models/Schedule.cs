@@ -9,7 +9,7 @@ public class Schedule
     public int Id { get; set; }
 
     public int DoctorId { get; set; }
-
+    public int? DayOfWeek { get; set; }
     public int ScheduleType { get; set; }
 
     public string Name { get; set; }

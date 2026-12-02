@@ -1,4 +1,36 @@
-﻿@{
+﻿@using Microsoft.AspNetCore.Authorization
+@attribute [AllowAnonymous]
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3" style="text-align:center; margin-top:50px;">
+            <i class="fa fa-ban fa-5x text-danger"></i>
+            <h2>Access Denied</h2>
+            <p>You do not have permission to access this module or clinical resource.</p>
+            <div style="margin-top: 20px;">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    <i class="fa fa-home"></i> Go to Dashboard
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-default" style="margin-left: 8px;">
+                    <i class="fa fa-sign-in"></i> Sign In Again
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+
+
+
+@* @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -13,4 +45,4 @@
             </a>
         </div>
     </div>
-</section>
+</section> *@

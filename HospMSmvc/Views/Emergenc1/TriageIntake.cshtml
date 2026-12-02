@@ -1,0 +1,116 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model Hospital.Shared.ViewModels.Emergency.EmergencyTriageVM
+
+@{
+    ViewData["Title"] = "ER Triage Intake";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-user-plus text-red"></i> Emergency Department
+        <small>Patient Triage & Vitals Assessment</small>
+    </h1>
+</section>
+
+<section class="content">
+    <div class="box box-danger">
+        <div class="box-header with-border">
+            <h3 class="box-title">Triage Intake Form (ESI Severity Scale)</h3>
+        </div>
+        <form asp-action="TriageIntake" method="post" class="form-horizontal">
+            <div class="box-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Select Patient</label>
+                    <div class="col-sm-10">
+                        <select asp-for="PatientId" asp-items="Model.PatientsList" class="form-control select2" required>
+                            <option value="">-- Select Emergency Patient --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Arrival Mode</label>
+                    <div class="col-sm-10">
+                        <select asp-for="ArrivalMode" class="form-control">
+                            <option value="Ambulance">Ambulance</option>
+                            <option value="Walk-in">Walk-in</option>
+                            <option value="Police / Rescue">Police / Rescue</option>
+                            <option value="Transfer">Transfer from another hospital</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">ESI Triage Level</label>
+                    <div class="col-sm-10">
+                        <select asp-for="EsiLevel" class="form-control" style="font-weight: bold; color: #d9534f;">
+                            <option value="1">Level 1 - Resuscitation (Immediate Life-Saving)</option>
+                            <option value="2">Level 2 - Emergent (High Risk / Confused / Severe Pain)</option>
+                            <option value="3">Level 3 - Urgent (Stable, Multiple Resources Needed)</option>
+                            <option value="4">Level 4 - Less Urgent (Stable, Single Resource)</option>
+                            <option value="5">Level 5 - Non-Urgent (Routine)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Chief Complaint</label>
+                    <div class="col-sm-10">
+                        <input asp-for="ChiefComplaint" class="form-control" placeholder="e.g., Severe Chest Pain, Road Traffic Accident, Breathing Difficulty" required />
+                    </div>
+                </div>
+
+                <hr />
+                <h4 class="text-red" style="padding-left: 15px;"><i class="fa fa-heartbeat"></i> Immediate Vitals</h4>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Heart Rate (bpm)</label>
+                    <div class="col-sm-4">
+                        <input asp-for="HeartRate" type="number" class="form-control" placeholder="e.g. 88" />
+                    </div>
+                    <label class="col-sm-2 control-label">Blood Pressure</label>
+                    <div class="col-sm-4">
+                        <input asp-for="BloodPressure" class="form-control" placeholder="e.g. 120/80" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Temperature (°F)</label>
+                    <div class="col-sm-4">
+                        <input asp-for="Temperature" type="number" step="0.1" class="form-control" placeholder="e.g. 98.6" />
+                    </div>
+                    <label class="col-sm-2 control-label">Oxygen Saturation (%)</label>
+                    <div class="col-sm-4">
+                        <input asp-for="OxygenSaturation" type="number" class="form-control" placeholder="e.g. 98" />
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">ER Bed / Trolley</label>
+                    <div class="col-sm-10">
+                        <input asp-for="ErBedNumber" class="form-control" placeholder="e.g., Trauma Bay-01, ER Trolley-04" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">Attending ER Doctor</label>
+                    <div class="col-sm-10">
+                        <select asp-for="AttendingDoctorId" asp-items="Model.DoctorsList" class="form-control select2">
+                            <option value="">-- Select Attending Doctor --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box-footer">
+                <a asp-action="Index" class="btn btn-default">Cancel</a>
+                <button type="submit" class="btn btn-danger pull-right"><i class="fa fa-ambulance"></i> Admit to ER Trauma Queue</button>
+            </div>
+        </form>
+    </div>
+</section>

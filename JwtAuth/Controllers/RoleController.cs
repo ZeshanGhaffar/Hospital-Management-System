@@ -37,8 +37,7 @@ public class RoleController : ControllerBase
     [HttpPost("create")]
     public async Task<IActionResult> Create(Role role)
     {
-        var exists = await _context.role
-            .AnyAsync(r => r.RoleName.ToLower() == role.RoleName.ToLower());
+        var exists = await _context.role.AnyAsync(r => r.RoleName.ToLower() == role.RoleName.ToLower());
 
         if (exists)
             return BadRequest("Role already exists.");
@@ -67,7 +66,7 @@ public class RoleController : ControllerBase
         var role = await _context.role.FindAsync(id);
         if (role == null) return NotFound();
 
-        // Check karo koi User is Role ko use to nahi kar raha
+        // Check, koi User is Role ko use to nahi kar raha
         var inUse = await _context.user.AnyAsync(u => u.Role == role.RoleName);
         if (inUse)
             return BadRequest("Cannot delete — Role is assigned to users.");

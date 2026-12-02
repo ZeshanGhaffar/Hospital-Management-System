@@ -1,0 +1,205 @@
+﻿@{
+    ViewData["Title"] = "Add Inventory Stock";
+}
+
+<!-- Header Section -->
+<section class="content-header">
+    <h1>
+        <i class="fa fa-boxes text-primary"></i> Pharmacy Inventory Management
+        <small>Enterprise Stock Entry & Batch Tracking System</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+        <li><a href="/Pharmacy/Inventory">Pharmacy</a></li>
+        <li class="active">Add Stock</li>
+    </ol>
+</section>
+
+<!-- Main Content Body -->
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Main Form Box -->
+            <div class="box box-primary" style="box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="box-header with-border">
+                    <h3 class="box-title" style="font-weight: 600;">
+                        <i class="fa fa-plus-circle"></i> Add New Drug Batch / Stock
+                    </h3>
+                </div>
+
+                <div class="box-body" style="padding: 20px;">
+                    <form id="stockForm">
+
+                        <!-- Section 1: Medicine Identification -->
+                        <h4 class="text-primary" style="font-size: 15px; font-weight: bold; border-bottom: 2px solid #3c8dbc; padding-bottom: 5px; margin-bottom: 15px;">
+                            <i class="fa fa-medkit"></i> 1. Medicine Identification
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Medicine Name <span class="text-danger" style="color: red;">*</span></label>
+                                    <input type="text" id="medicineName" class="form-control" placeholder="e.g. Augmentin 625mg" required />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Generic Name</label>
+                                    <input type="text" id="genericName" class="form-control" placeholder="e.g. Amoxicillin + Clavulanic Acid" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Manufacturer / Pharma</label>
+                                    <input type="text" id="manufacturer" class="form-control" placeholder="e.g. GSK, Getz Pharma" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Batch & Logistics -->
+                        <h4 class="text-primary" style="font-size: 15px; font-weight: bold; border-bottom: 2px solid #3c8dbc; padding-bottom: 5px; margin-top: 10px; margin-bottom: 15px;">
+                            <i class="fa fa-truck"></i> 2. Batch & Shelf Control
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Dosage Category</label>
+                                    <select id="category" class="form-control">
+                                        <option value="Tablet">Tablet</option>
+                                        <option value="Capsule">Capsule</option>
+                                        <option value="Syrup">Syrup</option>
+                                        <option value="Injection">Injection</option>
+                                        <option value="Ointment">Ointment</option>
+                                        <option value="Surgical">Surgical Item</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Batch Number <span class="text-danger" style="color: red;">*</span></label>
+                                    <input type="text" id="batchNumber" class="form-control" placeholder="e.g. BN-99120" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Expiry Date <span class="text-danger" style="color: red;">*</span></label>
+                                    <input type="date" id="expiryDate" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Rack / Shelf Location</label>
+                                    <input type="text" id="rackLocation" class="form-control" placeholder="e.g. Cabinet A-2" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Financials & Stock Alerts -->
+                        <h4 class="text-primary" style="font-size: 15px; font-weight: bold; border-bottom: 2px solid #3c8dbc; padding-bottom: 5px; margin-top: 10px; margin-bottom: 15px;">
+                            <i class="fa fa-calculator"></i> 3. Quantity, Pricing & Reorder
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Quantity Received <span class="text-danger" style="color: red;">*</span></label>
+                                    <input type="number" id="stockQuantity" class="form-control" placeholder="0" min="1" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Purchase Price (PKR)</label>
+                                    <input type="number" step="0.01" id="purchasePrice" class="form-control" placeholder="0.00" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Selling MRP Price (PKR) <span class="text-danger" style="color: red;">*</span></label>
+                                    <input type="number" step="0.01" id="unitPrice" class="form-control" placeholder="0.00" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;">Low Stock Alert Level</label>
+                                    <input type="number" id="reorderLevel" class="form-control" value="10" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div class="box-footer text-right" style="margin-top: 15px; padding-top: 15px; background-color: #fff; border-top: 1px solid #f4f4f4;">
+                            <a href="/Pharmacy/Inventory" class="btn btn-default" style="margin-right: 5px;">
+                                <i class="fa fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="button" class="btn btn-success btn-lg" onclick="submitStock()" style="font-weight: 600; padding: 8px 25px;">
+                                <i class="fa fa-save"></i> Save Inventory Entry
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        async function submitStock() {
+            const saveBtn = document.querySelector("button[onclick='submitStock()']");
+            
+            try {
+                const medicineName = document.getElementById('medicineName').value.trim();
+                const batchNumber = document.getElementById('batchNumber').value.trim();
+                const expiryDate = document.getElementById('expiryDate').value;
+                const stockQuantity = parseInt(document.getElementById('stockQuantity').value);
+                const unitPrice = parseFloat(document.getElementById('unitPrice').value);
+
+                if (!medicineName || !batchNumber || !expiryDate || isNaN(stockQuantity) || isNaN(unitPrice)) {
+                    alert("Kripya tamam mandatory (*) fields fill karein.");
+                    return;
+                }
+
+                // Disable button while saving to prevent double submission
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+
+                const payload = {
+                    medicineName: medicineName,
+                    genericName: document.getElementById('genericName').value.trim(),
+                    manufacturer: document.getElementById('manufacturer').value.trim(),
+                    category: document.getElementById('category').value,
+                    batchNumber: batchNumber,
+                    expiryDate: expiryDate,
+                    rackLocation: document.getElementById('rackLocation').value.trim(),
+                    stockQuantity: stockQuantity,
+                    purchasePrice: parseFloat(document.getElementById('purchasePrice').value) || 0,
+                    unitPrice: unitPrice,
+                    reorderLevel: parseInt(document.getElementById('reorderLevel').value) || 10,
+                    userId: 1
+                };
+
+                const response = await fetch('/Pharmacy/AddStock', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const res = await response.json();
+                if (response.ok && res.success) {
+                    alert("Stock Batch Successfully Added!");
+                    window.location.href = '/Pharmacy/Inventory';
+                } else {
+                    alert("Error: " + (res.message || "Failed to save stock"));
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa fa-save"></i> Save Inventory Entry';
+                }
+            } catch (err) {
+                alert("Execution Error: " + err.message);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fa fa-save"></i> Save Inventory Entry';
+            }
+        }
+    </script>
+}

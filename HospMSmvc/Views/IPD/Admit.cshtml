@@ -1,0 +1,53 @@
+﻿@model Hospital.Shared.Models.IPDAdmission
+@{
+    ViewData["Title"] = "Admit Patient";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-user-plus"></i> IPD Patient Admission & Bed Allocation</h1>
+</section>
+
+<section class="content">
+    <div class="box box-success">
+        <form asp-action="Admit" method="post">
+            <div class="box-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label>Select Patient</label>
+                    <select asp-for="PatientId" class="form-control" asp-items="ViewBag.Patients">
+                        <option value="">-- Select Patient --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Available Room / Ward</label>
+                    <select asp-for="RoomId" class="form-control" asp-items="ViewBag.Rooms">
+                        <option value="">-- Select Room --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Bed Number / Code</label>
+                    <input asp-for="BedNumber" class="form-control" placeholder="e.g. Bed-01" />
+                </div>
+
+                <div class="form-group">
+                    <label>Admitting Doctor</label>
+                    <select asp-for="AdmittingDoctorId" class="form-control" asp-items="ViewBag.Doctors">
+                        <option value="">-- Select Doctor --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Initial Diagnosis / Reason for Admission</label>
+                    <textarea asp-for="InitialDiagnosis" class="form-control" rows="3" placeholder="Enter diagnosis details..."></textarea>
+                </div>
+            </div>
+            <div class="box-footer">
+                <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Confirm Admission</button>
+                <a asp-action="Index" class="btn btn-default">Back to List</a>
+            </div>
+        </form>
+    </div>
+</section>

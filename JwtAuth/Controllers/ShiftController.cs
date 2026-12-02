@@ -70,7 +70,7 @@ public class ShiftController : ControllerBase
         var shift = await _context.shift.FindAsync(id);
         if (shift == null) return NotFound();
 
-        // Check karo koi Staff is Shift mein assigned to nahi
+        // Check, koi Staff is Shift mein assigned to nahi
         var inUse = await _context.staffMember.AnyAsync(s => s.ShiftId == id);
         if (inUse)
             return BadRequest("Cannot delete — Shift is assigned to staff members.");

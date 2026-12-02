@@ -1,0 +1,127 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+}
+
+<div id="activity" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-dashboard"></i> Activity Summary
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-primary">Doctor Overview</span>
+                    </div>
+                </div>
+
+                <div class="box-body">
+                    <div class="row">
+                        <!-- Total Activities -->
+                        <div class="col-md-2">
+                            <div class="small-box bg-aqua">
+                                <div class="inner">
+                                    <h3>@(Model.TotalAppointments + Model.ActiveSchedules)</h3>
+                                    <p>Total Activities</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-history"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Last Login -->
+                        <div class="col-md-2">
+                            <div class="small-box bg-green">
+                                <div class="inner">
+                                    <h4>@(doctor.UpdatedAt?.ToString("dd MMM") ?? "N/A")</h4>
+                                    <p>Last Activity</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-sign-in"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Last Update -->
+                        <div class="col-md-2">
+                            <div class="small-box bg-yellow">
+                                <div class="inner">
+                                    <h4>@(doctor.UpdatedAt?.ToString("dd MMM") ?? "N/A")</h4>
+                                    <p>Profile Updated</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-edit"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PMDC Status -->
+                        <div class="col-md-2">
+                            <div class="small-box @(!string.IsNullOrEmpty(doctor.PMDCNo) ? "bg-purple" : "bg-gray")">
+                                <div class="inner">
+                                    <h4>@(!string.IsNullOrEmpty(doctor.PMDCNo) ? "Verified" : "Pending")</h4>
+                                    <p>PMDC Status</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-certificate"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Status -->
+                        <div class="col-md-2">
+                            <div class="small-box @(doctor.IsActive == true ? "bg-green" : "bg-red")">
+                                <div class="inner">
+                                    <h4>@(doctor.IsActive == true ? "Active" : "Inactive")</h4>
+                                    <p>Account Status</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-user-md"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Last Audit -->
+                        <div class="col-md-2">
+                            <div class="small-box bg-blue">
+                                <div class="inner">
+                                    <h4>@(doctor.CreatedAt?.ToString("dd MMM") ?? "N/A")</h4>
+                                    <p>Record Created</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-shield"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="margin: 15px 0;" />
+
+                    <!-- Quick Details Summary -->
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong><i class="fa fa-user"></i> Doctor Name</strong><br />
+                            <span>@(string.IsNullOrWhiteSpace(doctor.Name) ? "-" : doctor.Name)</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fa fa-building"></i> Department</strong><br />
+                            <span>@(doctor.StaffMember?.Department?.Name ?? "-")</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fa fa-stethoscope"></i> Specialization</strong><br />
+                            <span>@(doctor.Specialization?.Name ?? "-")</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong><i class="fa fa-clock-o"></i> Current Shift</strong><br />
+                            <span>@(string.IsNullOrWhiteSpace(doctor.Shift) ? "Standard Shift" : doctor.Shift)</span>
+                        </div>
+                    </div>
+
+                </div> <!-- box-body -->
+            </div> <!-- box -->
+        </div> <!-- col-md-12 -->
+    </div> <!-- row -->
+</div> <!-- tab-pane -->

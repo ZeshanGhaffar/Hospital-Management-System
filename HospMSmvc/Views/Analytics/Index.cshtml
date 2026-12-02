@@ -1,0 +1,129 @@
+﻿@model Hospital.Shared.ViewModels.Analytics.AnalyticsDashboardVM
+@{
+    ViewData["Title"] = "Reports & Analytics Dashboard";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-line-chart"></i> Hospital Operational Reports & Analytics</h1>
+</section>
+
+<section class="content">
+    <!-- Date Filter Bar -->
+    <div class="box box-primary">
+        <div class="box-body">
+            <form method="get" class="form-inline">
+                <div class="form-group">
+                    <label>From Date:</label>
+                    <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-left:10px;">
+                    <label>To Date:</label>
+                    <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-left:10px;"><i class="fa fa-filter"></i> Apply Filter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Wait Time Analytics Summary Cards -->
+    <div class="row">
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-aqua">
+                <span class="info-box-icon"><i class="fa fa-clock-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Avg Patient Wait Time</span>
+                    <span class="info-box-number">@Model.WaitTimeAnalytics.AverageWaitTimeMinutes Mins</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-stethoscope"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Avg Consultation Time</span>
+                    <span class="info-box-number">@Model.WaitTimeAnalytics.AverageConsultationTimeMinutes Mins</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-yellow">
+                <span class="info-box-icon"><i class="fa fa-users"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Total Processed Patients</span>
+                    <span class="info-box-number">@Model.WaitTimeAnalytics.TotalProcessedPatients</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Doctor Revenue & Patient Count -->
+        <div class="col-md-7">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-user-md"></i> Doctor Revenue & Patient Count</h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Doctor Name</th>
+                                <th>Department</th>
+                                <th>Patients Attended</th>
+                                <th>Total Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in Model.DoctorRevenues)
+                            {
+                                <tr>
+                                    <td>@doc.DoctorName</td>
+                                    <td><span class="label label-info">@doc.Specialization</span></td>
+                                    <td><strong>@doc.PatientCount</strong></td>
+                                    <td class="text-green"><strong>PKR @doc.TotalRevenue.ToString("N2")</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slot Utilization Report -->
+        <div class="col-md-5">
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-calendar-check-o"></i> Slot Utilization Report</h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Slot Name</th>
+                                <th>Booked</th>
+                                <th>Completed</th>
+                                <th>Occupancy %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var slot in Model.SlotUtilizations)
+                            {
+                                <tr>
+                                    <td><strong>@slot.SlotName</strong></td>
+                                    <td>@slot.TotalBooked</td>
+                                    <td>@slot.CompletedVisits</td>
+                                    <td>
+                                        <div class="progress progress-xs">
+                                            <div class="progress-bar progress-bar-yellow" style="width: @slot.OccupancyRatePercentage%"></div>
+                                        </div>
+                                        <span class="badge bg-yellow">@slot.OccupancyRatePercentage%</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

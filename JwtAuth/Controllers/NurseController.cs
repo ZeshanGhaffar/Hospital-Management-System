@@ -33,7 +33,29 @@ public class NurseController : ControllerBase
         return Ok(result);
     }
 
-    [Authorize(Roles = "Nurse,Admin")]
+    //[Authorize(Roles = "Nurse,Admin")]
+    //[HttpPost("save-vitals")]
+    //public async Task<IActionResult> SaveVitals([FromBody] Vitals vitals)
+    //{
+    //    var result = await _nurseService.SaveVitalsAsync(vitals);
+    //    return Ok(result);
+    //}
+
+    //[Authorize(Roles = "Nurse,Admin")]
+    //[HttpPost("save-visit")]
+    //public async Task<IActionResult> SaveVisit([FromBody] Visit visit)
+    //{
+    //    var result = await _nurseService.SaveVisitAsync(visit);
+    //    return Ok(result);
+    //}
+
+    [HttpPost("save-visit")]
+    public async Task<IActionResult> SaveVisit([FromBody] Visit visit)
+    {
+        var result = await _nurseService.SaveVisitAsync(visit);
+        return Ok(result);
+    }
+
     [HttpPost("save-vitals")]
     public async Task<IActionResult> SaveVitals([FromBody] Vitals vitals)
     {
@@ -41,11 +63,11 @@ public class NurseController : ControllerBase
         return Ok(result);
     }
 
-    [Authorize(Roles = "Nurse,Admin")]
-    [HttpPost("save-visit")]
-    public async Task<IActionResult> SaveVisit([FromBody] Visit visit)
+    [Authorize(Roles = "Nurse,Admin,Doctor")]
+    [HttpGet("active-visits")]
+    public async Task<IActionResult> GetActiveVisits()
     {
-        var result = await _nurseService.SaveVisitAsync(visit);
-        return Ok(result);
+        var activeVisits = await _nurseService.GetActiveVisitsAsync(); 
+        return Ok(activeVisits);
     }
 }

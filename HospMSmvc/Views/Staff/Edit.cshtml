@@ -1,37 +1,181 @@
-﻿@model StaffMember
+﻿@model Hospital.Shared.Models.StaffMember
 @{
     Layout = null;
+    var departments = ViewBag.Departments as List<Hospital.Shared.ViewModels.Department.DepartmentListVM> ?? new();
+    var shifts = ViewBag.Shifts as List<Hospital.Shared.Models.Shift> ?? new();
 }
 
-<form id="StaffForm" asp-action="Edit" asp-controller="Staff" method="post">
-    <input type="hidden" asp-for="Id" />
-    <div class="form-group">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" />
+<div class="box box-primary" style="margin:0;">
+    <div class="box-header with-border">
+        <h3 class="box-title">
+            <i class="fa fa-pencil"></i> Edit Staff — @Model.Name
+        </h3>
     </div>
-    <div class="form-group">
-        <label asp-for="Designation"></label>
-        <input asp-for="Designation" class="form-control" />
+    <div class="box-body">
+
+        <form id="StaffForm" asp-action="Edit"
+              asp-controller="Staff"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-user"></i> Name</label>
+                        <input asp-for="Name" class="form-control" placeholder="Full Name" required />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-briefcase"></i> Designation</label>
+                        <select asp-for="Designation" class="form-control" id="editDesignationSelect" onchange="handleEditDesignationChange()">
+                            <option value="">-- Select --</option>
+                            <option value="Doctor">Doctor</option>
+                            <option value="Nurse">Nurse</option>
+                            <option value="Receptionist">Receptionist</option>
+                            <option value="Admin">Admin</option>
+                            <option value="HR Manager">HR Manager</option>
+                            <option value="HR Officer">HR Officer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 🩺 DYNAMIC FIELDS IN EDIT -->
+                <div class="col-md-12">
+                    <div id="editDoctorFields" class="edit-dynamic-group" style="display: none; background-color: #f0f8ff; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #bce8f1;">
+                        <h5 style="color: #31708f; margin-top: 0;"><i class="fa fa-user-md"></i> Doctor Details</h5>
+                        <div class="form-group">
+                            <label>PMDC / License No</label>
+                            <input type="text" name="PMDCNo" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Consultation Fee</label>
+                            <input type="number" name="ConsultationFee" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div id="editNurseFields" class="edit-dynamic-group" style="display: none; background-color: #fcf8e3; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #faebcc;">
+                        <h5 style="color: #8a6d3b; margin-top: 0;"><i class="fa fa-heartbeat"></i> Nursing Details</h5>
+                        <div class="form-group">
+                            <label>Nursing License No</label>
+                            <input type="text" name="NursingLicenseNo" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div id="editHrFields" class="edit-dynamic-group" style="display: none; background-color: #f4f5f7; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #dcdfe6;">
+                        <h5 style="color: #333; margin-top: 0;"><i class="fa fa-id-badge"></i> HR Details</h5>
+                        <div class="form-group">
+                            <label>Pay Grade</label>
+                            <input type="text" name="PayGrade" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department dropdown -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select asp-for="DepartmentId" asp-items="@(new SelectList(departments, "Id", "Name"))" class="form-control">
+                            <option value="">-- Select Department --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Shift dropdown -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>Shift</label>
+                        <select asp-for="ShiftId" asp-items="@(new SelectList(
+                                                        shifts.Select(s => new
+                                                        {
+                                                            Id = s.Id,
+                                                            Display = s.ShiftName + " (" +
+                                                                      DateTime.Today.Add(s.StartTime).ToString("hh:mm tt") + " - " +
+                                                                      DateTime.Today.Add(s.EndTime).ToString("hh:mm tt") + ")"
+                                                        }),
+                                                        "Id", "Display"))" class="form-control">
+                            <option value="">-- Select Shift --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-phone"></i> Phone No</label>
+                        <input asp-for="PhoneNo" class="form-control" placeholder="03XX-XXXXXXX" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-envelope"></i> Email</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="email@hospital.com" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-id-card"></i> CNIC</label>
+                        <input asp-for="CNIC" class="form-control" placeholder="XXXXX-XXXXXXX-X" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-graduation-cap"></i> Qualification</label>
+                        <input asp-for="Qualification" class="form-control" placeholder="e.g. MBBS, BSN" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-calendar"></i> Joining Date</label>
+                        <input asp-for="JoiningDate" type="date" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label><i class="fa fa-toggle-on"></i> Status</label><br />
+                        <input asp-for="IsActive" type="checkbox" /> Active
+                    </div>
+                </div>
+
+            </div>
+
+            <div style="margin-top:15px;">
+                <button id="saveBtn" type="button" class="btn btn-primary">
+                    <i class="fa fa-save"></i> Update
+                </button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancel
+                </button>
+            </div>
+
+        </form>
     </div>
-    <div class="form-group">
-        <label asp-for="PhoneNo"></label>
-        <input asp-for="PhoneNo" class="form-control" />
-    </div>
-    <div class="form-group">
-        <label asp-for="Email"></label>
-        <input asp-for="Email" class="form-control" />
-    </div>
-    <div class="form-group">
-        <label asp-for="CNIC"></label>
-        <input asp-for="CNIC" class="form-control" />
-    </div>
-    <div class="form-group">
-        <label asp-for="Qualification"></label>
-        <input asp-for="Qualification" class="form-control" />
-    </div>
-    <div class="form-group">
-        <label asp-for="JoiningDate"></label>
-        <input asp-for="JoiningDate" type="date" class="form-control" />
-    </div>
-    <button id="saveBtn" type="button" class="btn btn-success">Update</button>
-</form>
+</div>
+
+<script>
+    function handleEditDesignationChange() {
+        var selected = $('#editDesignationSelect').val();
+        $('.edit-dynamic-group').hide();
+
+        if (selected === 'Doctor') {
+            $('#editDoctorFields').slideDown(200);
+        } else if (selected === 'Nurse') {
+            $('#editNurseFields').slideDown(200);
+        } else if (selected === 'HR Manager' || selected === 'HR Officer' || selected === 'Admin') {
+            $('#editHrFields').slideDown(200);
+        }
+    }
+
+    // Modal open hone par automatically current value set ho jaye
+    $(document).ready(function() {
+        handleEditDesignationChange();
+    });
+</script>

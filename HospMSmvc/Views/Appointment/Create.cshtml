@@ -1,22 +1,76 @@
-﻿@model HospMSmvc.DTO.AppointmentVM
+﻿@* @model HospMSmvc.DTO.AppointmentVM
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var groupedSlots = Model.AvailableSlots.GroupBy(s => s.SlotDate.ToString("dd MMM yyyy")).ToList();
+    var groupedSlots = Model.AvailableSlots != null ? Model.AvailableSlots.GroupBy(s => s.SlotDate.ToString("dd MMM yyyy")).ToList() : new();
 }
 
-<section class="content-header">
+@section Styles {
+    <style>
+        /* Screen View Par Slip Hide Rahegi */
+        .thermal-print-slip {
+            display: none !important;
+        }
+
+        /* PRINT TIME OVERRIDE */
+        @@media print {
+            /* Full Page Reset */
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            /* AdminLTE layout wrappers & form screens hiding */
+            .wrapper, .main-header, .main-sidebar, .content-wrapper, .main-footer, .no-print, section {
+                display: none !important;
+            }
+            /* Force 80mm Page Size */
+            @@page {
+                size: 80mm auto !important;
+                margin: 0mm !important;
+            }
+            /* Only Display Thermal Slip */
+            .thermal-print-slip {
+                display: block !important;
+                visibility: visible !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 78mm !important;
+                padding: 3mm !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                color: #000 !important;
+                background: #fff !important;
+            }
+
+                .thermal-print-slip table {
+                    width: 100% !important;
+                    border-collapse: collapse !important;
+                }
+
+                .thermal-print-slip td {
+                    padding: 2px 0 !important;
+                    font-size: 11px !important;
+                    border-bottom: 1px dotted #888 !important;
+                }
+        }
+    </style>
+}
+
+<section class="content-header no-print">
     <h3>Book Appointment</h3>
 </section>
 
-<section class="content">
+<section class="content no-print">
     <div class="row">
         <div class="col-md-10 col-md-offset-1">
             <div class="box box-primary">
 
                 <!-- Header -->
                 <div class="box-header with-border">
-                    <h3 class="box-title">Select Doctor's Available Slot</h3>
+                    <h3 class="box-title">Appointment Details</h3>
                 </div>
 
                 <!-- Body -->
@@ -24,85 +78,103 @@
 
                     <table class="table table-bordered">
                         <tr>
-                            <th>Patient</th>
-                            <td>@Model.PatientName</td>
+                            <th style="width: 35%;">Patient</th>
+                            <td><strong>@Model.PatientName</strong></td>
                         </tr>
                         <tr>
                             <th>Doctor</th>
-                            <td>@Model.DoctorName</td>
+                            <td><strong>@Model.DoctorName</strong></td>
                         </tr>
                         <tr>
                             <th>Specialization</th>
-                            <td>@Model.Specialization</td>
+                            <td>
+                                @(string.IsNullOrEmpty(Model.Specialization) ? "General Physician" : Model.Specialization)
+                            </td>
                         </tr>
+
+                        <tr>
+                            <th>Consultation Fee</th>
+                            <td>
+                                <strong style="color: #00a65a; font-size: 15px;">
+                                    Rs. @(Model.ConsultationFee > 0 ? Model.ConsultationFee.ToString("N2") : "0.00")
+                                </strong>
+                            </td>
+                        </tr>
+
                         <tr>
                             <th>Appointment Time</th>
                             <td>
-                                @Model.AppointmentTime <br />
-                               @*  Max Patients: @Model.MaxPatients *@
+                                <span id="displayAppointmentTime">@Model.AppointmentTime</span>
                             </td>
                         </tr>
                         <tr>
                             <th>Token Number</th>
-                            <td>@Model.TokenNumber</td>
+                            <td><strong style="font-size: 16px; color: #0073b7;">@Model.TokenNumber</strong></td>
                         </tr>
                     </table>
 
                     <!-- SLOT SELECTION SECTION -->
-                    <h4>Select Slot</h4>
+                    <div>
+                        <h4 style="margin-top:20px; font-weight:bold;">Select Slot</h4>
 
-                    <!-- Date Tabs -->
-                    <div style="margin-bottom:15px;">
+                        <!-- Date Tabs -->
+                        <div style="margin-bottom:15px;">
+                            @foreach (var group in groupedSlots)
+                            {
+                                <button type="button"
+                                        class="btn btn-default date-tab-btn"
+                                        style="margin-right:5px; margin-bottom:5px;"
+                                        onclick="showDateSlots('@group.Key', this)">
+                                    @group.Key
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Slots grouped by date -->
                         @foreach (var group in groupedSlots)
                         {
-                            <button type="button"
-                                    class="btn btn-default date-tab-btn"
-                                    style="margin-right:5px; margin-bottom:5px;"
-                                    onclick="showDateSlots('@group.Key', this)">
-                                @group.Key
-                            </button>
-                        }
-                    </div>
-
-                    <!-- Slots grouped by date -->
-                    @foreach (var group in groupedSlots)
-                    {
-                        <div class="date-slot-group"
-                             id="group_@group.Key.Replace(" ", "_")"
-                             style="display:none;">
-                            <div class="row">
-                                @foreach (var slot in group)
-                                {
-                                    <div class="col-md-3" style="margin-bottom:10px;">
-                                        <button type="button"
-                                                class="btn btn-info btn-block slot-btn"
-                                                onclick="selectSlot(@slot.ScheduleDetailId,
-                                            '@slot.SlotStart.ToString("yyyy-MM-ddTHH:mm:ss")',
-                                            '@slot.SlotEnd.ToString("yyyy-MM-ddTHH:mm:ss")',
-                                            this)">
-                                            <strong>@slot.DisplayDate</strong><br />
-                                            @slot.DisplayStartTime - @slot.DisplayEndTime
-                                        </button>
-                                    </div>
-                                }
+                            <div class="date-slot-group"
+                                 id="group_@group.Key.Replace(" ", "_")"
+                                 style="display:none;">
+                                <div class="row">
+                                    @foreach (var slot in group)
+                                    {
+                                        <div class="col-md-3" style="margin-bottom:10px;">
+                                            <button type="button"
+                                                    class="btn btn-info btn-block slot-btn"
+                                                    onclick="selectSlot(@slot.ScheduleDetailId,
+                                                '@slot.SlotStart.ToString("yyyy-MM-ddTHH:mm:ss")',
+                                                '@slot.SlotEnd.ToString("yyyy-MM-ddTHH:mm:ss")',
+                                                '@slot.DisplayStartTime - @slot.DisplayEndTime',
+                                                this)">
+                                                <strong>@slot.DisplayDate</strong><br />
+                                                @slot.DisplayStartTime - @slot.DisplayEndTime
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
 
-                    <form asp-action="Create" asp-controller="Appointment" method="post">
-                        <input type="hidden" asp-for="DoctorId" />
-                        <input type="hidden" asp-for="PatientId" />
-                        <input type="hidden" id="SelectedScheduleDetailId" name="SelectedScheduleDetailId" />
-                        <input type="hidden" asp-for="AppointmentDate" />
-                        <input type="hidden" id="SelectedSlotStart" name="SlotStartTime" />
-                        <input type="hidden" id="SelectedSlotEnd" name="SlotEndTime" />
+                        <form asp-action="Create" asp-controller="Appointment" method="post">
+                            <input type="hidden" asp-for="DoctorId" />
+                            <input type="hidden" asp-for="PatientId" />
+                            <input type="hidden" asp-for="ConsultationFee" />
+                            <input type="hidden" id="SelectedScheduleDetailId" name="SelectedScheduleDetailId" />
+                            <input type="hidden" asp-for="AppointmentDate" />
+                            <input type="hidden" id="SelectedSlotStart" name="SlotStartTime" />
+                            <input type="hidden" id="SelectedSlotEnd" name="SlotEndTime" />
 
-                        <div style="margin-top:20px; display:flex; justify-content:flex-end;">
-                            <button type="submit" class="btn btn-primary" style="margin-right:5px;">
-                                Confirm Appointment
-                            </button>
-                        </div>
-                    </form>
+                            <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+                                <button type="button" onclick="window.print()" class="btn btn-default" style="margin-right:10px;">
+                                    <i class="fa fa-print"></i> Print Slip
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    Confirm Appointment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
 
                 </div>
             </div>
@@ -110,10 +182,298 @@
     </div>
 </section>
 
+<!-- ========================================================== -->
+<!-- 80mm THERMAL SLIP CONTAINER (Only Active In Print Preview) -->
+<!-- ========================================================== -->
+<div class="thermal-print-slip">
+    <div style="text-align:center; border-bottom:2px dashed #000; padding-bottom:5px; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:16px; font-weight:bold;">HOSPITAL MANAGEMENT</h3>
+        <span style="font-size:10px;">Appointment Receipt / Token</span>
+    </div>
+
+    <div style="font-size:20px; font-weight:bold; text-align:center; border:2px dashed #000; padding:5px; margin:8px 0;">
+        TOKEN # @Model.TokenNumber
+    </div>
+
+    <table>
+        <tr>
+            <td style="width:40%;"><strong>Patient:</strong></td>
+            <td>@Model.PatientName</td>
+        </tr>
+        <tr>
+            <td><strong>Doctor:</strong></td>
+            <td>@Model.DoctorName</td>
+        </tr>
+        <tr>
+            <td><strong>Dept:</strong></td>
+            <td>@(string.IsNullOrEmpty(Model.Specialization) ? "General Physician" : Model.Specialization)</td>
+        </tr>
+
+        <tr>
+            <td><strong>Fee:</strong></td>
+            <td><strong>Rs. @(Model.ConsultationFee > 0 ? Model.ConsultationFee.ToString("N2") : "0.00")</strong></td>
+        </tr>
+
+        <tr>
+            <td><strong>Time:</strong></td>
+            <td><span id="slipTime">@Model.AppointmentTime</span></td>
+        </tr>
+        <tr>
+            <td><strong>Date:</strong></td>
+            <td>@Model.AppointmentDate.ToString("dd-MMM-yyyy")</td>
+        </tr>
+    </table>
+
+    <div style="text-align:center; font-size:9px; border-top:1px dashed #000; margin-top:10px; padding-top:5px;">
+        *** Please wait in lobby for your turn ***<br />
+        Printed: @DateTime.Now.ToString("dd-MMM-yyyy hh:mm tt")
+    </div>
+</div>
+
 @section Scripts {
     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var firstGroup = document.querySelector(".date-slot-group");
+            if (firstGroup) firstGroup.style.display = "block";
 
-        // Pehli date automatically show karo
+            var firstBtn = document.querySelector(".date-tab-btn");
+            if (firstBtn) {
+                firstBtn.classList.remove("btn-default");
+                firstBtn.classList.add("btn-primary");
+            }
+        });
+
+        function showDateSlots(dateKey, btn) {
+            document.querySelectorAll(".date-slot-group").forEach(function(el) {
+                el.style.display = "none";
+            });
+
+            document.querySelectorAll(".date-tab-btn").forEach(function(b) {
+                b.classList.remove("btn-primary");
+                b.classList.add("btn-default");
+            });
+
+            var key = dateKey.replace(/ /g, "_");
+            var group = document.getElementById("group_" + key);
+            if (group) group.style.display = "block";
+
+            btn.classList.remove("btn-default");
+            btn.classList.add("btn-primary");
+        }
+
+        function selectSlot(scheduleDetailId, slotStart, slotEnd, displayTime, button) {
+            $("#SelectedScheduleDetailId").val(scheduleDetailId);
+            $("#SelectedSlotStart").val(slotStart);
+            $("#SelectedSlotEnd").val(slotEnd);
+
+            $("#displayAppointmentTime").text(displayTime);
+            $("#slipTime").text(displayTime);
+
+            $(".slot-btn").removeClass("btn-success").addClass("btn-info");
+            $(button).removeClass("btn-info").addClass("btn-success");
+        }
+    </script>
+} *@
+
+@model HospMSmvc.DTO.AppointmentVM
+
+@{
+    ViewData["Title"] = "Book Appointment";
+    var groupedSlots = Model.AvailableSlots != null ? Model.AvailableSlots.GroupBy(s => s.SlotDate.ToString("dd MMM yyyy")).ToList() : new();
+}
+
+@section Styles {
+    <style>
+        .thermal-print-slip {
+            display: none !important;
+        }
+
+        @("@") media print {
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+
+            .wrapper, .main-header, .main-sidebar, .content-wrapper, .main-footer, .no-print, section {
+                display: none !important;
+            }
+            @("@") page {
+                size: 80mm auto !important;
+                margin: 0mm !important;
+            }
+
+            .thermal-print-slip {
+                display: block !important;
+                visibility: visible !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 78mm !important;
+                padding: 3mm !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                color: #000 !important;
+                background: #fff !important;
+            }
+
+                .thermal-print-slip table {
+                    width: 100% !important;
+                    border-collapse: collapse !important;
+                }
+
+                .thermal-print-slip td {
+                    padding: 2px 0 !important;
+                    font-size: 11px !important;
+                    border-bottom: 1px dotted #888 !important;
+                }
+        }
+    </style>
+}
+
+<section class="content-header no-print">
+    <h3>Book Appointment & Issue Token</h3>
+</section>
+
+<section class="content no-print">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Appointment Details</h3>
+                </div>
+                <div class="box-body" style="padding:25px; background-color:#fff;">
+
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-warning">
+                            <h4><i class="fa fa-warning"></i> Notice</h4>
+                            <p>@ViewBag.Message</p>
+                            <hr />
+                            <a asp-controller="Patient" asp-action="Index" class="btn btn-success">
+                                <i class="fa fa-users"></i> Go to Patient Directory
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <table class="table table-bordered">
+                            <tr>
+                                <th style="width: 35%;">Patient</th>
+                                <td><strong>@Model.PatientName</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Doctor</th>
+                                <td><strong>@Model.DoctorName</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Specialization</th>
+                                <td>@(string.IsNullOrEmpty(Model.Specialization) ? "General Physician" : Model.Specialization)</td>
+                            </tr>
+                            <tr>
+                                <th>Consultation Fee</th>
+                                <td>
+                                    <strong style="color: #00a65a; font-size: 15px;">
+                                        Rs. @(Model.ConsultationFee > 0 ? Model.ConsultationFee.ToString("N2") : "0.00")
+                                    </strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Appointment Time</th>
+                                <td><span id="displayAppointmentTime">@Model.AppointmentTime</span></td>
+                            </tr>
+                            <tr>
+                                <th>Token Number</th>
+                                <td><strong style="font-size: 16px; color: #0073b7;">@Model.TokenNumber</strong></td>
+                            </tr>
+                        </table>
+
+                        <!-- SLOT SELECTION SECTION -->
+                        @if (groupedSlots.Any())
+                        {
+                            <div>
+                                <h4 style="margin-top:20px; font-weight:bold;">Select Slot</h4>
+                                <div style="margin-bottom:15px;">
+                                    @foreach (var group in groupedSlots)
+                                    {
+                                        <button type="button" class="btn btn-default date-tab-btn" style="margin-right:5px; margin-bottom:5px;" onclick="showDateSlots('@group.Key', this)">
+                                            @group.Key
+                                        </button>
+                                    }
+                                </div>
+
+                                @foreach (var group in groupedSlots)
+                                {
+                                    <div class="date-slot-group" id="group_@group.Key.Replace(" ", "_")" style="display:none;">
+                                        <div class="row">
+                                            @foreach (var slot in group)
+                                            {
+                                                <div class="col-md-3" style="margin-bottom:10px;">
+                                                    <button type="button" class="btn btn-info btn-block slot-btn"
+                                                            onclick="selectSlot(@slot.ScheduleDetailId, '@slot.SlotStart.ToString("yyyy-MM-ddTHH:mm:ss")', '@slot.SlotEnd.ToString("yyyy-MM-ddTHH:mm:ss")', '@slot.DisplayStartTime - @slot.DisplayEndTime', this)">
+                                                        <strong>@slot.DisplayDate</strong><br />
+                                                        @slot.DisplayStartTime - @slot.DisplayEndTime
+                                                    </button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <form asp-action="Create" asp-controller="Appointment" method="post" style="margin-top:20px;">
+                            <input type="hidden" asp-for="DoctorId" />
+                            <input type="hidden" asp-for="PatientId" />
+                            <input type="hidden" asp-for="ConsultationFee" />
+                            <input type="hidden" id="SelectedScheduleDetailId" name="SelectedScheduleDetailId" />
+                            <input type="hidden" asp-for="AppointmentDate" />
+                            <input type="hidden" id="SelectedSlotStart" name="SlotStartTime" />
+                            <input type="hidden" id="SelectedSlotEnd" name="SlotEndTime" />
+
+                            <div style="display:flex; justify-content:flex-end;">
+                                <button type="button" onclick="window.print()" class="btn btn-default" style="margin-right:10px;">
+                                    <i class="fa fa-print"></i> Print Slip
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    Confirm Appointment
+                                </button>
+                            </div>
+                        </form>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- THERMAL SLIP SECTION -->
+<div class="thermal-print-slip">
+    <div style="text-align:center; border-bottom:2px dashed #000; padding-bottom:5px; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:16px; font-weight:bold;">HOSPITAL MANAGEMENT</h3>
+        <span style="font-size:10px;">Appointment Receipt / Token</span>
+    </div>
+    <div style="font-size:20px; font-weight:bold; text-align:center; border:2px dashed #000; padding:5px; margin:8px 0;">
+        TOKEN # @Model.TokenNumber
+    </div>
+    <table>
+        <tr><td style="width:40%;"><strong>Patient:</strong></td><td>@Model.PatientName</td></tr>
+        <tr><td><strong>Doctor:</strong></td><td>@Model.DoctorName</td></tr>
+        <tr><td><strong>Dept:</strong></td><td>@(string.IsNullOrEmpty(Model.Specialization) ? "General Physician" : Model.Specialization)</td></tr>
+        <tr><td><strong>Fee:</strong></td><td><strong>Rs. @(Model.ConsultationFee > 0 ? Model.ConsultationFee.ToString("N2") : "0.00")</strong></td></tr>
+        <tr><td><strong>Time:</strong></td><td><span id="slipTime">@Model.AppointmentTime</span></td></tr>
+        <tr><td><strong>Date:</strong></td><td>@Model.AppointmentDate.ToString("dd-MMM-yyyy")</td></tr>
+    </table>
+    <div style="text-align:center; font-size:9px; border-top:1px dashed #000; margin-top:10px; padding-top:5px;">
+        *** Please wait in lobby for your turn ***<br />
+        Printed: @DateTime.Now.ToString("dd-MMM-yyyy hh:mm tt")
+    </div>
+</div>
+
+@section Scripts {
+    <script>
         document.addEventListener("DOMContentLoaded", function () {
             var firstGroup = document.querySelector(".date-slot-group");
             if (firstGroup) firstGroup.style.display = "block";
@@ -125,40 +485,28 @@
             }
         });
 
-        function showDateSlots(dateKey, btn) 
-        {
-            // Sab groups hide karo
-            document.querySelectorAll(".date-slot-group").forEach(function (el) 
-            {
-                el.style.display = "none";
-            });
+        function showDateSlots(dateKey, btn) {
+            document.querySelectorAll(".date-slot-group").forEach(function (el) { el.style.display = "none"; });
+            document.querySelectorAll(".date-tab-btn").forEach(function (b) { b.classList.remove("btn-primary"); b.classList.add("btn-default"); });
 
-            // Sab tabs reset karo
-            document.querySelectorAll(".date-tab-btn").forEach(function (b) 
-            {
-                b.classList.remove("btn-primary");
-                b.classList.add("btn-default");
-            });
-
-            // Selected group show karo
             var key = dateKey.replace(/ /g, "_");
             var group = document.getElementById("group_" + key);
             if (group) group.style.display = "block";
 
-            // Selected tab active karo
             btn.classList.remove("btn-default");
             btn.classList.add("btn-primary");
         }
 
-        function selectSlot(scheduleDetailId, slotStart, slotEnd, button) 
-        {
+        function selectSlot(scheduleDetailId, slotStart, slotEnd, displayTime, button) {
             $("#SelectedScheduleDetailId").val(scheduleDetailId);
             $("#SelectedSlotStart").val(slotStart);
             $("#SelectedSlotEnd").val(slotEnd);
 
+            $("#displayAppointmentTime").text(displayTime);
+            $("#slipTime").text(displayTime);
+
             $(".slot-btn").removeClass("btn-success").addClass("btn-info");
             $(button).removeClass("btn-info").addClass("btn-success");
         }
-
     </script>
 }

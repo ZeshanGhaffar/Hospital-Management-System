@@ -1,40 +1,43 @@
-﻿@model Hospital.Shared.Models.Doctor
+﻿@using Hospital.Shared.ViewModels.Department
+@model Hospital.Shared.ViewModels.Doctor.DoctorCreateEditVM
 
 @{
     var isPopup = ViewBag.IsPopup != null && (bool)ViewBag.IsPopup;
     Layout = isPopup ? null : "~/Views/Shared/_Layout.cshtml";
 }
+
 <style>
-    #appModal #doctorWizardForm .wizard-step {
+    /* Force hide all steps except the active step */
+    .doctor-modal-wrapper .wizard-step {
         display: none !important;
     }
 
-        #appModal #doctorWizardForm .wizard-step.active {
-            display: block !important;
-        }
+    .doctor-modal-wrapper .wizard-step.active {
+        display: block !important;
+    }
 
-    #appModal #doctorWizardForm .wizard-header {
+    .doctor-modal-wrapper .wizard-header {
         display: flex;
         gap: 10px;
         margin-bottom: 20px;
     }
 
-        #appModal #doctorWizardForm .wizard-header div {
-            flex: 1;
-            padding: 10px;
-            text-align: center;
-            background: #eee;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+    .doctor-modal-wrapper .wizard-header div {
+        flex: 1;
+        padding: 10px;
+        text-align: center;
+        background: #eee;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+    }
 
-        #appModal #doctorWizardForm .wizard-header .active {
-            background: #337ab7;
-            color: white;
-        }
+    .doctor-modal-wrapper .wizard-header .active {
+        background: #337ab7;
+        color: white;
+    }
 
-    #appModal #doctorWizardForm .wizard-buttons {
+    .doctor-modal-wrapper .wizard-buttons {
         margin-top: 20px;
         display: flex;
         justify-content: space-between;
@@ -44,13 +47,362 @@
 
 
 <div class="doctor-modal-wrapper">
-
     <div class="box box-shadow" style="padding:15px;">
-
         <h3>Doctor Registration Wizard</h3>
 
         <form asp-action="Create" asp-controller="Doctor" method="post" id="doctorWizardForm">
-             
+            <input type="hidden" name="popup" value="@isPopup" />
+
+            <!-- STEP HEADER -->
+            <div class="wizard-header">
+                <div class="step-tab active" data-step="1"><i class="fa fa-user"></i> Basic Info</div>
+                <div class="step-tab" data-step="2"><i class="fa fa-graduation-cap"></i> Professional & PMDC</div>
+                <div class="step-tab" data-step="3"><i class="fa fa-hospital-o"></i> Hospital & Shift</div>
+            </div>
+
+            <!-- STEP 1: Basic Info -->
+            <div class="wizard-step active" data-step="1">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Doctor Staff <span class="text-danger">*</span></label>
+                        <select asp-for="StaffId" id="StaffId" class="form-control">
+    <option value="">-- Select Doctor Staff --</option>
+    @if (ViewBag.DoctorStaff is List<StaffMember> doctorStaff && doctorStaff.Any())
+    {
+        foreach (var s in doctorStaff)
+        {
+            <!-- 🔴 FIX: Selected check added for Model value persistence -->
+            <option value="@s.Id" selected="@(Model?.StaffId == s.Id ? "selected" : null)">
+                @s.Name
+            </option>
+        }
+    }
+</select>
+                        <span asp-validation-for="StaffId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label>Specializations <span class="text-danger">*</span></label>
+                        <!-- Id aur name ko SpecializationIds kar diya gaya hai -->
+                        <select asp-for="SpecializationIds" id="SpecializationIds" asp-items="ViewBag.Specializations" class="form-control" multiple="multiple">
+                        </select>
+                        <span asp-validation-for="SpecializationIds" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Professional & PMDC -->
+            <div class="wizard-step" data-step="2">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>PMDC License No</label>
+                        <input asp-for="PMDCNo" class="form-control" placeholder="e.g. 12345-P" />
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label>PMDC Status</label>
+                        <select asp-for="PMDCStatus" class="form-control">
+                            <option value="">-- Select PMDC Status --</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Qualification</label>
+                        <input asp-for="Qualification" class="form-control" placeholder="e.g. MBBS, FCPS" />
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label>Experience (Years)</label>
+                        <input asp-for="ExperienceYears" type="number" min="0" max="60" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label>Verification Date</label>
+                        <input asp-for="PMDCVerificationDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>Renewal Date</label>
+                        <input asp-for="PMDCRenewalDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>Expiry Date</label>
+                        <input asp-for="PMDCExpiryDate" type="date" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Hospital & Shift -->
+            <div class="wizard-step" data-step="3">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Department</label>
+                        <select asp-for="DepartmentId" class="form-control">
+                            <option value="">-- Select Department --</option>
+                            @if (ViewBag.Departments is List<DepartmentListVM> departments && departments.Any())
+                            {
+                                foreach (var d in departments)
+                                {
+                                    <option value="@d.Id">@d.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label>Consultation Fee</label>
+                        <input asp-for="ConsultationFee" type="number" step="0.01" class="form-control" placeholder="0.00" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Shift</label>
+                        <select asp-for="Shift" class="form-control">
+                            <option value="">-- Select Shift --</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Evening">Evening</option>
+                            <option value="Night">Night</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label>Room No</label>
+                        <input asp-for="RoomNo" class="form-control" placeholder="e.g. Room 102" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Availability</label>
+                        <select asp-for="IsAvailable" class="form-control">
+                            <option value="true">Available</option>
+                            <option value="false">Not Available</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label>Status</label>
+                        <select asp-for="IsActive" class="form-control">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="wizard-buttons" style="margin-top: 20px;">
+                <button type="button" class="btn btn-default" id="prevBtn">Previous</button>
+                <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+                <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">Save Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function initDoctorWizard() {
+    if (typeof $ === 'undefined') {
+        setTimeout(initDoctorWizard, 100);
+        return;
+    }
+
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function validateStep(step) {
+        let isValid = true;
+        const $form = $("#doctorWizardForm");
+
+        if (step === 1) {
+            // Staff ID Validation
+            const staffVal = $form.find("#StaffId").val();
+            const $staffErr = $form.find('[data-valmsg-for="StaffId"]');
+
+            if (!staffVal || staffVal === "" || staffVal === "0") {
+                $staffErr.text("Please select Doctor Staff.").show();
+                isValid = false;
+            } else {
+                $staffErr.text("").hide();
+            }
+
+            // Specialization Multi-Select Validation
+            const specVal = $form.find("#SpecializationIds").val();
+            const $specErr = $form.find('[data-valmsg-for="SpecializationIds"]');
+
+            if (!specVal || specVal.length === 0) {
+                $specErr.text("Please select at least one Specialization.").show();
+                isValid = false;
+            } else {
+                $specErr.text("").hide();
+            }
+        }
+
+        return isValid;
+    }
+
+    function showStep(step) {
+        const $form = $("#doctorWizardForm");
+        if ($form.length === 0) return;
+
+        if (step < 1) step = 1;
+        if (step > totalSteps) step = totalSteps;
+
+        currentStep = step;
+
+        // Hide all steps, show active step
+        $(".doctor-modal-wrapper .wizard-step").removeClass("active");
+        $('.doctor-modal-wrapper .wizard-step[data-step="' + step + '"]').addClass("active");
+
+        $(".doctor-modal-wrapper .step-tab").removeClass("active");
+        $('.doctor-modal-wrapper .step-tab[data-step="' + step + '"]').addClass("active");
+
+        // Button Visibility Logic
+        if (step === 1) {
+            $("#prevBtn").hide();
+            $("#nextBtn").show();
+            $("#submitBtn").hide();
+        } else if (step === totalSteps) {
+            $("#prevBtn").show();
+            $("#nextBtn").hide();
+            $("#submitBtn").show();
+        } else {
+            $("#prevBtn").show();
+            $("#nextBtn").show();
+            $("#submitBtn").hide();
+        }
+    }
+
+    $(document).off("click", "#nextBtn").on("click", "#nextBtn", function(e) {
+        e.preventDefault();
+        if (validateStep(currentStep)) {
+            showStep(currentStep + 1);
+        }
+    });
+
+    $(document).off("click", "#prevBtn").on("click", "#prevBtn", function(e) {
+        e.preventDefault();
+        showStep(currentStep - 1);
+    });
+
+    $(document).off("click", ".step-tab").on("click", ".step-tab", function() {
+        const targetStep = $(this).data("step");
+        if (targetStep > currentStep) {
+            if (validateStep(currentStep)) showStep(targetStep);
+        } else {
+            showStep(targetStep);
+        }
+    });
+
+    showStep(1);
+}
+
+// Global safe trigger
+(function safeInit() {
+    var checkJQuery = setInterval(function () {
+        if (typeof $ !== 'undefined') {
+            clearInterval(checkJQuery);
+            initDoctorWizard();
+        }
+    }, 50);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @using Hospital.Shared.ViewModels.Department
+@model Hospital.Shared.ViewModels.Doctor.DoctorCreateEditVM
+@using Hospital.Shared.Models
+
+@{
+    var isPopup = ViewBag.IsPopup != null && (bool)ViewBag.IsPopup;
+    Layout = isPopup ? null : "~/Views/Shared/_Layout.cshtml";
+
+    var doctorStaff = ViewBag.DoctorStaff as List<StaffMember> ?? new List<StaffMember>();
+}
+
+<style>
+    #appModal #doctorWizardForm .wizard-step {
+        display: none !important;
+    }
+
+    #appModal #doctorWizardForm .wizard-step.active {
+        display: block !important;
+    }
+
+    #appModal #doctorWizardForm .wizard-header {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    #appModal #doctorWizardForm .wizard-header div {
+        flex: 1;
+        padding: 10px;
+        text-align: center;
+        background: #eee;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    #appModal #doctorWizardForm .wizard-header .active {
+        background: #337ab7;
+        color: white;
+    }
+
+    #appModal #doctorWizardForm .wizard-buttons {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+
+<div class="doctor-modal-wrapper">
+    <div class="box box-shadow" style="padding:15px;">
+        <h3>Doctor Registration Wizard</h3>
+
+        <form asp-action="Create" asp-controller="Doctor" method="post" id="doctorWizardForm">
             <input type="hidden" name="popup" value="@isPopup" />
 
             <!-- ================= STEP HEADER ================= -->
@@ -61,47 +413,52 @@
             </div>
 
             <!-- ================= STEP 1 ================= -->
-            <div class="wizard-step active" data-step="1">
+           <div class="wizard-step active" data-step="1">
+    <div class="row">
+        <div class="col-md-12">
+            <label>Doctor Staff <span class="text-danger">*</span></label>
+                        
+            <select asp-for="StaffId" id="StaffId" class="form-control">
+                <option value="">-- Select Doctor Staff --</option>
+                @if (doctorStaff != null && doctorStaff.Any())
+                {
+                    @foreach (var s in doctorStaff)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                }
+            </select>
+                        
+            <!-- 🔴 Red validation message container -->
+            <span data-valmsg-for="StaffId" class="text-danger"></span>
+            <br />
+            <small class="text-muted">
+                Select the Staff Member who is designated as Doctor.
+            </small>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <label>Name</label>
-                        <input asp-for="Name" class="form-control" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label>CNIC</label>
-                        <input asp-for="CNIC" class="form-control" />
-                    </div>
+            <!-- ⚠️ YAHAN PASTE KARNA HAI: Empty Staff Alert Message -->
+            @if (doctorStaff == null || !doctorStaff.Any())
+            {
+                <div class="alert alert-warning" style="margin-top: 15px;">
+                    <i class="fa fa-exclamation-triangle"></i> 
+                    <strong>No Available Staff Found!</strong><br />
+                    Doctor register karne ke liye pehle Staff Management se ek Active Staff Member add karein.
                 </div>
+            }
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <label>Gender</label>
-                        <select asp-for="Gender" class="form-control">
-                            <option>Male</option>
-                            <option>Female</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label>Age</label>
-                        <input asp-for="Age" type="number" class="form-control" />
-                    </div>
-                </div>
-
-            </div>
+        </div>
+    </div>
+</div>
 
             <!-- ================= STEP 2 ================= -->
             <div class="wizard-step" data-step="2">
-
                 <div class="row">
                     <div class="col-md-6">
-                        <label>Specialization</label>
-                        <select asp-for="SpecializationId"
-                                asp-items="ViewBag.Specializations"
-                                class="form-control"></select>
+                        <label>Specialization <span class="text-danger">*</span></label>
+                        <select asp-for="SpecializationId" id="SpecializationId" asp-items="ViewBag.Specializations" class="form-control">
+                            <option value="">-- Select Specialization --</option>
+                        </select>
+                        <span data-valmsg-for="SpecializationId" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
@@ -110,7 +467,7 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row" style="margin-top:10px;">
                     <div class="col-md-6">
                         <label>Qualification</label>
                         <input asp-for="Qualification" class="form-control" />
@@ -120,6 +477,21 @@
                         <label>Experience (Years)</label>
                         <input asp-for="ExperienceYears" type="number" class="form-control" />
                     </div>
+                </div>
+
+                @{
+                    var departments = ViewBag.Departments as List<DepartmentListVM> ?? new();
+                }
+
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Department</label>
+                    <select asp-for="DepartmentId" class="form-control">
+                        <option value="">-- Select Department --</option>
+                        @foreach (var d in departments)
+                        {
+                            <option value="@d.Id">@d.Name</option>
+                        }
+                    </select>
                 </div>
 
                 <div class="row">
@@ -137,37 +509,18 @@
                         </select>
                     </div>
                 </div>
-
             </div>
 
             <!-- ================= STEP 3 ================= -->
             <div class="wizard-step" data-step="3">
-
                 <div class="row">
                     <div class="col-md-6">
                         <label>Room No</label>
                         <input asp-for="RoomNo" class="form-control" />
                     </div>
-
-                    <div class="col-md-6">
-                        <label>Phone</label>
-                        <input asp-for="PhoneN" class="form-control" />
-                    </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6">
-                        <label>Email</label>
-                        <input asp-for="Email" class="form-control" />
-                    </div>
-
-                    <div class="col-md-6">
-                        <label>Address</label>
-                        <textarea asp-for="Address" class="form-control"></textarea>
-                    </div>
-                </div>
-
-                <div class="row">
+                <div class="row" style="margin-top:10px;">
                     <div class="col-md-6">
                         <label>Status</label>
                         <select asp-for="IsActive" class="form-control">
@@ -184,83 +537,127 @@
                         </select>
                     </div>
                 </div>
-
             </div>
 
             <!-- ================= BUTTONS ================= -->
             <div class="wizard-buttons">
-
                 <button type="button" class="btn btn-default" id="prevBtn">Previous</button>
-
                 <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
-
-                <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">
-                    Save Doctor
-                </button>
-
+                <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">Save Doctor</button>
             </div>
-
         </form>
-
     </div>
-</div>
+</div> 
 
+                <script>
+    function initDoctorWizard() {
+        if (typeof $ === 'undefined') {
+            setTimeout(initDoctorWizard, 100);
+            return;
+        }
 
-<script>
-    let currentStep = 1;
-    const totalSteps = 3;
+        let currentStep = 1;
+        const totalSteps = 3;
 
-    function showStep(step) 
-    {
+        function validateStep(step) {
+            let isValid = true;
+            const $form = $("#doctorWizardForm");
 
-    const $modal = $("#appModal");
-    const $form = $modal.find("#doctorWizardForm");
+            // Step 1 Validation
+            if (step === 1) {
+                const staffId = $form.find("#StaffId").val();
+                const $errSpan = $form.find('[data-valmsg-for="StaffId"]');
+                
+                if (!staffId || staffId === "" || staffId === "0") {
+                    $errSpan.text("Please select Doctor Staff.").show();
+                    isValid = false;
+                } else {
+                    $errSpan.text("").hide();
+                }
+            }
 
-    if ($form.length === 0) return; // 🔴 IMPORTANT SAFETY
+            // Step 2 Validation
+            if (step === 2) {
+                const specId = $form.find("#SpecializationId").val();
+                const $errSpan = $form.find('[data-valmsg-for="SpecializationId"]');
 
-    if (step < 1) step = 1;
-           if (step > totalSteps) step = totalSteps;
+                if (!specId || specId === "" || specId === "0") {
+                    $errSpan.text("Please select Specialization.").show();
+                    isValid = false;
+                } else {
+                    $errSpan.text("").hide();
+                }
+            }
 
-    currentStep = step;
+            return isValid;
+        }
 
-    // STEP CONTROL (ONLY INSIDE MODAL)
-    $form.find(".wizard-step").removeClass("active");
-    $form.find('.wizard-step[data-step="' + step + '"]').addClass("active");
+        function showStep(step) {
+            const $modal = $("#appModal");
+            const $form = $("#doctorWizardForm");
 
-    $form.find(".step-tab").removeClass("active");
-    $form.find('.step-tab[data-step="' + step + '"]').addClass("active");
+            if ($form.length === 0) return;
 
-    // BUTTON CONTROL (ONLY INSIDE MODAL)
-    $modal.find("#prevBtn").toggle(step > 1);
-    $modal.find("#nextBtn").toggle(step < totalSteps);
-                                      $modal.find("#submitBtn").toggle(step === totalSteps);
+            if (step < 1) step = 1;
+            if (step > totalSteps) step = totalSteps;
+
+            currentStep = step;
+
+            $form.find(".wizard-step").removeClass("active");
+            $form.find('.wizard-step[data-step="' + step + '"]').addClass("active");
+
+            $form.find(".step-tab").removeClass("active");
+            $form.find('.step-tab[data-step="' + step + '"]').addClass("active");
+
+            // Manage buttons
+            if (step === 1) {
+                $form.find("#prevBtn").hide();
+                $form.find("#nextBtn").show();
+                $form.find("#submitBtn").hide();
+            } else if (step === totalSteps) {
+                $form.find("#prevBtn").show();
+                $form.find("#nextBtn").hide();
+                $form.find("#submitBtn").show();
+            } else {
+                $form.find("#prevBtn").show();
+                $form.find("#nextBtn").show();
+                $form.find("#submitBtn").hide();
+            }
+        }
+
+        window.showStep = showStep;
+
+        // Next Button
+        $(document).off("click", "#doctorWizardForm #nextBtn").on("click", "#doctorWizardForm #nextBtn", function (e) {
+            e.preventDefault();
+            if (validateStep(currentStep)) {
+                showStep(currentStep + 1);
+            }
+        });
+
+        // Previous Button
+        $(document).off("click", "#doctorWizardForm #prevBtn").on("click", "#doctorWizardForm #prevBtn", function (e) {
+            e.preventDefault();
+            showStep(currentStep - 1);
+        });
+
+        // Direct Tab Click
+        $(document).off("click", "#doctorWizardForm .step-tab").on("click", "#doctorWizardForm .step-tab", function () {
+            const targetStep = $(this).data("step");
+            if (targetStep > currentStep) {
+                if (validateStep(currentStep)) {
+                    showStep(targetStep);
+                }
+            } else {
+                showStep(targetStep);
+            }
+        });
+
+        // Initial Load Call
+        showStep(1);
     }
 
-    // NEXT
-                                      $(document).on("click", "#appModal #nextBtn", function ()
-                                      {
-                                      showStep(currentStep + 1);
-                                      });
-
-    // PREV
-                                      $(document).on("click", "#appModal #prevBtn", function () 
-                                      {
-                                      showStep(currentStep - 1);        
-                                      });
-
-    // STEP CLICK
-                                      $(document).on("click", "#appModal #doctorWizardForm .step-tab", function () 
-                                      {
-                                      showStep($(this).data("step"));
-                                      });
-
-    // MODAL OPEN RESET
-                                      $(document).on("shown.bs.modal", "#appModal", function () 
-                                      {
-                                      setTimeout(function () 
-                                      {
-                                      showStep(1);
-                                      }, 200);
-                                      });
-
-</script>
+    $(document).ready(function () {
+        initDoctorWizard();
+    });
+</script> *@

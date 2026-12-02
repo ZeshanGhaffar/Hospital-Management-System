@@ -1,0 +1,278 @@
+﻿@model IEnumerable<Hospital.Shared.DTO.PharmacyQueueViewModel>
+
+@{
+    ViewData["Title"] = "Pharmacy Fulfillment Queue";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <h1>
+        Pharmacy Queue
+        <small>Pending & Processing Prescriptions</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li>Pharmacy Desk</li>
+        <li class="active">Dispensing Queue</li>
+    </ol>
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+    <!-- Top KPI / Summary Cards -->
+    <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-aqua">
+                <span class="info-box-icon"><i class="fa fa-hourglass-half"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Pending Queue</span>
+                    <span class="info-box-number">@Model?.Count()</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-yellow">
+                <span class="info-box-icon"><i class="fa fa-bolt"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">STAT / Urgent</span>
+                    <span class="info-box-number">02</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-check-circle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Dispensed Today</span>
+                    <span class="info-box-number">48</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-red">
+                <span class="info-box-icon"><i class="fa fa-exclamation-triangle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Stock Alerts</span>
+                    <span class="info-box-number">03</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Queue Card Table -->
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-list-alt"></i> Active Prescription Queue</h3>
+            <div class="box-tools pull-right">
+                <a href="@Url.Action("Inventory", "Pharmacy")" class="btn btn-default btn-sm"><i class="fa fa-cubes"></i> View Stock Inventory</a>
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+            </div>
+        </div>
+
+        <div class="box-body">
+            <div class="table-responsive">
+                <table id="pharmacyQueueTable" class="table table-bordered table-striped table-hover align-middle">
+                    <thead class="bg-gray-active">
+                        <tr>
+                            <th style="width: 80px;">Rx ID</th>
+                            <th>Patient Information</th>
+                            <th>Encounter / Location</th>
+                            <th>Prescribing Doctor</th>
+                            <th style="width: 35%;">Prescribed Medicines & Dosage</th>
+                            <th style="width: 100px;">Priority</th>
+                            <th style="width: 110px;">Billing Status</th>
+                            <th style="width: 150px;" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong class="text-primary">#@item.RxId</strong><br />
+                                        <small class="text-muted"><i class="fa fa-clock-o"></i> @item.PrescribedDate.ToString("yyyy-MM-dd HH:mm")</small>
+                                    </td>
+                                   <td>
+    <strong>@item.PatientName</strong><br />
+    
+    @if (!string.IsNullOrEmpty(item.MRN) || !string.IsNullOrEmpty(item.GenderAge))
+    {
+        <small class="text-muted">
+            @(!string.IsNullOrEmpty(item.MRN) ? "MRN: " + item.MRN : "") 
+            @(!string.IsNullOrEmpty(item.MRN) && !string.IsNullOrEmpty(item.GenderAge) ? " | " : "")
+            @item.GenderAge
+        </small><br />
+    }
+    
+    <!-- Red Badge only when actual allergy exists -->
+    @if (!string.IsNullOrEmpty(item.Allergies) && item.Allergies != "N/A" && item.Allergies != "No Known Allergies")
+    {
+        <span class="label label-danger" style="margin-top: 3px; display: inline-block;">
+            <i class="fa fa-warning"></i> Allergy: @item.Allergies
+        </span>
+    }
+</td>
+                                    <td>
+                                        <span class="badge bg-purple">OPD</span><br />
+                                        <span class="text-muted">@item.RoomNo</span>
+    
+                                    </td>
+                                    <td>
+    <i class="fa fa-user-md text-info"></i> <strong>@item.DoctorName</strong><br />
+    <small class="text-muted">Prescribing Physician</small>
+</td>
+                                    <td>
+    <ul class="list-unstyled mb-0" style="font-size: 13px;">
+        @if (item.Medicines != null && item.Medicines.Any())
+        {
+            foreach (var med in item.Medicines)
+            {
+                <li style="margin-bottom: 4px; border-bottom: 1px dotted #ddd; padding-bottom: 2px;">
+                    <i class="fa fa-medkit text-success"></i> <strong>@med.MedicineName</strong> 
+                    <span class="text-muted">(@med.Dosage | @med.Frequency x @med.Duration)</span>
+                    <span class="pull-right label label-info">In Stock</span>
+                </li>
+            }
+        }
+        else
+        {
+            <span class="text-danger"><i class="fa fa-exclamation-circle"></i> No items prescribed</span>
+        }
+    </ul>
+</td>
+                                    <td>
+                                        <span class="label label-success">NORMAL</span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-warning"><i class="fa fa-hourglass-start"></i> Unpaid Counter</span>
+                                    </td>
+                                    <td class="text-center">
+                                       <button class="btn btn-success btn-sm btn-block" onclick="openDispenseModal(@item.RxId)">
+                                        <i class="fa fa-check-square-o"></i> Dispense & Bill
+                                       </button>
+                                        <button class="btn btn-default btn-xs btn-block mt-1" onclick="printPrescription(@item.RxId)">
+                                            <i class="fa fa-print"></i> Print Token
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">
+                                    <i class="fa fa-info-circle fa-2x"></i><br />No pending prescriptions in queue.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="box-footer clearfix">
+            <span class="text-muted">Showing active real-time queue. Automatically updates every 30 seconds.</span>
+        </div>
+    </div>
+
+</section>
+
+<!-- Bootstrap Modal Layout -->
+
+<div class="modal fade" id="pharmacyModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-success">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-medkit"></i> Dispense Prescription & Link Billing</h4>
+            </div>
+            <div class="modal-body" id="pharmacyModalContainer">
+                <!-- Partial View Load Hoga -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Enable DataTables with search & pagination if datatables script is included in Layout
+            if ($.fn.DataTable) {
+                $('#pharmacyQueueTable').DataTable({
+                    "paging": true,
+                    "lengthChange": true,
+                    "searching": true,
+                    "ordering": true,
+                    "info": true,
+                    "autoWidth": false,
+                    "order": [[ 0, "desc" ]]
+                });
+            }
+        });
+
+        function printPrescription(rxId) {
+            window.open('/Pharmacy/PrintToken/' + rxId, '_blank');
+        }
+
+        // 🟢 Yeh do naye functions add karne hain Dispense & Bill modal ke liye:
+        function openDispenseModal(rxId) {
+            $.get('/Pharmacy/DispenseModal/' + rxId, function (html) {
+                $('#pharmacyModalContainer').html(html);
+                $('#pharmacyModal').modal('show');
+            }).fail(function () {
+                alert("Prescription details load karne mein masla aaya hai.");
+            });
+        }
+
+       async function submitDispense() {
+    const payload = {
+        PrescriptionId: parseInt($('#prescriptionId').val()),
+        PatientId: parseInt($('#patientId').val()),
+        DoctorId: parseInt($('#doctorId').val() || 0),
+        VisitId: parseInt($('#visitId').val() || 0),
+        AppointmentId: parseInt($('#appointmentId').val() || 0),
+        Items: []
+    };
+
+    let isValid = true;
+    $('#dispenseForm tbody tr').each(function () {
+        const medName = $(this).find('.med-name-input').val();
+        const qty = parseFloat($(this).find('.med-qty').val()) || 1;
+        const price = parseFloat($(this).find('.med-price').val()) || 0;
+
+        if (!medName) {
+            alert("Medicine name missing!");
+            isValid = false;
+            return false;
+        }
+
+        payload.Items.push({
+            PharmacyInventoryId: 0, // Backend name se match kar lega
+            MedicineName: medName,
+            Quantity: qty,
+            UnitPrice: price
+        });
+    });
+
+    if (!isValid) return;
+
+    const response = await fetch('/Pharmacy/DispenseMedicines', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+    if (response.ok && result.success) {
+        alert(result.message);
+        $('#pharmacyModal').modal('hide');
+        location.reload();
+    } else {
+        alert("Error: " + (result.message || "Dispense fail ho gaya."));
+    }
+}
+    </script>
+}

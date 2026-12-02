@@ -2,6 +2,94 @@
 
 @{
     Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+    ViewData["Title"] = "Hospital Management System - Sign In";
+}
+
+<div class="login-box">
+    <div class="login-logo">
+        <a href="#"><i class="fa fa-hospital-o"></i> <b>Hospital</b> HMS</a>
+    </div>
+
+    <div class="login-box-body">
+        <p class="login-box-msg">Authorized Staff &amp; Clinical Sign In</p>
+
+        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="margin-bottom: 10px;"></div>
+
+            <div class="form-group has-feedback">
+                <input asp-for="UserLoginName" class="form-control" placeholder="Staff Username / Employee ID" autocomplete="username" required autofocus />
+                <span class="glyphicon glyphicon-user form-control-feedback"></span>
+                <span asp-validation-for="UserLoginName" class="text-danger small"></span>
+            </div>
+
+            <div class="form-group">
+                <div class="input-group">
+                    <input asp-for="Password" id="hmsPassword" type="password" class="form-control" placeholder="Password" autocomplete="current-password" required />
+                    <span class="input-group-btn">
+                        <button type="button" class="btn btn-default" id="btnTogglePwd" title="Show / Hide Password">
+                            <i class="fa fa-eye" id="iconTogglePwd"></i>
+                        </button>
+                    </span>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="row" style="margin-top: 12px;">
+                <div class="col-xs-7">
+                    <div class="checkbox icheck">
+                        <label>
+                            <input type="checkbox" name="RememberMe" value="true" /> Remember Me
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-xs-5">
+                    <button type="submit" class="btn btn-primary btn-block btn-flat">
+                        <i class="fa fa-sign-in"></i> Sign In
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <hr style="margin: 16px 0 10px;" />
+        <p class="text-muted text-center" style="font-size: 12px; margin-bottom: 0;">
+            <i class="fa fa-lock"></i> Restricted access. Contact IT Admin for account support.
+        </p>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var btn = document.getElementById("btnTogglePwd");
+        if (!btn) return;
+
+        btn.addEventListener("click", function () {
+            var pwdInput = document.getElementById("hmsPassword");
+            var eyeIcon = document.getElementById("iconTogglePwd");
+            if (!pwdInput || !eyeIcon) return;
+
+            var isPwd = pwdInput.getAttribute("type") === "password";
+            pwdInput.setAttribute("type", isPwd ? "text" : "password");
+            eyeIcon.classList.toggle("fa-eye", !isPwd);
+            eyeIcon.classList.toggle("fa-eye-slash", isPwd);
+        });
+    })();
+</script>
+
+
+
+
+
+
+
+
+
+@* @model HospMSmvc.DTO.LoginRequest
+
+@{
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
 }
 
 <div class="login-box">
@@ -64,4 +152,4 @@
         </div>
 
     </div>
-</div>
+</div> *@

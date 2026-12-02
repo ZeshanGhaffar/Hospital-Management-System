@@ -1,6 +1,204 @@
 ﻿@model List<Hospital.Shared.ViewModels.Doctor.DoctorPatientVM>
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var todayList = Model?.Where(x => x.AppointmentDate.Date == DateTime.Today).ToList() ?? new();
+    var upcomingList = Model?.Where(x => x.AppointmentDate.Date > DateTime.Today).OrderBy(x => x.AppointmentDate).ToList() ?? new();
+}
+
+<section class="content-header">
+    <h3>Doctor OPD Dashboard</h3>
+    <small>Today: @DateTime.Today.ToString("dd MMM yyyy")</small>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Custom Nav Tabs -->
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li class="active">
+                        <a href="#tab_today" data-toggle="tab">
+                            <i class="fa fa-user-md"></i> Today's Patients
+                            <span class="label label-primary">@todayList.Count</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tab_upcoming" data-toggle="tab">
+                            <i class="fa fa-calendar"></i> Upcoming Appointments
+                            <span class="label label-warning">@upcomingList.Count</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+
+                    <!-- TAB 1: TODAY'S PATIENTS -->
+                    <div class="tab-pane active" id="tab_today">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Token #</th>
+                                        <th>Patient</th>
+                                        <th>MRN</th>
+                                        <th>Age/Gender</th>
+                                        <th>Slot Time</th>
+                                        <th>Status</th>
+                                        <th>Vitals</th>
+                                        <th>Prescription</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (todayList.Any())
+                                    {
+                                        foreach (var p in todayList)
+                                        {
+                                            <tr>
+                                                <td><strong>@p.TokenNumber</strong></td>
+                                                <td>@p.PatientName</td>
+                                                <td>@p.PatientMRN</td>
+                                                <td>@p.Age yrs / @p.Gender</td>
+                                                <td>@p.SlotTime</td>
+                                                <td>
+                                                    <span class="label label-@(p.Status == "Confirmed" ? "success" : "warning")">@p.Status</span>
+                                                </td>
+                                                <td>
+                                                    <span class="label label-@(p.VitalsEntered ? "success" : "danger")">
+                                                        <i class="fa fa-@(p.VitalsEntered ? "check" : "times")"></i> @(p.VitalsEntered ? "Done" : "Pending")
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="label label-@(p.PrescriptionDone ? "success" : "danger")">
+                                                        <i class="fa fa-@(p.PrescriptionDone ? "check" : "times")"></i> @(p.PrescriptionDone ? "Done" : "Pending")
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a asp-action="PatientDetail"
+                                                       asp-route-appointmentId="@p.AppointmentId"
+                                                       class="btn btn-primary btn-xs">
+                                                        <i class="fa fa-stethoscope"></i> See Patient
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="9" class="text-center text-muted">
+                                                No patients scheduled for today.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: UPCOMING APPOINTMENTS -->
+                    <div class="tab-pane" id="tab_upcoming">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Token #</th>
+                                        <th>Patient</th>
+                                        <th>MRN</th>
+                                        <th>Age/Gender</th>
+                                        <th>Slot Time</th>
+                                        <th>Status</th>
+                                        <th>Vitals</th>
+                                        <th>Prescription</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (upcomingList.Any())
+                                    {
+                                        foreach (var p in upcomingList)
+                                        {
+                                            <tr>
+                                                <td><span class="label label-info">@p.AppointmentDate.ToString("dd-MMM-yyyy")</span></td>
+                                                <td><strong>@p.TokenNumber</strong></td>
+                                                <td>@p.PatientName</td>
+                                                <td>@p.PatientMRN</td>
+                                                <td>@p.Age yrs / @p.Gender</td>
+                                                <td>@p.SlotTime</td>
+                                                <td>
+                                                    <span class="label label-@(p.Status == "Confirmed" ? "success" : "warning")">@p.Status</span>
+                                                </td>
+                                                <td>
+                                                    <span class="label label-@(p.VitalsEntered ? "success" : "danger")">
+                                                        <i class="fa fa-@(p.VitalsEntered ? "check" : "times")"></i> @(p.VitalsEntered ? "Done" : "Pending")
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="label label-@(p.PrescriptionDone ? "success" : "danger")">
+                                                        <i class="fa fa-@(p.PrescriptionDone ? "check" : "times")"></i> @(p.PrescriptionDone ? "Done" : "Pending")
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a asp-action="PatientDetail"
+                                                       asp-route-appointmentId="@p.AppointmentId"
+                                                       class="btn btn-primary btn-xs">
+                                                        <i class="fa fa-stethoscope"></i> See Patient
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="10" class="text-center text-muted">
+                                                No upcoming future appointments found.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model List<Hospital.Shared.ViewModels.Doctor.DoctorPatientVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <section class="content-header">
@@ -23,7 +221,7 @@
                             <tr>
                                 <th>Token #</th>
                                 <th>Patient</th>
-                                <th>MRN</th>
+                                <th>MRN</th>d
                                 <th>Age/Gender</th>
                                 <th>Slot Time</th>
                                 <th>Status</th>
@@ -105,4 +303,4 @@
             </div>
         </div>
     </div>
-</section>
+</section> *@

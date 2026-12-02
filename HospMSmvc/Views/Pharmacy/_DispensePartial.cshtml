@@ -1,0 +1,62 @@
+﻿@model Hospital.Shared.DTO.PharmacyQueueViewModel
+
+<form id="dispenseForm">
+    <input type="hidden" id="prescriptionId" value="@Model.RxId" />
+    <input type="hidden" id="patientId" value="@Model.PatientId" />
+    <input type="hidden" id="doctorId" value="@Model.DoctorId" />
+    <input type="hidden" id="visitId" value="@Model.VisitId" />
+    <input type="hidden" id="appointmentId" value="@Model.AppointmentId" />
+
+    <div class="alert alert-info" style="margin-bottom: 10px;">
+        <strong>Patient:</strong> @Model.PatientName (@Model.GenderAge) | <strong>MRN:</strong> @Model.MRN
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Medicine Name</th>
+                <th>Dosage / Freq</th>
+                <th>Qty</th>
+                <th>Unit Price (PKR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Medicines != null && Model.Medicines.Any())
+            {
+                int index = 0;
+                foreach (var med in Model.Medicines)
+                {
+                    <tr>
+                        <td>
+                            <!-- 🟢 Visible Name & Hidden Input for JS Payload -->
+                            <span class="med-name">@med.MedicineName</span>
+                            <input type="hidden" class="med-name-input" value="@med.MedicineName" />
+                            <input type="hidden" class="med-inv-id" value="0" />
+                        </td>
+                        <td>@med.Dosage — @med.Frequency</td>
+                        <td>
+                            <input type="number" class="form-control input-sm med-qty" value="@med.Quantity" style="width: 70px;" min="1" required />
+                        </td>
+                        <td>
+                            <input type="number" class="form-control input-sm med-price" value="100" style="width: 100px;" step="0.01" required />
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No medicines found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="modal-footer" style="padding-right:0; padding-bottom:0;">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" onclick="submitDispense()">
+            <i class="fa fa-check"></i> Confirm Dispense & Bill
+        </button>
+    </div>
+</form>

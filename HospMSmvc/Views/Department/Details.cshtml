@@ -1,0 +1,218 @@
+﻿@model Hospital.Shared.ViewModels.Department.DepartmentDetailsVM
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // 💡 Smart Check: Agar Department mein Doctors hain
+    bool hasDoctors = Model.Doctors != null && Model.Doctors.Any();
+    bool isClinical = Model.Department.DoctorCount > 0 || hasDoctors;
+}
+
+<section class="content-header">
+    <h3>Department Details</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+
+            <!-- 🏛️ Department Info -->
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">@Model.Department.Name</h3>
+                    <div class="box-tools pull-right">
+                        @if (Model.Department.IsActive)
+                        {
+                            <span class="label label-success" style="font-size:14px;">Active</span>
+                        }
+                        else
+                        {
+                            <span class="label label-danger" style="font-size:14px;">Inactive</span>
+                        }
+                    </div>
+                </div>
+                <div class="box-body" style="padding:25px;">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th style="width:200px;">Name</th>
+                            <td>@Model.Department.Name</td>
+                        </tr>
+                        <tr>
+                            <th>Description</th>
+                            <td>@(Model.Department.Description ?? "-")</td>
+                        </tr>
+                        
+                        <!-- ✅ FIXED: ViewModel Ke Mutabiq HeadDoctorName Check -->
+                        <tr>
+                            <th>Department Head</th>
+                            <td>
+                                @if (!string.IsNullOrEmpty(Model.Department.HeadDoctorName))
+                                {
+                                    <span class="label label-primary">
+                                        <i class="fa fa-user"></i> @Model.Department.HeadDoctorName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted"><em>Not Assigned</em></span>
+                                }
+                            </td>
+                        </tr>
+
+                        <!-- ✅ CONDITIONAL: Total Doctors Sirf Medical Departments Mein Show Hoga -->
+                        @if (isClinical)
+                        {
+                            <tr>
+                                <th>Total Doctors</th>
+                                <td>@Model.Department.DoctorCount</td>
+                            </tr>
+                        }
+
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                @if (Model.Department.IsActive)
+                                {
+                                    <span class="label label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 🩺 1. DOCTORS IN THIS DEPARTMENT (Sirf Clinical / Medical Departments Ke Liye Show Hoga) -->
+            @if (isClinical)
+            {
+                <div class="box box-default">
+                    <div class="box-header with-border">
+                        <h4><i class="fa fa-user-md"></i> Doctors in this Department</h4>
+                    </div>
+                    <div class="box-body">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Doctor Name</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (hasDoctors)
+                                {
+                                    int i = 1;
+                                    foreach (var d in Model.Doctors)
+                                    {
+                                        <tr>
+                                            <td>@i</td>
+                                            <td><i class="fa fa-user-md"></i> @d.Name</td>
+                                            <td>
+                                                @if (d.IsActive == true)
+                                                {
+                                                    <span class="label label-success">Active</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="label label-danger">Inactive</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-controller="Doctor"
+                                                   asp-action="Details"
+                                                   asp-route-id="@d.Id"
+                                                   class="btn btn-info btn-xs">
+                                                    <i class="fa fa-eye"></i> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        i++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">
+                                            No doctors assigned to this department.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            <!-- 👥 2. STAFF MEMBERS (Nurses / Administrative / Allied Staff) -->
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h4>
+                        <i class="fa fa-users"></i> 
+                        @(isClinical ? "Other Support Staff (Nurses, Allied Staff)" : "Department Staff Members")
+                    </h4>
+                </div>
+                <div class="box-body">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Staff Name</th>
+                                <th>Designation</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.StaffMembers != null && Model.StaffMembers.Any())
+                            {
+                                int j = 1;
+                                foreach (var s in Model.StaffMembers)
+                                {
+                                    <tr>
+                                        <td>@j</td>
+                                        <td><i class="fa fa-user"></i> @s.Name</td>
+                                        <td><span class="label label-info">@s.Designation</span></td>
+                                        <td>@(s.PhoneNo ?? "-")</td>
+                                        <td>
+                                            @if (s.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    j++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        No staff members assigned to this department.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 🔘 Actions -->
+            <div style="display:flex; gap:10px; margin-bottom: 20px;">
+                <a asp-action="Edit" asp-route-id="@Model.Department.Id" class="btn btn-primary">
+                    <i class="fa fa-pencil"></i> Edit
+                </a>
+                <a asp-action="Index" class="btn btn-default">
+                    <i class="fa fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>

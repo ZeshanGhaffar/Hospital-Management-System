@@ -1,0 +1,188 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model?.Doctor;
+}
+
+<div class="tab-pane fade" id="professional">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-stethoscope"></i>
+                        Professional Information
+                    </h3>
+                </div>
+
+                <div class="box-body">
+
+                    <!-- ======================================= -->
+                    <!-- Row 1 -->
+                    <!-- ======================================= -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Specialization</label>
+                                <input class="form-control" readonly value="@doctor?.Specialization?.Name" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>PMDC Registration No.</label>
+                                <input class="form-control" readonly value="@doctor?.PMDCNo" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Qualification</label>
+                                <input class="form-control" readonly value="@doctor?.Qualification" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ======================================= -->
+                    <!-- Row 2 -->
+                    <!-- ======================================= -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Clinical Experience</label>
+                                <input class="form-control" readonly value="@(doctor?.ExperienceYears != null ? $"{doctor.ExperienceYears} Years" : "N/A")" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Consultation Fee</label>
+                                <input class="form-control" readonly value="@(doctor?.ConsultationFee != null ? $"Rs. {doctor.ConsultationFee:N0}" : "N/A")" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Consultation Type</label>
+                                <input class="form-control" readonly value="OPD Consultant" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ======================================= -->
+                    <!-- Row 3 -->
+                    <!-- ======================================= -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Medical License Status</label>
+                                <br />
+                                <span class="label label-success" style="font-size:13px;padding:8px 18px;">
+                                    VALID
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Professional Status</label>
+                                <br />
+                                @if (doctor?.IsActive == true)
+                                {
+                                    <span class="label label-success" style="font-size:13px;padding:8px 18px;">
+                                        ACTIVE
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger" style="font-size:13px;padding:8px 18px;">
+                                        INACTIVE
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Availability</label>
+                                <br />
+                                @if (doctor?.IsAvailable == true)
+                                {
+                                    <span class="label label-primary" style="font-size:13px;padding:8px 18px;">
+                                        AVAILABLE
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="label label-warning" style="font-size:13px;padding:8px 18px;">
+                                        NOT AVAILABLE
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ======================================= -->
+                    <!-- Professional Summary -->
+                    <!-- ======================================= -->
+                    <hr />
+
+                    <div class="callout callout-info">
+                        <h4>
+                            <i class="fa fa-file-text-o"></i>
+                            Professional Summary
+                        </h4>
+                        <p style="font-size:15px; line-height:28px;">
+                            <strong>@doctor?.Name</strong> is serving as a
+                            <strong>@doctor?.Specialization?.Name</strong> specialist with
+                            <strong>@(doctor?.ExperienceYears ?? 0) years</strong> of clinical experience.
+                            The doctor is registered with the
+                            <strong>Pakistan Medical & Dental Council (PMDC)</strong> under registration number
+                            <strong>@doctor?.PMDCNo</strong>.
+                            Currently the consultation fee is
+                            <strong>Rs. @(doctor?.ConsultationFee?.ToString("N0") ?? "0")</strong>
+                            and the doctor is available for patient consultations as an
+                            <strong>OPD Consultant</strong>.
+                        </p>
+                    </div>
+
+                    <!-- ======================================= -->
+                    <!-- Professional Highlights -->
+                    <!-- ======================================= -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="box box-solid box-success">
+                                <div class="box-header">
+                                    <h3 class="box-title">
+                                        <i class="fa fa-check-circle"></i>
+                                        Professional Highlights
+                                    </h3>
+                                </div>
+                                <div class="box-body">
+                                    <ul class="list-group">
+                                        <li class="list-group-item">
+                                            <strong>Specialization :</strong> @doctor?.Specialization?.Name
+                                        </li>
+                                        <li class="list-group-item">
+                                            <strong>Experience :</strong> @doctor?.ExperienceYears Years
+                                        </li>
+                                        <li class="list-group-item">
+                                            <strong>Qualification :</strong> @doctor?.Qualification
+                                        </li>
+                                        <li class="list-group-item">
+                                            <strong>PMDC License :</strong> @doctor?.PMDCNo
+                                        </li>
+                                        <li class="list-group-item">
+                                            <strong>Consultation Fee :</strong> Rs. @doctor?.ConsultationFee?.ToString("N0")
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- box-body -->
+            </div> <!-- box -->
+        </div>
+    </div>
+</div>

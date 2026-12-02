@@ -1,0 +1,61 @@
+﻿@model Hospital.Shared.DTO.SendNotificationDto
+@{
+    ViewData["Title"] = "Send Notification";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-send"></i> Dispatch Patient Notification</h1>
+</section>
+
+<section class="content">
+    <div class="box box-success">
+        <div class="box-header with-border">
+            <h3 class="box-title">Instant SMS or Email Alert Form</h3>
+        </div>
+        <form asp-action="Send" method="post">
+            <div class="box-body">
+                <div class="form-group">
+                    <label>Notification Channel</label>
+                    <select asp-for="NotificationType" class="form-control" required>
+                        <option value="SMS">SMS Gateway</option>
+                        <option value="Email">Email SMTP</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Trigger Type</label>
+                    <select asp-for="EventTrigger" class="form-control" required>
+                        <option value="AppointmentConfirmation">Appointment Confirmation</option>
+                        <option value="TokenNumberUpdate">Token Number Update</option>
+                        <option value="LabResultReady">Lab Results Ready</option>
+                        <option value="DigitalBillingReceipt">Digital Billing Receipt</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Recipient Name</label>
+                    <input asp-for="RecipientName" class="form-control" placeholder="e.g. Muhammad Ahmad" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number or Email Address</label>
+                    <input asp-for="RecipientContact" class="form-control" placeholder="e.g. +923001234567 or patient@email.com" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Email Subject (Required if sending Email)</label>
+                    <input asp-for="Subject" class="form-control" placeholder="e.g. Your Lab Test Results are Ready" />
+                </div>
+
+                <div class="form-group">
+                    <label>Message Content</label>
+                    <textarea asp-for="CustomMessage" class="form-control" rows="4" placeholder="Enter custom message or notification text..." required></textarea>
+                </div>
+            </div>
+            <div class="box-footer">
+                <button type="submit" class="btn btn-success"><i class="fa fa-paper-plane"></i> Send Notification Now</button>
+                <a asp-action="Logs" class="btn btn-default">Back to Logs</a>
+            </div>
+        </form>
+    </div>
+</section>

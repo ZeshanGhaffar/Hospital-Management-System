@@ -1,0 +1,195 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+}
+
+<div id="leave" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-success">
+
+                <!-- BOX HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-plane"></i> Leave History
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-success">HR Leave Management</span>
+                    </div>
+                </div>
+
+                <!-- BOX BODY -->
+                <div class="box-body">
+
+                    <!-- LEAVE SUMMARY CARDS -->
+                    <div class="row">
+                        <div class="col-md-2 col-sm-4 col-xs-6">
+                            <div class="info-box bg-aqua">
+                                <span class="info-box-icon"><i class="fa fa-calendar"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Casual Leave</span>
+                                    <span class="info-box-number">12</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 col-sm-4 col-xs-6">
+                            <div class="info-box bg-green">
+                                <span class="info-box-icon"><i class="fa fa-sun-o"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Annual Leave</span>
+                                    <span class="info-box-number">30</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 col-sm-4 col-xs-6">
+                            <div class="info-box bg-red">
+                                <span class="info-box-icon"><i class="fa fa-medkit"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Medical Leave</span>
+                                    <span class="info-box-number">10</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6 col-xs-12">
+                            <div class="info-box bg-yellow">
+                                <span class="info-box-icon"><i class="fa fa-check-circle"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Approved Leave</span>
+                                    <span class="info-box-number">18 Days</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6 col-xs-12">
+                            <div class="info-box bg-purple">
+                                <span class="info-box-icon"><i class="fa fa-hourglass-half"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Remaining Leave</span>
+                                    <span class="info-box-number">34 Days</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- LEAVE HISTORY TABLE -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped">
+                            <thead>
+                                <tr class="bg-green">
+                                    <th style="width: 5%;">#</th>
+                                    <th style="width: 15%;">Leave Type</th>
+                                    <th style="width: 12%;">From</th>
+                                    <th style="width: 12%;">To</th>
+                                    <th style="width: 10%;">Total Days</th>
+                                    <th style="width: 12%;">Status</th>
+                                    <th style="width: 14%;">Approved By</th>
+                                    <th style="width: 20%;">Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><span class="label label-primary">Annual Leave</span></td>
+                                    <td>10-Jan-2026</td>
+                                    <td>15-Jan-2026</td>
+                                    <td>6</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Approved</span></td>
+                                    <td>HR Manager</td>
+                                    <td>Family Vacation</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td><span class="label label-danger">Medical Leave</span></td>
+                                    <td>08-Mar-2026</td>
+                                    <td>10-Mar-2026</td>
+                                    <td>3</td>
+                                    <td><span class="label label-success"><i class="fa fa-check"></i> Approved</span></td>
+                                    <td>Medical Director</td>
+                                    <td>Hospitalization</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td><span class="label label-info">Casual Leave</span></td>
+                                    <td>20-May-2026</td>
+                                    <td>20-May-2026</td>
+                                    <td>1</td>
+                                    <td><span class="label label-warning"><i class="fa fa-clock-o"></i> Pending</span></td>
+                                    <td>-</td>
+                                    <td>Personal Work</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr />
+
+                    <!-- LEAVE BALANCE -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table class="table table-bordered bg-white">
+                                    <tbody>
+                                        <tr>
+                                            <th width="60%">Total Annual Leave</th>
+                                            <td>30 Days</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Used Annual Leave</th>
+                                            <td>12 Days</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Remaining Annual Leave</th>
+                                            <td><span class="label label-success">18 Days</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table class="table table-bordered bg-white">
+                                    <tbody>
+                                        <tr>
+                                            <th width="60%">Total Medical Leave</th>
+                                            <td>10 Days</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Used Medical Leave</th>
+                                            <td>3 Days</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Remaining Medical Leave</th>
+                                            <td><span class="label label-primary">7 Days</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- HR NOTES -->
+                    <div class="callout callout-success">
+                        <h4><i class="fa fa-info-circle"></i> HR Leave Summary</h4>
+                        <p>
+                            Leave records are maintained by the Human Resource Department.
+                            Every leave request requires approval according to hospital policy.
+                            Approved leaves automatically update the doctor's duty roster,
+                            schedule availability, appointment planning, payroll calculations,
+                            and attendance records.
+                        </p>
+                    </div>
+
+                </div> <!-- /.box-body -->
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

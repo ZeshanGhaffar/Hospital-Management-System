@@ -1,0 +1,112 @@
+﻿@model IEnumerable<Hospital.Shared.ViewModels.Doctor.PrescriptionPrintVM>
+
+@{
+    ViewData["Title"] = "Clinical Orders & Prescriptions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-file-text-o text-blue"></i> Clinical Orders & Prescriptions
+        <small>Doctor Desk - Patient Medical Records</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Doctor Desk</a></li>
+        <li class="active">Clinical Orders & Labs</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-list"></i> Prescriptions & Lab Orders History</h3>
+            
+            <!-- Enterprise Search Box Integration -->
+            <div class="box-tools">
+                <div class="input-group input-group-sm" style="width: 200px;">
+                    <input type="text" id="tableSearch" class="form-control pull-right" placeholder="Search Patient...">
+                    <div class="input-group-btn">
+                        <button type="button" class="btn btn-default"><i class="fa fa-search"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box-body table-responsive no-padding">
+            <table class="table table-hover table-bordered table-striped" id="prescriptionTable">
+                <thead>
+                    <tr style="background-color: #f4f4f4;">
+                        <th style="width: 10%;">Rx ID</th>
+                        <th style="width: 25%;">Patient Name</th>
+                        <th style="width: 20%;">Doctor</th>
+                        <th style="width: 20%;">Date & Time</th>
+                        <th style="width: 10%;">Status</th>
+                        <th style="width: 15%; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>#@item.PrescriptionId</strong></td>
+                                <td>
+                                    <i class="fa fa-user text-muted"></i> <strong>@item.PatientName</strong>
+                                    @if (!string.IsNullOrEmpty(item.MRN))
+                                    {
+                                        <br /><small class="text-muted">MRN: @item.MRN</small>
+                                    }
+                                </td>
+                                <td>
+                                    <i class="fa fa-user-md text-info"></i> @(string.IsNullOrEmpty(item.DoctorName) ? "Self / N/A" : item.DoctorName)
+                                </td>
+                                <td>
+                                    <!-- Property check: PrescriptionDate or CreatedAt -->
+                                    <i class="fa fa-calendar text-muted"></i> @item.PrescriptionDate.ToString("dd-MMM-yyyy hh:mm tt")
+                                </td>
+                                <td>
+                                    <span class="label label-success">Signed</span>
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="PrintPrescription" asp-route-prescriptionId="@item.PrescriptionId" class="btn btn-info btn-xs" target="_blank" title="View / Print Official Slip">
+                                        <i class="fa fa-print"></i> Print Slip
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted" style="padding: 20px;">
+                                <i class="fa fa-info-circle fa-2x"></i><br />
+                                No clinical orders or prescriptions found in the system.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var searchInput = document.getElementById('tableSearch');
+            
+            if (searchInput !== null) {
+                searchInput.addEventListener('keyup', function () {
+                    var input = (this as HTMLInputElement).value.toLowerCase();
+                    var rows = document.querySelectorAll('#prescriptionTable tbody tr');
+                    
+                    rows.forEach(function (row) {
+                        var text = row.textContent ? row.textContent.toLowerCase() : '';
+                        (row as HTMLElement).style.display = text.includes(input) ? '' : 'none';
+                    });
+                });
+            }
+        });
+    </script>
+}

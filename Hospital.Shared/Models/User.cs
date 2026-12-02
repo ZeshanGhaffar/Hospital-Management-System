@@ -9,7 +9,7 @@ namespace Hospital.Shared.Models
         public int Id { get; set; }
         public int? StaffId { get; set; }
         public int? DoctorId { get; set; }
-
+        public int? PatientId { get; set; }
         public string UserLoginName { get; set; }
         public string Email { get; set; }
         public string PasswordHash { get; set; }

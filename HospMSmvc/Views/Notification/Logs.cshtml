@@ -1,0 +1,66 @@
+﻿@model IEnumerable<Hospital.Shared.Models.NotificationLog>
+@{
+    ViewData["Title"] = "Notification Audit Logs";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-paper-plane"></i> Automated SMS & Email Communication Logs</h1>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Dispatched Messages History</h3>
+            <div class="box-tools">
+                <a asp-action="Send" class="btn btn-success btn-sm"><i class="fa fa-plus"></i> Send New Notification</a>
+                <a asp-action="Templates" class="btn btn-info btn-sm"><i class="fa fa-file-text-o"></i> Message Templates</a>
+            </div>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Recipient Name</th>
+                        <th>Contact / Email</th>
+                        <th>Channel</th>
+                        <th>Event Trigger</th>
+                        <th>Message / Subject</th>
+                        <th>Status</th>
+                        <th>Sent Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td>#@log.Id</td>
+                            <td><strong>@(log.RecipientName ?? "N/A")</strong></td>
+                            <td>@log.RecipientContact</td>
+                            <td>
+                                @if (log.NotificationType == "SMS")
+                                {
+                                    <span class="label label-primary"><i class="fa fa-mobile"></i> SMS</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-warning"><i class="fa fa-envelope"></i> Email</span>
+                                }
+                            </td>
+                            <td><span class="label label-default">@log.EventTrigger</span></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(log.Subject))
+                                {
+                                    <strong>@log.Subject:</strong>
+                                }
+                                @log.MessageBody
+                            </td>
+                            <td><span class="label label-success">@log.Status</span></td>
+                            <td>@log.SentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -132,7 +132,7 @@ public class ScheduleController : Controller
 
         
 
-        // ✅ Sirf active schedules 
+        //  Sirf active schedules 
         var active = data?.Where(s => s.IsActive == true && s.ScheduleDetails.Any()).ToList()
              ?? new List<Schedule>();
 
@@ -172,7 +172,6 @@ public class ScheduleController : Controller
 
 
 
-
     //new
     [Authorize(Roles = "Admin")]
     [HttpPost]
@@ -188,7 +187,7 @@ public class ScheduleController : Controller
 
         try
         {
-            // ✅ API ko call karo
+            //  API ko call karo
             var response = await client.PutAsJsonAsync($"Schedule/{model.Id}", model);
 
             if (response.IsSuccessStatusCode)
@@ -256,8 +255,21 @@ public class ScheduleController : Controller
     {
         var client = _httpClientFactory.CreateClient("API");
         var response = await client.GetAsync("Doctor/get");
+        if (response.IsSuccessStatusCode)
+        {
+            var doctors = await response.Content.ReadFromJsonAsync<List<Doctor>>();
+            ViewBag.Doctors = doctors;
+        }
 
-        var doctor = await response.Content.ReadFromJsonAsync<List<Doctor>>();
-        ViewBag.Doctors = doctor;
+
+        //var doctor = await response.Content.ReadFromJsonAsync<List<Doctor>>();
+        //ViewBag.Doctors = doctor;
+
+        var deptResponse = await client.GetAsync("Department/get");
+        if (deptResponse.IsSuccessStatusCode)
+        {
+            var departments = await deptResponse.Content.ReadFromJsonAsync<List<Department>>();
+            ViewBag.Departments = departments;
+        }
     }
 }

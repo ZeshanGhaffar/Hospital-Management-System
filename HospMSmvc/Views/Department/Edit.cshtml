@@ -1,0 +1,117 @@
+﻿@model Hospital.Shared.ViewModels.Department.DepartmentEditVM
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var doctors = ViewBag.Doctors as List<Hospital.Shared.Models.Doctor> ?? new();
+    var staffMembers = ViewBag.StaffMembers as List<Hospital.Shared.Models.StaffMember> ?? new();
+}
+
+<section class="content-header">
+    <h3>Edit Department</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Edit Department</h3>
+                </div>
+                <div class="box-body" style="padding:25px;">
+                    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="form-group">
+                            <label>Department Name <span class="text-danger">*</span></label>
+                            <input asp-for="Name" class="form-control" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <!-- 🏷️ Category Selector -->
+                        <div class="form-group">
+                            <label>Department Category <span class="text-danger">*</span></label>
+                            <select id="deptCategorySelect" asp-for="IsClinical" class="form-control" onchange="toggleHeadDropdown()">
+                                <option value="true">Clinical / Medical (Cardiology, OPD, ICU, etc.)</option>
+                                <option value="false">Non-Clinical / Administrative (HR, Finance, IT, etc.)</option>
+                            </select>
+                        </div>
+
+                        <!-- 🩺 1. Head Doctor Dropdown (Clinical) -->
+                        <div class="form-group" id="headDoctorGroup">
+                            <label><i class="fa fa-user-md"></i> Head Doctor (HOD)</label>
+                            <select id="docHeadSelect" class="form-control">
+                                <option value="">-- Select Head Doctor (Optional) --</option>
+                                @foreach (var doc in doctors)
+                                {
+                                    <option value="@doc.Id" selected="@(doc.Id == Model.DepartmentHeadStaffId ? "selected" : null)">@doc.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- 💼 2. Department Head Dropdown (Non-Clinical Staff) -->
+                        <div class="form-group" id="headStaffGroup">
+                            <label><i class="fa fa-user"></i> Department Head (Staff)</label>
+                            <select id="staffHeadSelect" class="form-control">
+                                <option value="">-- Select Department Head (Optional) --</option>
+                                @foreach (var staff in staffMembers)
+                                {
+                                    <option value="@staff.Id" selected="@(staff.Id == Model.DepartmentHeadStaffId ? "selected" : null)">@staff.Name (@staff.Designation)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Status</label><br />
+                            <input asp-for="IsActive" type="checkbox" /> Active
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-top:20px;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Update
+                            </button>
+                            <a asp-action="Index" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function toggleHeadDropdown() {
+        var deptCategorySelect = document.getElementById('deptCategorySelect');
+        var isClinical = deptCategorySelect ? deptCategorySelect.value === 'true' : true;
+
+        var headDoctorGroup = document.getElementById('headDoctorGroup');
+        var headStaffGroup = document.getElementById('headStaffGroup');
+        var docHeadSelect = document.getElementById('docHeadSelect');
+        var staffHeadSelect = document.getElementById('staffHeadSelect');
+
+        if (isClinical) {
+            headDoctorGroup.style.display = 'block';
+            headStaffGroup.style.display = 'none';
+
+            docHeadSelect.setAttribute('name', 'DepartmentHeadStaffId');
+            staffHeadSelect.removeAttribute('name');
+        } else {
+            headDoctorGroup.style.display = 'none';
+            headStaffGroup.style.display = 'block';
+
+            staffHeadSelect.setAttribute('name', 'DepartmentHeadStaffId');
+            docHeadSelect.removeAttribute('name');
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        toggleHeadDropdown();
+    });
+</script>

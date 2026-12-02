@@ -36,13 +36,44 @@ public class DoctorController : ControllerBase
     }
 
 
+    //[Authorize(Roles = "Admin,Receptionist, Nurse, Doctor")]
+    //[HttpGet("get")]
+    //public async Task<IActionResult> GetDoctor()
+    //{
+    //    try
+    //    {
+    //        var doctor = await _context.doctor.Include(d => d.Specialization).Include(d => d.Department).Include(d => d.StaffMember).ThenInclude(s => s.Department).Where(d => d.StaffId != null).ToListAsync();
+    //        return Ok(doctor);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        return BadRequest(ex.ToString());
+    //    }
+    //}
+
     [Authorize(Roles = "Admin,Receptionist, Nurse, Doctor")]
     [HttpGet("get")]
     public async Task<IActionResult> GetDoctor()
     {
-        var doctor = await _context.doctor.Include(d => d.Specialization).ToListAsync();
-        return Ok(doctor);
+        try
+        {
+            var doctors = await _context.doctor
+                .AsNoTracking()
+                .Include(d => d.Department)
+                .Include(d => d.DoctorSpecializations)
+                    .ThenInclude(ds => ds.Specialization)
+                .Where(d => d.IsDeleted == false || d.IsDeleted == null)
+                .ToListAsync();
+
+            return Ok(doctors);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"API Error: {ex.Message}");
+        }
     }
+
+
 
     //new
 
@@ -53,20 +84,18 @@ public class DoctorController : ControllerBase
         return Ok(data);
     }
 
-
-    //old
     [HttpGet("details/{id}")]
     public async Task<IActionResult> GetDoctorById(int id)
     {
-        var doctor = await _context.doctor.Include(d => d.Specialization).FirstOrDefaultAsync(d => d.Id == id);
+        var doctor = await _context.doctor.Include(d => d.DoctorSpecializations).ThenInclude(ds => ds.Specialization).Include(d => d.Department).Include(d => d.StaffMember).FirstOrDefaultAsync(d => d.Id == id);
 
         if (doctor == null)
+        {
             return NotFound();
-
+        }
         return Ok(doctor);
     }
 
-    //new
     [Authorize(Roles = "Admin")]
     [HttpGet("details-full/{id}")]
     public async Task<IActionResult> GetDoctorDetailsFull(int id)
@@ -74,41 +103,73 @@ public class DoctorController : ControllerBase
         var vm = await _dservice.GetDoctorDetailsFullAsync(id);
 
         if (vm == null)
+        {
             return NotFound();
+        }
+        return Ok(vm);
+    }
+
+    [HttpGet("get-for-edit/{id}")]
+    public async Task<IActionResult> GetForEdit(int id)
+    {
+        var vm = await _dservice.GetForEditAsync(id);
+        if (vm == null)
+            return NotFound(new { message = "Doctor not found." });
 
         return Ok(vm);
     }
 
+    [HttpPost("Create")]
+    public async Task<IActionResult> Create([FromBody] DoctorCreateEditVM vm)
+    {
+        try
+        {
+            var doctorId = await _dservice.CreateDoctorAsync(vm);
+            return Ok(new { success = true, id = doctorId, message = "Doctor created successfully." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 
-    [Authorize(Roles = "Admin")]
-    [HttpPost("create")]
-    public async Task<IActionResult> CreateDoctor(Doctor doct)
+    [HttpPut("update/{id}")]
+    public async Task<IActionResult> UpdateDoctor(int id, [FromBody] DoctorCreateEditVM vm)
     {
         if (!ModelState.IsValid)
-        {
             return BadRequest(ModelState);
+
+        try
+        {
+            var doctor = await _dservice.UpdateDoctorAsync(id, vm);
+            if (doctor == null)
+                return NotFound(new { message = "Doctor not found." });
+
+            return Ok(doctor);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("delete/{id}")]
+    public async Task<IActionResult> SoftDeleteDoctor(int id)
+    {
+        var userIdHeader = Request.Headers["UserId"].FirstOrDefault();
+        int? userId = string.IsNullOrEmpty(userIdHeader) ? null : int.Parse(userIdHeader);
+
+        var isDeleted = await _dservice.SoftDeleteDoctorAsync(id, userId);
+
+        if (!isDeleted)
+        {
+            return NotFound(new { success = false, message = "Doctor not found or already deleted." });
         }
 
-        var doctor = await _dservice.CreateDoctorAsync(doct);
-        return Ok(doctor);
+        return Ok(new { success = true, message = "Doctor deleted successfully." });
     }
 
-    [Authorize(Roles = "Admin")]
-    [HttpPut("update/{id}")]
-    public async Task<IActionResult> UpdateDoctor(int id, Doctor doct)
-    {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-
-        var updated = await _dservice.UpdateDoctorAsync(id, doct);
-        if (updated == null)
-            return NotFound();
-
-        return Ok(updated);
-    }
-
-
-    //new
     [HttpGet("available-slots/{doctorId}/{scheduleDetailId}")]
     public async Task<IActionResult> GetAvailableSlots(int doctorId, int scheduleDetailId)
     {
@@ -117,16 +178,22 @@ public class DoctorController : ControllerBase
         return Ok(slots);
     }
 
-    // ✅ Doctor current appointments
+    //[HttpGet("available-slots/{doctorId}")]
+    //public async Task<IActionResult> GetAvailableSlots(int doctorId, [FromQuery] DateTime? date)
+    //{
+    //    DateTime targetDate = date ?? DateTime.Today;
+    //    var slots = await _dservice.GetAvailableSlotsAsync(doctorId, targetDate);
+    //    return Ok(slots);
+    //}
+
     [Authorize(Roles = "Doctor,Admin")]
-    [HttpGet("my-appointments/{doctorId}")]
-    public async Task<IActionResult> GetMyAppointments(int doctorId)
+    [HttpGet("my-appointments")]
+    public async Task<IActionResult> GetMyAppointments([FromQuery] int doctorId, [FromQuery] int staffId)
     {
-        var result = await _dservice.GetMyAppointmentsAsync(doctorId);
+        var result = await _dservice.GetMyAppointmentsAsync(doctorId, staffId);
         return Ok(result);
     }
 
-    // ✅ Patient detail + Vitals
     [Authorize(Roles = "Doctor,Admin")]
     [HttpGet("patient-detail/{appointmentId}")]
     public async Task<IActionResult> GetPatientDetail(int appointmentId)
@@ -136,7 +203,6 @@ public class DoctorController : ControllerBase
         return Ok(result);
     }
 
-    // ✅ Prescription save
     [Authorize(Roles = "Doctor,Admin")]
     [HttpPost("save-prescription")]
     public async Task<IActionResult> SavePrescription([FromBody] SavePrescriptionRequest request)
@@ -150,19 +216,29 @@ public class DoctorController : ControllerBase
 
     //new
 
-    [HttpGet("prescription-details/{prescriptionId}")]
-    public async Task<IActionResult> GetPrescriptionDetails(int prescriptionId)
+    [Authorize(Roles = "Doctor,Admin")]
+    [HttpGet("all-prescriptions")]
+    public async Task<IActionResult> GetAllPrescriptions([FromQuery] int doctorId)
     {
-        var result =
-            await _dservice.GetPrescriptionDetailsAsync(prescriptionId);
-
-        if (result == null)
-            return NotFound();
-
+        var result = await _dservice.GetAllPrescriptionsAsync(doctorId);
         return Ok(result);
     }
 
-    //new
+
+    [HttpGet("prescription-details/{prescriptionId}")]
+    public async Task<IActionResult> GetPrescriptionDetails(int prescriptionId)
+    {
+        var result = await _dservice.GetPrescriptionDetailsAsync(prescriptionId);
+
+
+        if (result == null)
+        {
+            return NotFound();
+        }
+           
+
+        return Ok(result);
+    }
 
     [HttpGet("diagnosis/{appointmentId}")]
     public async Task<IActionResult> GetDiagnosis(int appointmentId)
@@ -181,4 +257,5 @@ public class DoctorController : ControllerBase
         var id = await _dservice.SaveDiagnosisAsync(request, userId);
         return Ok(id);
     }
+
 }

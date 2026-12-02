@@ -1,0 +1,99 @@
+﻿@model Hospital.Shared.Models.IPDAdmission
+@{
+    ViewData["Title"] = "Patient Charting & Vitals";
+    var charts = ViewBag.Charts as List<Hospital.Shared.Models.IPDChart> ?? new();
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-stethoscope"></i> IPD Clinical Charting & MAR</h1>
+</section>
+
+<section class="content">
+    <div class="row">
+        <!-- Patient Info Box -->
+        <div class="col-md-4">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Patient Information</h3>
+                </div>
+                <div class="box-body">
+                    <p><strong>Patient:</strong> @Model.Patient?.PName</p>
+                    <p><strong>Room / Bed:</strong> @Model.Room?.RoomNumber (Bed: @Model.BedNumber)</p>
+                    <p><strong>Admission Date:</strong> @Model.AdmissionDate.ToString("yyyy-MM-dd HH:mm")</p>
+                    <p><strong>Initial Diagnosis:</strong> @Model.InitialDiagnosis</p>
+                </div>
+            </div>
+
+            <!-- Add New Chart Entry Form -->
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Add Vitals & Nursing Notes</h3>
+                </div>
+                <form asp-action="AddChart" method="post">
+                    <input type="hidden" name="IPDAdmissionId" value="@Model.Id" />
+                    <div class="box-body">
+                        <div class="form-group">
+                            <label>Temperature</label>
+                            <input name="Temperature" class="form-control" placeholder="e.g. 98.6 °F" />
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Pressure</label>
+                            <input name="BloodPressure" class="form-control" placeholder="e.g. 120/80" />
+                        </div>
+                        <div class="form-group">
+                            <label>Pulse Rate</label>
+                            <input name="PulseRate" class="form-control" placeholder="e.g. 72 bpm" />
+                        </div>
+                        <div class="form-group">
+                            <label>Medication Admin Record (MAR)</label>
+                            <textarea name="MedicationAdminRecord" class="form-control" rows="2" placeholder="Medicines administered..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Nursing Notes / Doctor Rounds</label>
+                            <textarea name="NursingNotes" class="form-control" rows="2" placeholder="Observations..."></textarea>
+                        </div>
+                    </div>
+                    <div class="box-footer">
+                        <button type="submit" class="btn btn-success btn-block"><i class="fa fa-plus"></i> Save Chart Entry</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Historical Charts Timeline / Table -->
+        <div class="col-md-8">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Historical Vitals & Charting Records</h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Temp / BP / Pulse</th>
+                                <th>MAR (Medications)</th>
+                                <th>Nursing / Doctor Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in charts)
+                            {
+                                <tr>
+                                    <td>@c.RecordedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>
+                                        <strong>Temp:</strong> @c.Temperature <br />
+                                        <strong>BP:</strong> @c.BloodPressure <br />
+                                        <strong>Pulse:</strong> @c.PulseRate
+                                    </td>
+                                    <td>@c.MedicationAdminRecord</td>
+                                    <td>@c.NursingNotes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

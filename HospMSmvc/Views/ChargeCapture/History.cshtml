@@ -1,0 +1,153 @@
+﻿@model IEnumerable<Hospital.Shared.DTO.ChargeCaptureDTO>
+
+@{
+    ViewData["Title"] = "Charge Capture Audit History";
+}
+
+<section class="content-header">
+    <h1>
+        Charge Capture Audit History
+        <small>Processed, billed, and archived billing records</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a asp-action="Index">Billing</a></li>
+        <li class="active">Audit History</li>
+    </ol>
+</section>
+
+<section class="content">
+
+    <!-- KPI Summary Row -->
+    <div class="row">
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-check-circle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Total Processed</span>
+                    <span class="info-box-number">@Model.Count(x => x.Status == "Billed" || x.Status == "Processed")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-purple">
+                <span class="info-box-icon"><i class="fa fa-money"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Total Revenue Settled</span>
+                    <span class="info-box-number">PKR @Model.Where(x => x.Status == "Billed" || x.Status == "Processed").Sum(x => x.TotalAmount).ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-red">
+                <span class="info-box-icon"><i class="fa fa-ban"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Cancelled Charges</span>
+                    <span class="info-box-number">@Model.Count(x => x.Status == "Cancelled")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main History Table Box -->
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-history"></i> Billing Audit Log</h3>
+            <div class="box-tools pull-right">
+                <a asp-action="Index" class="btn btn-sm btn-primary"><i class="fa fa-arrow-left"></i> Back to Pending Queue</a>
+            </div>
+        </div>
+
+        <div class="box-body">
+            @if (!Model.Any())
+            {
+                <div class="callout callout-info" style="margin-bottom: 0;">
+                    <h4><i class="icon fa fa-info-circle"></i> No Billed Records Found</h4>
+                    <p>There are currently no processed or completed charges in the audit log. Process charges from the <a asp-action="Index" class="text-bold text-navy">Pending Queue</a> to view them here.</p>
+                </div>
+            }
+            else
+            {
+                <table id="historyTable" class="table table-bordered table-striped table-hover">
+                    <thead>
+                        <tr class="bg-gray-light">
+                            <th>Charge ID</th>
+                            <th>MRN</th>
+                            <th>Patient Name</th>
+                            <th>Doctor</th>
+                            <th class="text-right">Total Amount</th>
+                            <th class="text-center">Status</th>
+                            <th>Processed Date</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><b>#@item.Id</b></td>
+                                <td><span class="label label-default">@item.MRN</span></td>
+                                <td><b>@item.PatientName</b></td>
+                                <td>@(string.IsNullOrEmpty(item.DoctorName) ? "N/A" : item.DoctorName)</td>
+                                <td class="text-right text-bold text-success">PKR @item.TotalAmount.ToString("N2")</td>
+                                <td class="text-center">
+                                    @if (item.Status == "Billed" || item.Status == "Processed")
+                                    {
+                                        <span class="label label-success">@item.Status</span>
+                                    }
+                                    else if (item.Status == "Cancelled")
+                                    {
+                                        <span class="label label-danger">@item.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-warning">@item.Status</span>
+                                    }
+                                </td>
+                                <td>@item.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-xs btn-default" title="View Audit Details">
+                                        <i class="fa fa-eye"></i> View Record
+                                    </a>
+
+                                    <!-- Print Receipt link configured for popup -->
+                                    <a asp-action="Receipt" asp-route-id="@item.Id" target="_blank" class="btn btn-xs btn-info" title="Print Receipt">
+                                        <i class="fa fa-print"></i> Print Receipt
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/plugins/datatables/dataTables.bootstrap.css">
+}
+
+@section Scripts {
+    <script src="~/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/plugins/datatables/dataTables.bootstrap.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            if ($('#historyTable').length) {
+                $('#historyTable').DataTable({
+                    "paging": true,
+                    "lengthChange": true,
+                    "searching": true,
+                    "ordering": true,
+                    "info": true,
+                    "autoWidth": false,
+                    "order": [[0, "desc"]]
+                });
+            }
+        });
+    </script>
+}

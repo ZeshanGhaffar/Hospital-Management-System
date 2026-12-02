@@ -42,6 +42,16 @@
                                 (@(Model.Specialization ?? "General Physician"))
                             </td>
                         </tr>
+
+                        <tr>
+                            <th>Consultation Fee</th>
+                            <td>
+                                <strong style="color: #00a65a; font-size: 15px;">
+                                    Rs. @Model.ConsultationFee.ToString("N2")
+                                </strong>
+                            </td>
+                        </tr>
+
                         <tr>
                             <th>Appointment Date & Time</th>
                             <td><strong>@Model.AppointmentTime</strong></td>

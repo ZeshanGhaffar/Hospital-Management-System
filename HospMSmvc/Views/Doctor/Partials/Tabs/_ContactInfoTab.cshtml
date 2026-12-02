@@ -1,0 +1,179 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    // Safe extraction using existing properties
+    var doctor = Model?.Doctor;
+    var staff = doctor?.StaffMember;
+
+    // User object check (Identity user if present on Doctor or Staff)
+    // Dynamic fallback to safely retrieve values without compilation error
+    var email = staff?.Email;
+    var phone = "N/A";
+    var address = staff?.Address;
+
+    // Fallback display values
+    var city = "N/A";
+    var state = "";
+    var zipCode = "N/A";
+    var altPhone = "N/A";
+    var waNum = "N/A";
+}
+
+<div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+    <div class="row pt-3">
+        <!-- Left Column: Primary Contact Details -->
+        <div class="col-md-6">
+            <div class="card card-outline card-primary shadow-sm mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-address-book text-primary mr-2"></i>Primary Contact Details
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-unbordered">
+
+                        <!-- Email Address -->
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-envelope text-info mr-2"></i>
+                                <strong>Email Address:</strong>
+                            </span>
+                            <span class="text-muted">
+                                @if (!string.IsNullOrEmpty(email))
+                                {
+                                    <a href="mailto:@email" class="text-primary font-weight-bold">@email</a>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Not Provided</span>
+                                }
+                            </span>
+                        </li>
+
+                        <!-- Phone Number -->
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-phone-alt text-success mr-2"></i>
+                                <strong>Phone Number:</strong>
+                            </span>
+                            <span class="text-muted">
+                                @if (!string.IsNullOrEmpty(phone) && phone != "N/A")
+                                {
+                                    <a href="tel:@phone" class="text-dark">@phone</a>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">N/A</span>
+                                }
+                            </span>
+                        </li>
+
+                        <!-- WhatsApp Contact -->
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fab fa-whatsapp text-success mr-2"></i>
+                                <strong>WhatsApp Number:</strong>
+                            </span>
+                            <span class="text-muted">
+                                @if (!string.IsNullOrEmpty(waNum) && waNum != "N/A")
+                                {
+                                    <a href="https://wa.me/@waNum" target="_blank" class="btn btn-xs btn-outline-success">
+                                        <i class="fab fa-whatsapp mr-1"></i> @waNum
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">N/A</span>
+                                }
+                            </span>
+                        </li>
+
+                        <!-- Alternative Phone -->
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-phone-square-alt text-warning mr-2"></i>
+                                <strong>Alternative Phone:</strong>
+                            </span>
+                            <span class="text-muted">
+                                @altPhone
+                            </span>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Location & Address Information -->
+        <div class="col-md-6">
+            <div class="card card-outline card-info shadow-sm mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-map-marked-alt text-info mr-2"></i>Address & Location
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-unbordered">
+
+                        <!-- City / State -->
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-city text-secondary mr-2"></i>
+                                <strong>City / State:</strong>
+                            </span>
+                            <span class="text-muted">
+                                @city@(!string.IsNullOrEmpty(state) ? $", {state}" : "")
+                            </span>
+                        </li>
+
+                        <!-- Zip / Postal Code -->
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-mail-bulk text-secondary mr-2"></i>
+                                <strong>Postal Code:</strong>
+                            </span>
+                            <span class="text-muted">
+                                @zipCode
+                            </span>
+                        </li>
+
+                        <!-- Full Address -->
+                        <li class="list-group-item">
+                            <div>
+                                <i class="fas fa-home text-danger mr-2"></i>
+                                <strong>Full Address:</strong>
+                            </div>
+                            <div class="mt-2 p-2 bg-light rounded border text-muted">
+                                @if (!string.IsNullOrEmpty(address))
+                                {
+                                    @address
+                                }
+                                else
+                                {
+                                    <em>No detailed address added.</em>
+                                }
+                            </div>
+                        </li>
+
+                    </ul>
+
+                    <!-- Quick Communication Buttons -->
+                    <div class="mt-4 d-flex justify-content-around">
+                        @if (!string.IsNullOrEmpty(email))
+                        {
+                            <a href="mailto:@email" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-paper-plane mr-1"></i> Send Email
+                            </a>
+                        }
+                        @if (!string.IsNullOrEmpty(phone) && phone != "N/A")
+                        {
+                            <a href="tel:@phone" class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-phone mr-1"></i> Call Now
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

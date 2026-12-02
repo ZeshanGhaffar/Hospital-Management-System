@@ -1,0 +1,87 @@
+﻿@model Hospital.Shared.Models.Department
+
+@{
+    Layout = null; 
+    var doctors = ViewBag.Doctors as List<Hospital.Shared.Models.Doctor> ?? new();
+    var staffMembers = ViewBag.StaffMembers as List<Hospital.Shared.Models.StaffMember> ?? new();
+}
+
+<form id="DepartmentForm" asp-action="Create" asp-controller="Department" method="post">
+    
+    <div class="form-group">
+        <label>Department Name <span class="text-danger">*</span></label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Cardiology, HR, Finance" required />
+    </div>
+
+    <div class="form-group">
+        <label>Description</label>
+        <textarea asp-for="Description" class="form-control" placeholder="e.g. Human Resource Management or Heart & Cardiovascular diseases"></textarea>
+    </div>
+
+    <!-- 🏷️ Category Selector (Without asp-for to prevent model error) -->
+    <div class="form-group">
+        <label>Department Category <span class="text-danger">*</span></label>
+        <select id="deptCategorySelect" name="IsClinical" class="form-control" onchange="toggleHeadDropdown()">
+            <option value="true">Clinical / Medical (Cardiology, OPD, ICU, etc.)</option>
+            <option value="false">Non-Clinical / Administrative (HR, Finance, IT, etc.)</option>
+        </select>
+    </div>
+
+    <!-- 🩺 1. Head Doctor Dropdown (Clinical) -->
+    <div class="form-group" id="headDoctorGroup">
+        <label><i class="fa fa-user-md"></i> Head Doctor (HOD)</label>
+        <select id="docHeadSelect" class="form-control">
+            <option value="">-- Select Head Doctor (Optional) --</option>
+            @foreach (var doc in doctors)
+            {
+                <option value="@doc.Id">@doc.Name</option>
+            }
+        </select>
+    </div>
+
+    <!-- 💼 2. Department Head Dropdown (Non-Clinical Staff) -->
+    <div class="form-group" id="headStaffGroup">
+        <label><i class="fa fa-user"></i> Department Head (Staff)</label>
+        <select id="staffHeadSelect" class="form-control">
+            <option value="">-- Select Department Head (Optional) --</option>
+            @foreach (var staff in staffMembers)
+            {
+                <option value="@staff.Id">@staff.Name (@staff.Designation)</option>
+            }
+        </select>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <button id="saveBtn" type="button" class="btn btn-primary">
+            <i class="fa fa-save"></i> Save
+        </button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">
+            <i class="fa fa-arrow-left"></i> Back
+        </button>
+    </div>
+</form>
+
+<script>
+    function toggleHeadDropdown() {
+        var isClinical = $('#deptCategorySelect').val() === 'true';
+
+        if (isClinical) {
+            $('#headDoctorGroup').show();
+            $('#headStaffGroup').hide();
+            
+            // Name attribute swapping so correct ID is sent
+            $('#docHeadSelect').attr('name', 'DepartmentHeadStaffId');
+            $('#staffHeadSelect').removeAttr('name').val('');
+        } else {
+            $('#headDoctorGroup').hide();
+            $('#headStaffGroup').show();
+            
+            $('#staffHeadSelect').attr('name', 'DepartmentHeadStaffId');
+            $('#docHeadSelect').removeAttr('name').val('');
+        }
+    }
+
+    $(document).ready(function() {
+        toggleHeadDropdown();
+    });
+</script>

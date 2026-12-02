@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace Hospital.Shared.Models;
@@ -47,12 +48,28 @@ public class StaffMember
     public int UpdatedBy { get; set; }
     public int IsDeleted { get; set; }
 
-    public int? DoctorId { get; set; }  // ✅ ADD — agar Designation = Doctor
+    //public int? DoctorId { get; set; }  
+    public int? DepartmentId { get; set; }
 
-    public Doctor? Doctor { get; set; }  // Navigation
 
-    public int? ShiftId { get; set; }   // ✅ ADD
+    public string? EmploymentType { get; set; }
+
+    public string? EmployeeCode { get; set; }
+
+    public DateTime? ResignationDate { get; set; }
+
+    public string? SalaryGrade { get; set; }
+
+    public string? EmploymentStatus { get; set; }
+
+
+    public int? ShiftId { get; set; }  
 
     // Navigation
-    public Shift? Shift { get; set; }   // ✅ ADD
+    public Shift? Shift { get; set; }
+
+    [ForeignKey(nameof(DepartmentId))]
+    public virtual Department? Department { get; set; }
+
+    //public Doctor? Doctor { get; set; }
 }

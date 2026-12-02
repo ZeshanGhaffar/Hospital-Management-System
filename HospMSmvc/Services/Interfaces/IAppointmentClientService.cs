@@ -2,24 +2,23 @@
 using Hospital.Shared.ViewModels;
 using HospMSmvc.DTO;
 
-namespace HospMSmvc.Services.Interfaces
+namespace HospMSmvc.Services.Interfaces;
+
+public interface IAppointmentClientService
 {
-    public interface IAppointmentClientService
-    {
-        Task<List<Appointment>> GetAllAsync();
-        Task<AppointmentResponseVM?> CreateAsync(CreateAppointmentRequest request);
+    Task<List<Appointment>> GetAllAsync();
+    Task<AppointmentResponseVM?> CreateAsync(CreateAppointmentRequest request);
 
-        Task<Doctor?> GetDoctorAsync(int doctorId);
-        Task<Patient?> GetPatientAsync(int patientId);
-        Task<List<AvailableSlotVM>> GetAvailableSlotsAsync(int doctorId, int scheduleDetailId);
+    Task<Doctor?> GetDoctorAsync(int doctorId);
+    Task<Patient?> GetPatientAsync(int patientId);
+    Task<List<AvailableSlotVM>> GetAvailableSlotsAsync(int doctorId, int scheduleDetailId);
 
 
-        Task<AppointmentVM> BuildCreateVMAsync(int doctorId, int patientId, int scheduleDetailId);
-        Task<CreateAppointmentRequest> BuildRequestAsync(AppointmentVM appointment);
+    Task<AppointmentVM> BuildCreateVMAsync(int doctorId, int patientId, int scheduleDetailId);
+    Task<CreateAppointmentRequest> BuildRequestAsync(AppointmentVM appointment);
 
 
-        Task<Appointment?> GetByIdAsync(int id);
-        Task<bool> UpdateStatusAsync(int id, string status);
-        Task<bool> DeleteAsync(int id);
-    }
+    Task<Appointment?> GetByIdAsync(int id);
+    Task<bool> UpdateStatusAsync(int id, string status);
+    Task<bool> DeleteAsync(int id);
 }

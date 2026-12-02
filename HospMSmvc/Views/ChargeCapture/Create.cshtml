@@ -1,0 +1,618 @@
+﻿@model Hospital.Shared.ViewModels.Billing.CreateChargeCaptureViewModel
+
+@{
+    ViewData["Title"] = "Create Manual Charge Capture";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <h1>
+        Charge Capture
+        <small>Enterprise Billing Entry</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">Billing</a></li>
+        <li class="active">Manual Charge Entry</li>
+    </ol>
+</section>
+
+<!-- Main content -->
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+
+            <!-- 1. PATIENT & ENCOUNTER HEADER -->
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-user-md"></i> 1. Patient & Encounter Details</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <!-- Patient / MRN Dropdown -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Patient / MRN <span class="text-danger">*</span></label>
+                                <select id="ddlPatientId" class="form-control select2" style="width: 100%;" required>
+                                    <option value="">-- Select Patient / Search MRN --</option>
+                                    @if (ViewBag.Patients != null)
+                                    {
+                                        foreach (var patient in (IEnumerable<SelectListItem>)ViewBag.Patients)
+                                        {
+                                            <option value="@patient.Value">@patient.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Attending Doctor Dropdown -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Attending Doctor</label>
+                                <select id="ddlDoctorId" class="form-control select2" style="width: 100%;">
+                                    <option value="">-- Select Doctor --</option>
+                                    @if (ViewBag.Doctors != null)
+                                    {
+                                        foreach (var doc in (IEnumerable<SelectListItem>)ViewBag.Doctors)
+                                        {
+                                            <option value="@doc.Value">@doc.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Active Visit Dropdown -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Active Visit (Optional)</label>
+                                <select id="ddlVisitId" class="form-control select2" style="width: 100%;">
+                                    <option value="">-- Select Active Visit --</option>
+                                    @if (ViewBag.Visits != null)
+                                    {
+                                        foreach (var visit in (IEnumerable<SelectListItem>)ViewBag.Visits)
+                                        {
+                                            <option value="@visit.Value">@visit.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Encounter Type -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Encounter Type <span class="text-danger">*</span></label>
+                                <select id="ddlEncounterType" class="form-control">
+                                    <option value="OPD">OPD (Outpatient)</option>
+                                    <option value="IPD">IPD (Inpatient)</option>
+                                    <option value="ER">Emergency (ER)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Payment Category (Tariff Mapping) -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Payment Category <span class="text-danger">*</span></label>
+                                <select id="ddlPaymentCategory" class="form-control">
+                                    <option value="SelfPay">Self Pay</option>
+                                    <option value="Corporate">Corporate Panel</option>
+                                    <option value="SehatCard">Sehat Card / Govt</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Ward / Bed No (For IPD) -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Bed / Room No (IPD)</label>
+                                <input type="text" id="txtBedNo" class="form-control" placeholder="e.g., Ward 3, Bed 12" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CHARGE ITEM ENTRY GRID -->
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-shopping-cart"></i> 2. Charge Item Entry Grid</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row bg-gray-light p-2 style-input-row" style="padding: 10px; margin-bottom: 15px; border-radius: 4px;">
+                        <div class="col-md-2">
+                            <label>Category</label>
+                            <select id="entryType" class="form-control">
+                                <option value="Service">Service / Fee</option>
+                                <option value="Investigation">Lab / Radiology</option>
+                                <option value="Package">Pre-defined Package</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Item Name / Code</label>
+                            <input type="text" id="entryItemName" class="form-control" placeholder="Type item description..." />
+                            <input type="hidden" id="entryItemId" value="1" />
+                        </div>
+                        <div class="col-md-1">
+                            <label>Qty</label>
+                            <input type="number" id="entryQty" class="form-control" value="1" min="1" />
+                        </div>
+                        <div class="col-md-2">
+                            <label>Rate (PKR)</label>
+                            <input type="number" id="entryRate" class="form-control" placeholder="0.00" />
+                        </div>
+                        <div class="col-md-2">
+                            <label>Disc (PKR)</label>
+                            <input type="number" id="entryDisc" class="form-control" value="0" />
+                        </div>
+                        <div class="col-md-1">
+                            <label>&nbsp;</label>
+                            <button type="button" id="btnAddItem" class="btn btn-success btn-block"><i class="fa fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+
+                    <table class="table table-bordered table-striped" id="gridTable">
+                        <thead>
+                            <tr class="bg-navy">
+                                <th style="width: 50px;">#</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Rate (PKR)</th>
+                                <th>Disc (PKR)</th>
+                                <th>Net Total (PKR)</th>
+                                <th style="width: 80px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gridBody">
+                            <!-- Dynamic Items Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. BILLING & PAYMENT SUMMARY -->
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-calculator"></i> 3. Billing & Payment Summary</h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Discount Reason</label>
+                                <select id="ddlDiscountReason" class="form-control">
+                                    <option value="None">None</option>
+                                    <option value="DoctorApproval">Doctor Approval</option>
+                                    <option value="StaffFamily">Staff / Family</option>
+                                    <option value="Welfare">Welfare / Indigent</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Approved By (Manager Approval Required for Discount)</label>
+                                <select id="ddlApprovedBy" class="form-control select2" style="width: 100%;">
+                                    <option value="">-- Select Approver --</option>
+                                    <option value="1">Dr. Smith (Medical Director)</option>
+                                    <option value="2">Admin Manager</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Mode</label>
+                                <select id="ddlPaymentMode" class="form-control">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Card">Credit / Debit Card</option>
+                                    <option value="PanelCredit">Panel Credit</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="well well-sm" style="background-color: #f9f9f9; border-left: 4px solid #00a65a;">
+                                <div class="row style-summary-line" style="margin-bottom: 8px;">
+                                    <div class="col-xs-6"><strong>Sub Total:</strong></div>
+                                    <div class="col-xs-6 text-right"><span id="lblSubTotal">PKR 0.00</span></div>
+                                </div>
+                                <div class="row style-summary-line" style="margin-bottom: 8px;">
+                                    <div class="col-xs-6"><strong>Total Discount:</strong></div>
+                                    <div class="col-xs-6 text-right text-red"><span id="lblTotalDiscount">PKR 0.00</span></div>
+                                </div>
+                                <hr style="margin: 8px 0;" />
+                                <div class="row style-summary-line" style="font-size: 18px; font-weight: bold; margin-bottom: 15px;">
+                                    <div class="col-xs-6">Net Payable:</div>
+                                    <div class="col-xs-6 text-right text-green"><span id="lblNetTotal">PKR 0.00</span></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-xs-6">
+                                        <input type="number" id="txtPaidAmount" class="form-control input-lg" placeholder="Paid Amount" />
+                                    </div>
+                                    <div class="col-xs-6 style-change-box" style="padding-top: 8px;">
+                                        <span style="font-size: 14px; font-weight: bold;">Change: </span>
+                                        <span id="lblReturnChange" class="text-blue" style="font-size: 16px; font-weight: bold;">PKR 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box-footer">
+                    <a asp-action="Index" class="btn btn-default"><i class="fa fa-times"></i> Cancel</a>
+                    <button type="button" id="btnSaveInvoice" class="btn btn-success pull-right btn-lg"><i class="fa fa-check"></i> Save & Print Invoice</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        let lineItems = [];
+
+        $(document).ready(function() {
+            // Initialize AdminLTE Select2 elements
+            if ($.fn.select2) {
+                $('.select2').select2();
+            }
+
+            // Auto Tariff Rate Lookup when Category/Payment Method changes
+            $('#entryType, #ddlPaymentCategory').change(function() {
+                fetchTariffPrice();
+            });
+
+            // Add Item to Grid Action
+            $('#btnAddItem').click(function() {
+                let itemType = $('#entryType').val();
+                let itemId = parseInt($('#entryItemId').val()) || 1;
+                let itemName = $('#entryItemName').val();
+                let qty = parseInt($('#entryQty').val()) || 1;
+                let rate = parseFloat($('#entryRate').val()) || 0;
+                let disc = parseFloat($('#entryDisc').val()) || 0;
+
+                if (!itemName) {
+                    alert('Please enter a valid item name.');
+                    return;
+                }
+
+                if (itemType === 'Package') {
+                    expandPackageItems(itemId);
+                } else {
+                    let netTotal = (qty * rate) - disc;
+                    lineItems.push({
+                        itemType: itemType,
+                        serviceOrInvestigationId: itemId,
+                        itemName: itemName,
+                        quantity: qty,
+                        unitPrice: rate,
+                        discount: disc,
+                        totalPrice: netTotal
+                    });
+                    renderGrid();
+                    clearEntryInputs();
+                }
+            });
+
+            // Return Change Calculation
+            $('#txtPaidAmount').on('input keyup', function() {
+                calculatePaymentSummary();
+            });
+
+            // Submit Final Charge Capture
+            $('#btnSaveInvoice').click(function() {
+                submitEnterpriseInvoice();
+            });
+        });
+
+        function fetchTariffPrice() {
+            let type = $('#entryType').val();
+            let itemId = $('#entryItemId').val() || 1;
+            let cat = $('#ddlPaymentCategory').val();
+
+            if (type === 'Package') return;
+
+            $.get(`/api/ChargeCaptureApi/lookup-price?itemType=${type}&itemId=${itemId}&paymentCategory=${cat}`, function(res) {
+                if (res && res.unitPrice !== undefined) {
+                    $('#entryRate').val(res.unitPrice);
+                }
+            });
+        }
+
+        function expandPackageItems(packageId) {
+            $.get(`/api/ChargeCaptureApi/expand-package/${packageId}`, function(items) {
+                items.forEach(i => {
+                    lineItems.push({
+                        itemType: i.itemType,
+                        serviceOrInvestigationId: i.serviceOrInvestigationId,
+                        itemName: i.itemName,
+                        quantity: i.quantity,
+                        unitPrice: i.unitPrice,
+                        discount: 0,
+                        totalPrice: i.quantity * i.unitPrice
+                    });
+                });
+                renderGrid();
+                clearEntryInputs();
+            });
+        }
+
+        function renderGrid() {
+            let rows = '';
+            lineItems.forEach((item, idx) => {
+                rows += `<tr>
+                            <td>${idx + 1}</td>
+                            <td><span class="label label-info">${item.itemType}</span></td>
+                            <td>${item.itemName}</td>
+                            <td>${item.quantity}</td>
+                            <td>${item.unitPrice.toFixed(2)}</td>
+                            <td>${item.discount.toFixed(2)}</td>
+                            <td><strong>${item.totalPrice.toFixed(2)}</strong></td>
+                            <td><button type="button" onclick="removeItem(${idx})" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></button></td>
+                        </tr>`;
+            });
+            $('#gridBody').html(rows);
+            calculatePaymentSummary();
+        }
+
+        function removeItem(index) {
+            lineItems.splice(index, 1);
+            renderGrid();
+        }
+
+        function clearEntryInputs() {
+            $('#entryItemName').val('');
+            $('#entryQty').val(1);
+            $('#entryRate').val('');
+            $('#entryDisc').val(0);
+        }
+
+        function calculatePaymentSummary() {
+            let subTotal = 0;
+            let totalDisc = 0;
+
+            lineItems.forEach(i => {
+                subTotal += (i.quantity * i.unitPrice);
+                totalDisc += i.discount;
+            });
+
+            let netTotal = subTotal - totalDisc;
+            let paid = parseFloat($('#txtPaidAmount').val()) || 0;
+            let change = Math.max(0, paid - netTotal);
+
+            $('#lblSubTotal').text('PKR ' + subTotal.toFixed(2));
+            $('#lblTotalDiscount').text('PKR ' + totalDisc.toFixed(2));
+            $('#lblNetTotal').text('PKR ' + netTotal.toFixed(2));
+            $('#lblReturnChange').text('PKR ' + change.toFixed(2));
+        }
+
+        function submitEnterpriseInvoice() {
+            let patientId = parseInt($('#ddlPatientId').val());
+            if (!patientId) {
+                alert('Please select a valid Patient / MRN.');
+                return;
+            }
+
+            if (lineItems.length === 0) {
+                alert('Please add at least 1 item to the grid.');
+                return;
+            }
+
+            let totalDisc = lineItems.reduce((acc, i) => acc + i.discount, 0);
+            let approvedBy = $('#ddlApprovedBy').val();
+
+            if (totalDisc > 0 && !approvedBy) {
+                alert('Discount has been applied! Please select an approving manager.');
+                return;
+            }
+
+            let payload = {
+                patientId: patientId,
+                doctorId: parseInt($('#ddlDoctorId').val()) || null,
+                visitId: parseInt($('#ddlVisitId').val()) || null,
+                encounterType: $('#ddlEncounterType').val(),
+                paymentCategory: $('#ddlPaymentCategory').val(),
+                wardBedNo: $('#txtBedNo').val(),
+                discountReason: $('#ddlDiscountReason').val(),
+                approvedByUserId: approvedBy ? parseInt(approvedBy) : null,
+                paymentMode: $('#ddlPaymentMode').val(),
+                paidAmount: parseFloat($('#txtPaidAmount').val()) || 0,
+                items: lineItems
+            };
+
+            $.ajax({
+                url: '/ChargeCapture/CreateMultiCharge',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(payload),
+                success: function(res) {
+                    if (res.success) {
+                        alert('Charge Capture & Billing Record Saved Successfully!');
+                        window.location.href = '/ChargeCapture/Index';
+                    } else {
+                        alert('Error: ' + res.message);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred while saving the record.');
+                }
+            });
+        }
+    </script>
+}
+
+
+
+
+
+
+@* 
+@model Hospital.Shared.DTO.AddChargeCaptureItemDTO
+
+@{
+    ViewData["Title"] = "Create Manual Charge Capture";
+}
+
+<section class="content-header">
+    <h1>
+        Charge Capture
+        <small>Manual Entry</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">Billing</a></li>
+        <li class="active">Manual Charge Entry</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-file-text-o"></i> Create Manual Charge Capture</h3>
+                </div>
+
+                <form asp-action="Create" method="post" class="form-horizontal">
+                    @Html.AntiForgeryToken()
+
+                    <div class="box-body">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <!-- Patient & Doctor Context -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="PatientId" class="col-sm-4 control-label">Patient / MRN <span class="text-danger">*</span></label>
+                                    <div class="col-sm-8">
+                                        <select asp-for="PatientId" class="form-control select2" asp-items="ViewBag.Patients" required style="width: 100%;">
+                                            <option value="">-- Select Patient / Search MRN --</option>
+                                        </select>
+                                        <span asp-validation-for="PatientId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="DoctorId" class="col-sm-4 control-label">Attending Doctor</label>
+                                    <div class="col-sm-8">
+                                        <select asp-for="DoctorId" class="form-control select2" asp-items="ViewBag.Doctors" style="width: 100%;">
+                                            <option value="">-- Select Doctor --</option>
+                                        </select>
+                                        <span asp-validation-for="DoctorId" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label">Active Visit</label>
+                                    <div class="col-sm-8">
+                                        <select name="VisitId" class="form-control" asp-items="ViewBag.Visits">
+                                            <option value="">-- Select Active Visit (Optional) --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <h4 class="text-blue" style="margin-bottom: 15px;"><i class="fa fa-cart-plus"></i> Charge Item Details</h4>
+
+                        <!-- Service / Item Details -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label asp-for="ItemType" class="col-sm-12 control-label" style="text-align: left;">Item Category <span class="text-danger">*</span></label>
+                                    <div class="col-sm-12">
+                                        <select asp-for="ItemType" class="form-control" required>
+                                            <option value="">-- Select Category --</option>
+                                            <option value="Consultation">Consultation</option>
+                                            <option value="Investigation">Investigation</option>
+                                            <option value="Procedure">Procedure</option>
+                                            <option value="Service">Service</option>
+                                        </select>
+                                        <span asp-validation-for="ItemType" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label asp-for="ItemName" class="col-sm-12 control-label" style="text-align: left;">Item / Service Name <span class="text-danger">*</span></label>
+                                    <div class="col-sm-12">
+                                        <input asp-for="ItemName" class="form-control" placeholder="e.g. OPD Fee / Dressing" required />
+                                        <span asp-validation-for="ItemName" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label asp-for="Quantity" class="col-sm-12 control-label" style="text-align: left;">Quantity <span class="text-danger">*</span></label>
+                                    <div class="col-sm-12">
+                                        <input asp-for="Quantity" id="calcQty" class="form-control" type="number" step="1" value="1" min="1" required />
+                                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label asp-for="UnitPrice" class="col-sm-12 control-label" style="text-align: left;">Unit Price (PKR) <span class="text-danger">*</span></label>
+                                    <div class="col-sm-12">
+                                        <input asp-for="UnitPrice" id="calcPrice" class="form-control" type="number" step="0.01" placeholder="0.00" required />
+                                        <span asp-validation-for="UnitPrice" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="col-sm-12 control-label" style="text-align: left;">Estimated Total</label>
+                                    <div class="col-sm-12">
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><b>PKR</b></span>
+                                            <input type="text" id="calcTotal" class="form-control" value="0.00" readonly style="font-weight: bold; color: #00a65a;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="box-footer">
+                        <a asp-action="Index" class="btn btn-default"><i class="fa fa-times"></i> Cancel</a>
+                        <button type="submit" class="btn btn-success pull-right"><i class="fa fa-check"></i> Create & Proceed</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            function calculateTotal() {
+                var qty = parseFloat($("#calcQty").val()) || 0;
+                var price = parseFloat($("#calcPrice").val()) || 0;
+                $("#calcTotal").val((qty * price).toFixed(2));
+            }
+
+            $("#calcQty, #calcPrice").on("input change", function() {
+                calculateTotal();
+            });
+        });
+    </script>
+}
+ *@

@@ -36,16 +36,16 @@ public class AppointmentVM
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public int MaxPatients { get; set; }
-
+    public decimal ConsultationFee { get; set; }
     //public int ScheduleDetailId { get; set; } old
 
-    public DateTime SlotStartTime { get; set; } 
-    public DateTime SlotEndTime { get; set; }    
+    public DateTime? SlotStartTime { get; set; } 
+    public DateTime? SlotEndTime { get; set; }    
 
     //----
     // new
     public List<AvailableSlotVM> AvailableSlots { get; set; } = new();
-    public int SelectedScheduleDetailId { get; set; }
+    public int? SelectedScheduleDetailId { get; set; }
 
     //----
 

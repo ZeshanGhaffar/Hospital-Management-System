@@ -27,9 +27,10 @@ namespace JwtAuth.Controllers;
     [HttpGet("get")]
         public async Task<IActionResult> GetPatient()
         {
-            var patients = await _context.patient.ToListAsync();
+            var patients = await _context.patient.OrderByDescending(p => p.Id).ToListAsync();
             return Ok(patients);
         }
+
 
     [Authorize(Roles = "Admin,Receptionist")]
     [HttpPost("create")]
@@ -55,20 +56,34 @@ namespace JwtAuth.Controllers;
     }
 
 
+    //[HttpGet("search")]
+    //    public async Task<IActionResult> Search(string phone)
+    //    {
+    //        if (string.IsNullOrWhiteSpace(phone))
+    //            return Ok(new List<Patient>());
+
+    //        var patients = await _context.patient.Where(p => p.PhoneNo.Contains(phone)).ToListAsync();
+
+    //        return Ok(patients);
+    //    }
+
+    //new
+
     [HttpGet("search")]
-        public async Task<IActionResult> Search(string phone)
-        {
-            if (string.IsNullOrWhiteSpace(phone))
-                return Ok(new List<Patient>());
+    public async Task<IActionResult> Search(string phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone))
+            return Ok(new List<Patient>());
 
-            var patients = await _context.patient.Where(p => p.PhoneNo.Contains(phone)).ToListAsync();
+        phone = phone.Trim();
 
-            return Ok(patients);
-        }
+        var patients = await _context.patient.Where(p => p.PhoneNo != null && p.PhoneNo.Trim() == phone).OrderBy(p => p.PName).ToListAsync();
+
+        return Ok(patients);
+    }
 
 
-
-        [HttpGet("phones")]
+    [HttpGet("phones")]
         public async Task<IActionResult> GetPhones(string term)
         {
             if (string.IsNullOrWhiteSpace(term))
@@ -96,5 +111,82 @@ namespace JwtAuth.Controllers;
             return NotFound();
 
         return Ok(patient);
+    }
+
+
+    [HttpGet]
+    //[Route("api/patient/medical-history/{patientId}")]
+    [HttpGet("medical-history/{patientId}")]
+    public async Task<IActionResult> GetMedicalHistory(int patientId)
+    {
+        if (patientId <= 0)
+            return BadRequest("Invalid Patient ID.");
+
+        var history = await _patientService.GetPatientMedicalHistoryAsync(patientId);
+        return Ok(history);
+    }
+
+
+    [HttpGet("dashboard/{patientId}")]
+    public async Task<IActionResult> GetDashboard(int patientId)
+    {
+        try
+        {
+            var data = await _patientService.GetPatientPortalDashboardAsync(patientId);
+            return Ok(data);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpGet("prescriptions/{patientId}")]
+    public async Task<IActionResult> GetPrescriptions(int patientId)
+    {
+        var data = await _patientService.GetPatientPrescriptionsAsync(patientId);
+        return Ok(data);
+    }
+
+    [HttpGet("lab-reports/{patientId}")]
+    public async Task<IActionResult> GetLabReports(int patientId)
+    {
+        var data = await _patientService.GetPatientLabReportsAsync(patientId);
+        return Ok(data);
+    }
+
+    [HttpGet("invoices/{patientId}")]
+    public async Task<IActionResult> GetInvoices(int patientId)
+    {
+        var data = await _patientService.GetPatientInvoicesAsync(patientId);
+        return Ok(data);
+    }
+
+    //new
+
+    [Authorize(Roles = "Admin,Receptionist")]
+    [HttpPut("update/{id}")]
+    public async Task<IActionResult> UpdatePatient(int id, [FromBody] Patient patient)
+    {
+        if (id != patient.Id)
+            return BadRequest("Patient ID mismatch.");
+
+        var existingPatient = await _context.patient.FindAsync(id);
+        if (existingPatient == null)
+            return NotFound("Patient not found.");
+
+        // Update fields
+        existingPatient.PName = patient.PName;
+        existingPatient.Email = patient.Email;
+        existingPatient.CNIC = patient.CNIC;
+        existingPatient.Gender = patient.Gender;
+        existingPatient.PhoneNo = patient.PhoneNo;
+        existingPatient.Address = patient.Address;
+        existingPatient.Age = patient.Age;
+
+        _context.patient.Update(existingPatient);
+        await _context.SaveChangesAsync();
+
+        return Ok(existingPatient);
     }
 }

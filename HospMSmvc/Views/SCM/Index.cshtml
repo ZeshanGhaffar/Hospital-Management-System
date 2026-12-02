@@ -1,0 +1,58 @@
+﻿@model IEnumerable<Hospital.Shared.Models.PurchaseOrder>
+@{
+    ViewData["Title"] = "Supply Chain - Purchase Orders";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-shopping-cart"></i> Pharmacy & Lab Purchase Orders (PO)</h1>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Orders List</h3>
+            <div class="box-tools">
+                <a asp-action="ExpiryAlerts" class="btn btn-warning btn-sm"><i class="fa fa-exclamation-triangle"></i> Expiry Alerts</a>
+                <a asp-action="LowStock" class="btn btn-danger btn-sm"><i class="fa fa-cubes"></i> Low Stock Alerts</a>
+            </div>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>PO ID</th>
+                        <th>Supplier</th>
+                        <th>Order Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>#@item.Id</td>
+                            <td>@(item.Supplier?.SupplierName ?? "N/A")</td>
+                            <td>@item.OrderDate.ToString("yyyy-MM-dd")</td>
+                            <td>Rs. @item.TotalAmount.ToString("N2")</td>
+                            <td>
+                                @if (item.Status == "Received")
+                                {
+                                    <span class="label label-success">Received</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-warning">Pending</span>
+                                }
+                            </td>
+                            <td style="text-align: center;">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-xs btn-info"><i class="fa fa-eye"></i> Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

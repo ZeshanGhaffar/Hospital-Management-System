@@ -1,0 +1,58 @@
+﻿@using System.Text.Encodings.Web
+@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model?.Doctor;
+    var doctorId = doctor?.Id ?? 0;
+    var doctorName = doctor?.Name ?? "Doctor";
+}
+
+<div id="quick-actions" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+
+                <!-- BOX HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-bolt"></i> Quick Actions
+                    </h3>
+                </div>
+
+                <!-- BOX BODY -->
+                <div class="box-body text-center">
+
+                    <!-- View Schedule -->
+                    <a asp-controller="Schedule"
+                       asp-action="DoctorSchedules"
+                       asp-route-doctorId="@doctorId"
+                       class="btn btn-primary">
+                        <i class="fa fa-calendar"></i> View Schedule
+                    </a>
+
+                    <!-- Appointments -->
+                    <a asp-controller="Appointment"
+                       asp-action="Index"
+                       class="btn btn-success">
+                        <i class="fa fa-stethoscope"></i> Appointments
+                    </a>
+
+                    <!-- Edit Profile -->
+                    <a asp-action="Edit"
+                       asp-route-id="@doctorId"
+                       class="btn btn-warning">
+                        <i class="fa fa-pencil"></i> Edit Profile
+                    </a>
+
+                    <!-- Delete Button -->
+                    <button type="button"
+                            class="btn btn-danger"
+                            onclick="deleteDoctor(@doctorId, '@JavaScriptEncoder.Default.Encode(doctorName)')">
+                        <i class="fa fa-trash"></i> Delete
+                    </button>
+
+                </div> <!-- /.box-body -->
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

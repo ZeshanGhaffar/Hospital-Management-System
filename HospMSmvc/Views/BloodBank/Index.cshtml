@@ -1,0 +1,147 @@
+﻿@model Hospital.Shared.ViewModels.BloodBank.BloodBankDashboardVM
+
+@{
+    ViewData["Title"] = "Blood Bank Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var availableBags = Model.InventoryBags.Where(b => b.Status == "Available").ToList();
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-tint text-red"></i> Blood Bank Management
+        <small>Donor Registry, Stock Inventory & Cross-Match</small>
+    </h1>
+</section>
+
+<section class="content">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button>@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button>@TempData["Error"]</div>
+    }
+
+    <!-- Action Buttons -->
+    <div class="row" style="margin-bottom: 15px;">
+        <div class="col-md-12">
+            <a asp-action="RegisterDonor" class="btn btn-default"><i class="fa fa-user-plus text-red"></i> Register Donor</a>
+            <a asp-action="AddBloodBag" class="btn btn-danger"><i class="fa fa-plus-circle"></i> Add Blood Bag</a>
+            <a asp-action="CreateRequest" class="btn btn-primary"><i class="fa fa-medkit"></i> New Blood Request</a>
+        </div>
+    </div>
+
+    <!-- Blood Group Stock Summary Cards -->
+    <div class="row">
+        @foreach (var grp in Model.AvailableUnitsByGroup)
+        {
+            var bgClass = grp.Value == 0 ? "bg-red" : (grp.Value <= 2 ? "bg-yellow" : "bg-green");
+            <div class="col-lg-3 col-xs-6">
+                <div class="small-box @bgClass">
+                    <div class="inner">
+                        <h3>@grp.Value <span style="font-size:16px;">Units</span></h3>
+                        <p>Blood Group <strong>@grp.Key</strong></p>
+                    </div>
+                    <div class="icon"><i class="fa fa-tint"></i></div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Cross-Match & Issue Requests Table -->
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-exchange"></i> Cross-Match & Blood Issue Requests</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Patient / MRN</th>
+                        <th>Doctor</th>
+                        <th>Group / Component</th>
+                        <th>Units</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned Bag</th>
+                        <th>Cross-Match & Issue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.IssueRequests)
+                    {
+                        <tr>
+                            <td><strong>@r.PatientName</strong><br /><small class="text-muted">@r.MRN</small></td>
+                            <td>@r.DoctorName</td>
+                            <td><span class="label label-danger">@r.RequiredBloodGroup</span> @r.ComponentType</td>
+                            <td>@r.UnitsRequired</td>
+                            <td>@r.Priority</td>
+                            <td>
+                                <span class="label @(r.CrossMatchStatus == "Issued" ? "label-success" : "label-warning")">@r.CrossMatchStatus</span>
+                            </td>
+                            <td>@r.AssignedBagNumber</td>
+                            <td>
+                                @if (r.CrossMatchStatus != "Issued")
+                                {
+                                    <form asp-action="IssueBag" method="post" class="form-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="requestId" value="@r.Id" />
+                                        <select name="bagId" class="form-control input-sm" required>
+                                            <option value="">-- Select Bag --</option>
+                                            @foreach (var bag in availableBags.Where(b => b.BloodGroup == r.RequiredBloodGroup))
+                                            {
+                                                <option value="@bag.Id">@bag.BagNumber (@bag.ComponentType)</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-xs btn-success"><i class="fa fa-check"></i> Issue</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-green"><i class="fa fa-check-circle"></i> Issued</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Blood Bags Inventory Table -->
+    <div class="box box-danger">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-cubes"></i> Blood Bags Inventory</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Bag #</th>
+                        <th>Blood Group</th>
+                        <th>Component</th>
+                        <th>Volume</th>
+                        <th>Donor</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.InventoryBags)
+                    {
+                        <tr>
+                            <td><strong>@b.BagNumber</strong></td>
+                            <td><span class="label label-danger">@b.BloodGroup</span></td>
+                            <td>@b.ComponentType</td>
+                            <td>@b.VolumeMl ml</td>
+                            <td>@b.DonorName</td>
+                            <td>@b.ExpiryDate.ToString("dd-MMM-yyyy")</td>
+                            <td><span class="label @(b.Status == "Available" ? "label-success" : "label-default")">@b.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

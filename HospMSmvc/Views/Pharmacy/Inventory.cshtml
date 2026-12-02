@@ -1,0 +1,286 @@
+﻿@model List<Hospital.Shared.DTO.PharmacyInventoryDTO>
+
+@{
+    ViewData["Title"] = "Pharmacy Stock Inventory";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <h1>
+        <i class="fa fa-cubes text-primary"></i> Pharmacy Stock Inventory
+        <small>Enterprise FEFO Stock Control & Valuation Dashboard</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+        <li><a href="#">Pharmacy</a></li>
+        <li class="active">Stock Inventory</li>
+    </ol>
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+    <!-- KPI Summary Info Boxes -->
+    <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-aqua">
+                <span class="info-box-icon"><i class="fa fa-medkit"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Total Stock Batches</span>
+                    <span class="info-box-number">@Model.Count</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-red">
+                <span class="info-box-icon"><i class="fa fa-warning"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Low Stock Items</span>
+                    <span class="info-box-number">@Model.Count(x => x.IsLowStock)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-yellow">
+                <span class="info-box-icon"><i class="fa fa-clock-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Near Expiry (60 Days)</span>
+                    <span class="info-box-number">@Model.Count(x => x.IsNearExpiry)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-money"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Stock Value (MRP)</span>
+                    <span class="info-box-number">@Model.Sum(x => x.StockQuantity * x.UnitPrice).ToString("N0") PKR</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Stock Box -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary" style="box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                
+                <!-- Box Header & Actions -->
+                <div class="box-header with-border" style="padding: 15px;">
+                    <h3 class="box-title" style="font-weight: 600; line-height: 30px;">
+                        <i class="fa fa-list"></i> Enterprise Stock Ledger
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <a href="/Pharmacy/AddStock" class="btn btn-success btn-flat fw-semibold">
+                            <i class="fa fa-plus-circle"></i> Add New Stock Batch
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="box-body style-filter" style="background-color: #f9f9f9; border-bottom: 1px solid #eee; padding: 15px;">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-addon"><i class="fa fa-search"></i></span>
+                                <input type="text" id="searchInput" onkeyup="filterTable()" class="form-control" placeholder="Search Medicine, Generic, or Batch No...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="statusFilter" onchange="filterTable()" class="form-control">
+                                <option value="ALL">All Status Alerts</option>
+                                <option value="LOW">Low Stock Alert</option>
+                                <option value="EXPIRY">Near Expiry</option>
+                                <option value="OPTIMAL">Optimal Stock</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="categoryFilter" onchange="filterTable()" class="form-control">
+                                <option value="ALL">All Dosage Categories</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Capsule">Capsule</option>
+                                <option value="Syrup">Syrup</option>
+                                <option value="Injection">Injection</option>
+                                <option value="Ointment">Ointment</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 text-right">
+                            <button type="button" class="btn btn-default btn-block" onclick="resetFilters()">
+                                <i class="fa fa-refresh"></i> Reset Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Body -->
+                <div class="box-body table-responsive no-padding">
+                    <table class="table table-hover table-striped align-middle" id="inventoryTable">
+                        <thead style="background-color: #3c8dbc; color: #fff;">
+                            <tr>
+                                <th style="width: 80px; text-align: center;">Stock ID</th>
+                                <th>Medicine & Generic Details</th>
+                                <th>Category</th>
+                                <th>Batch / Expiry Date</th>
+                                <th style="text-align: center;">Rack</th>
+                                <th style="text-align: center;">Qty in Stock</th>
+                                <th style="text-align: right;">Purchase Cost</th>
+                                <th style="text-align: right;">Selling Price</th>
+                                <th style="text-align: center;">Status Alert</th>
+                                <th style="text-align: center; width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="stock-row" data-category="@item.Category" data-status="@(item.IsLowStock ? "LOW" : item.IsNearExpiry ? "EXPIRY" : "OPTIMAL")">
+                                        <td style="text-align: center; font-weight: bold;" class="text-muted">#@item.Id</td>
+                                        <td>
+                                            <strong style="font-size: 14px; color: #333;">@item.MedicineName</strong> <br />
+                                            <small class="text-muted">
+                                                <i class="fa fa-flask"></i> @(string.IsNullOrEmpty(item.GenericName) ? "N/A" : item.GenericName) 
+                                                @if (!string.IsNullOrEmpty(item.Manufacturer))
+                                                {
+                                                    <span>(@item.Manufacturer)</span>
+                                                }
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <span class="label label-info">@(string.IsNullOrEmpty(item.Category) ? "General" : item.Category)</span>
+                                        </td>
+                                        <td>
+                                            <strong style="color: #444;"><i class="fa fa-barcode"></i> @item.BatchNumber</strong> <br />
+                                            <small class="@(item.IsNearExpiry ? "text-red" : "text-muted")" style="font-weight: 600;">
+                                                <i class="fa fa-calendar"></i> Exp: @item.ExpiryDate.ToString("yyyy-MM-dd")
+                                            </small>
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <span class="badge bg-gray"><i class="fa fa-map-marker"></i> @(string.IsNullOrEmpty(item.RackLocation) ? "N/A" : item.RackLocation)</span>
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <span style="font-size: 15px; font-weight: bold;" class="@(item.IsLowStock ? "text-red" : "text-black")">
+                                                @item.StockQuantity
+                                            </span>
+                                            <br />
+                                            <small class="text-muted">Min Level: @item.ReorderLevel</small>
+                                        </td>
+                                        <td style="text-align: right; font-weight: 500;">
+                                            @item.PurchasePrice.ToString("N2") PKR
+                                        </td>
+                                        <td style="text-align: right; font-weight: bold; color: #2e7d32;">
+                                            @item.UnitPrice.ToString("N2") PKR
+                                        </td>
+                                        <td style="text-align: center;">
+                                            @if (item.IsLowStock)
+                                            {
+                                                <span class="label label-danger" style="font-size: 11px;"><i class="fa fa-warning"></i> Low Stock</span>
+                                            }
+                                            else if (item.IsNearExpiry)
+                                            {
+                                                <span class="label label-warning" style="font-size: 11px; color: #000 !important;"><i class="fa fa-clock-o"></i> Near Expiry</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-success" style="font-size: 11px;"><i class="fa fa-check"></i> Optimal</span>
+                                            }
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-default btn-xs" title="Edit Batch" onclick="editStock(@item.Id)">
+                                                    <i class="fa fa-edit text-blue"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-default btn-xs" title="Deactivate / Delete" onclick="deleteStock(@item.Id)">
+                                                    <i class="fa fa-trash text-red"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted" style="padding: 30px;">
+                                        <i class="fa fa-info-circle fa-2x"></i><br />
+                                        <span>Koi Pharmacy Stock Record Maujood Nahi Hai.</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Box Footer -->
+                <div class="box-footer clearfix" style="background-color: #fff;">
+                    <small class="text-muted pull-left" style="line-height: 30px;">
+                        Showing Enterprise Pharmacy Live Inventory Ledger
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+
+@section Scripts {
+    <script>
+        function filterTable() {
+            var searchInput = document.getElementById('searchInput').value.toLowerCase();
+            var statusFilter = document.getElementById('statusFilter').value;
+            var categoryFilter = document.getElementById('categoryFilter').value;
+            var rows = document.querySelectorAll('#inventoryTable tbody tr.stock-row');
+
+            rows.forEach(function (row) {
+                var text = row.innerText.toLowerCase();
+                var status = row.getAttribute('data-status');
+                var category = row.getAttribute('data-category');
+
+                var matchesSearch = text.indexOf(searchInput) > -1;
+                var matchesStatus = (statusFilter === 'ALL' || status === statusFilter);
+                var matchesCategory = (categoryFilter === 'ALL' || category === categoryFilter);
+
+                if (matchesSearch && matchesStatus && matchesCategory) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = 'ALL';
+            document.getElementById('categoryFilter').value = 'ALL';
+            filterTable();
+        }
+
+       function editStock(id) {
+    // Edit page par navigate karne ke liye:
+    window.location.href = '/Pharmacy/EditStock/' + id;
+}
+
+async function deleteStock(id) {
+    if (confirm("Kya aap is stock batch ko remove/deactivate karna chahte hain?")) {
+        try {
+            const response = await fetch('/Pharmacy/DeleteStock/' + id, {
+                method: 'DELETE'
+            });
+            const res = await response.json();
+            if (response.ok && res.success) {
+                alert("Stock ID " + id + " Deactivate/Delete ho gaya hai.");
+                location.reload();
+            } else {
+                alert("Error: " + (res.message || "Failed to delete"));
+            }
+        } catch (err) {
+            alert("Error: " + err.message);
+        }
+    }
+}
+    </script>
+}

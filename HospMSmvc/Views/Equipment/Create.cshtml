@@ -1,0 +1,58 @@
+﻿@model Hospital.Shared.Models.Equipment
+@{
+    ViewData["Title"] = "Add New Equipment";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-plus-circle"></i> Add Medical Equipment</h1>
+</section>
+
+<section class="content">
+    <div class="box box-success">
+        <form asp-action="Create" method="post">
+            <div class="box-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label>Equipment Name</label>
+                    <input asp-for="EquipmentName" class="form-control" placeholder="e.g. ECG Machine, Patient Monitor" />
+                    <span asp-validation-for="EquipmentName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Serial Number</label>
+                    <input asp-for="SerialNumber" class="form-control" placeholder="e.g. SN-98765432" />
+                    <span asp-validation-for="SerialNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Assigned Department</label>
+                    <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.Departments">
+                        <option value="">-- Select Department --</option>
+                    </select>
+                    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select asp-for="Status" class="form-control">
+                        <option value="Operational">Operational</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Out of Order">Out of Order</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Purchase Date</label>
+                    <input asp-for="PurchaseDate" type="date" class="form-control" />
+                    <span asp-validation-for="PurchaseDate" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="box-footer">
+                <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Save Equipment</button>
+                <a asp-action="Index" class="btn btn-default">Back to List</a>
+            </div>
+        </form>
+    </div>
+</section>

@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Hospital.Shared.Models.NotificationTemplate>
+@{
+    ViewData["Title"] = "Notification Templates";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-file-text-o"></i> Message Templates Management</h1>
+</section>
+
+<section class="content">
+    <div class="box box-info">
+        <div class="box-header with-border">
+            <h3 class="box-title">Configured SMS & Email Templates</h3>
+            <div class="box-tools">
+                <a asp-action="Logs" class="btn btn-default btn-sm"><i class="fa fa-history"></i> Back to Audit Logs</a>
+            </div>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Event Trigger</th>
+                        <th>Channel</th>
+                        <th>Template Title</th>
+                        <th>Template Content (Placeholders Supported)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var template in Model)
+                    {
+                        <tr>
+                            <td>#@template.Id</td>
+                            <td><strong>@template.EventTrigger</strong></td>
+                            <td>
+                                @if (template.Channel == "SMS")
+                                {
+                                    <span class="label label-primary">SMS</span>
+                                }
+                                else if (template.Channel == "Email")
+                                {
+                                    <span class="label label-warning">Email</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-success">Both</span>
+                                }
+                            </td>
+                            <td>@template.Title</td>
+                            <td><code>@template.TemplateContent</code></td>
+                            <td>
+                                @if (template.IsActive)
+                                {
+                                    <span class="label label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

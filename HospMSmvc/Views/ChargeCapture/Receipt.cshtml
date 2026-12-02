@@ -1,0 +1,154 @@
+﻿@model Hospital.Shared.DTO.ChargeCaptureDTO
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Receipt_#@Model.Id</title>
+    <style>
+            body {
+                width: 80mm;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 12px;
+                margin: 0 auto;
+                padding: 5mm;
+            }
+
+            .text-center {
+                text-align: center;
+            }
+
+            .text-right {
+                text-align: right;
+            }
+
+            .line {
+                border-bottom: 1px dashed #000;
+                margin: 5px 0;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            th, td {
+                text-align: left;
+                padding: 2px 0;
+            }
+
+            /* Razor Escaped CSS for Print */
+            @@media print {
+                .no-print {
+                    display: none !important;
+                }
+
+                body {
+                    width: 100%;
+                    margin: 0;
+                    padding: 0;
+                }
+            }
+    </style>
+    <!-- JsBarcode CDN for Dynamic Barcode Generation -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+</head>
+<body onload="generateBarcode(); window.print();">
+
+    <!-- Print Action Button (Hidden on actual print) -->
+    <div class="no-print" style="margin-bottom: 10px; text-align: center;">
+        <button onclick="window.print();" style="padding: 6px 16px; cursor: pointer;">Print Thermal Receipt</button>
+    </div>
+
+    <!-- Header -->
+    <div class="text-center">
+        <h3 style="margin: 0;">CITY HOSPITAL</h3>
+        <p style="margin: 2px 0; font-size: 11px;">OPD / BILL RECEIPT</p>
+    </div>
+
+    <div class="line"></div>
+
+    <!-- Patient & Charge Details -->
+    <div>
+        <strong>Bill #:</strong> CC-@Model.Id <br />
+        <strong>Date:</strong> @Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt") <br />
+        <strong>MRN:</strong> @Model.MRN <br />
+        <strong>Patient:</strong> @Model.PatientName <br />
+        <strong>Doctor:</strong> @(string.IsNullOrEmpty(Model.DoctorName) ? "-" : Model.DoctorName)
+    </div>
+
+    <div class="line"></div>
+
+    <!-- Itemized Breakdown -->
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Amt</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items != null && Model.Items.Any())
+            {
+                foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.ItemName</td>
+                        <td class="text-right">@item.Quantity.ToString("G29")</td>
+                        <td class="text-right">@item.TotalPrice.ToString("N0")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" class="text-center">No billable items added.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="line"></div>
+
+    <!-- Totals & Payment Status -->
+    <table>
+        <tr>
+            <td><strong>Total Amount:</strong></td>
+            <td class="text-right"><strong>PKR @Model.TotalAmount.ToString("N2")</strong></td>
+        </tr>
+        <tr>
+            <td>Status:</td>
+            <td class="text-right"><strong>@Model.Status.ToUpper()</strong></td>
+        </tr>
+    </table>
+
+    <div class="line"></div>
+
+    <!-- Dynamic Barcode & Footer -->
+    <div class="text-center" style="margin-top: 10px;">
+        <svg id="barcode"></svg>
+        <p style="margin: 4px 0 0 0; font-size: 10px;">*** Thank You ***</p>
+        <small style="font-size: 9px;">Software Generated Receipt</small>
+    </div>
+
+    <script>
+            function generateBarcode() {
+                var mrn = "@Model.MRN";
+                if (mrn && mrn.trim() !== "") {
+                    JsBarcode("#barcode", mrn, {
+                        format: "CODE128",
+                        width: 1.5,
+                        height: 35,
+                        displayValue: true,
+                        fontSize: 10,
+                        margin: 2
+                    });
+                }
+            }
+    </script>
+</body>
+</html>

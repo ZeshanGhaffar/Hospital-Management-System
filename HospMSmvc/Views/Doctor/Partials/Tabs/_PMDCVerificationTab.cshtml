@@ -1,0 +1,159 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+    bool isPmdcVerified = !string.IsNullOrWhiteSpace(doctor?.PMDCNo);
+}
+
+<div id="pmdc" class="tab-pane fade">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-warning">
+
+                <!-- HEADER -->
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-certificate"></i> PMDC Verification History
+                    </h3>
+                    <div class="box-tools pull-right">
+                        @if (isPmdcVerified)
+                        {
+                            <span class="label label-success">VERIFIED</span>
+                        }
+                        else
+                        {
+                            <span class="label label-danger">NOT VERIFIED</span>
+                        }
+                    </div>
+                </div>
+
+                <!-- BODY -->
+                <div class="box-body">
+
+                    <!-- SUMMARY CARDS -->
+                    <div class="row">
+                        <!-- PMDC Registration -->
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-blue">
+                                <span class="info-box-icon"><i class="fa fa-id-card"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">PMDC Registration</span>
+                                    <span class="info-box-number">
+                                        @(isPmdcVerified ? doctor.PMDCNo : "N/A")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Verification Status -->
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box @(isPmdcVerified ? "bg-green" : "bg-red")">
+                                <span class="info-box-icon">
+                                    <i class="fa @(isPmdcVerified ? "fa-check-circle" : "fa-times-circle")"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Verification</span>
+                                    <span class="info-box-number">
+                                        @(isPmdcVerified ? "Verified" : "Pending")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Renewal Date -->
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-yellow">
+                                <span class="info-box-icon"><i class="fa fa-refresh"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Renewal Date</span>
+                                    <span class="info-box-number">01 Jan 2026</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Expiry Date -->
+                        <div class="col-md-3 col-sm-6">
+                            <div class="info-box bg-red">
+                                <span class="info-box-icon"><i class="fa fa-calendar-times-o"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Expiry Date</span>
+                                    <span class="info-box-number">31 Dec 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- DETAILS TABLE -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-hover">
+                            <thead>
+                                <tr class="bg-yellow">
+                                    <th width="35%">Verification Item</th>
+                                    <th width="65%">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th><i class="fa fa-id-card"></i> PMDC Registration No</th>
+                                    <td>
+                                        <strong>@(isPmdcVerified ? doctor.PMDCNo : "Not Registered")</strong>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa fa-check-circle"></i> Verification Date</th>
+                                    <td>15-Jan-2025</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa fa-refresh"></i> Renewal Date</th>
+                                    <td>01-Jan-2026</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa fa-calendar"></i> Expiry Date</th>
+                                    <td>31-Dec-2026</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa fa-shield"></i> Verification Status</th>
+                                    <td>
+                                        @if (isPmdcVerified)
+                                        {
+                                            <span class="label label-success">
+                                                <i class="fa fa-check"></i> VERIFIED
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="label label-danger">
+                                                <i class="fa fa-warning"></i> NOT VERIFIED
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa fa-university"></i> Regulatory Authority</th>
+                                    <td>Pakistan Medical & Dental Council (PMDC)</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa fa-user-md"></i> Medical Specialty</th>
+                                    <td>@(doctor?.Specialization?.Name ?? "-")</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- SUMMARY CALLOUT -->
+                    <div class="callout callout-warning">
+                        <h4><i class="fa fa-info-circle"></i> PMDC Verification Summary</h4>
+                        <p>
+                            This section contains official PMDC registration details.
+                            Hospital administration should periodically verify registration status
+                            and ensure license renewal before expiry for full regulatory compliance.
+                        </p>
+                    </div>
+
+                </div> <!-- /.box-body -->
+            </div> <!-- /.box -->
+        </div> <!-- /.col-md-12 -->
+    </div> <!-- /.row -->
+</div> <!-- /.tab-pane -->

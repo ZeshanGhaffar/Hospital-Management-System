@@ -1,0 +1,65 @@
+﻿@model IEnumerable<Hospital.Shared.Models.IPDAdmission>
+@{
+    ViewData["Title"] = "IPD - Ward & Bed Management";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-bed"></i> In-Patient Department (IPD) Admissions</h1>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Admitted Patients List</h3>
+            <div class="box-tools">
+                <a asp-action="Admit" class="btn btn-success btn-sm"><i class="fa fa-user-plus"></i> Admit New Patient</a>
+            </div>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Room / Bed</th>
+                        <th>Admission Date</th>
+                        <th>Initial Diagnosis</th>
+                        <th>Status</th>
+                        <th style="text-align: center; width: 180px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@(item.Patient?.PName ?? "N/A")</strong></td>
+                            <td>@(item.Room?.RoomNumber ?? "N/A") (Bed: @item.BedNumber)</td>
+                            <td>@item.AdmissionDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@item.InitialDiagnosis</td>
+                            <td>
+                                @if (item.Status == "Admitted")
+                                {
+                                    <span class="label label-success">Admitted</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-default">Discharged</span>
+                                }
+                            </td>
+                            <td style="text-align: center;">
+                                <a asp-action="Chart" asp-route-id="@item.Id" class="btn btn-xs btn-info" title="Nursing Notes & MAR">
+                                    <i class="fa fa-stethoscope"></i> Charting
+                                </a>
+                                @if (item.Status == "Admitted")
+                                {
+                                    <a asp-action="Discharge" asp-route-id="@item.Id" class="btn btn-xs btn-danger" title="Discharge Patient">
+                                        <i class="fa fa-sign-out"></i> Discharge
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

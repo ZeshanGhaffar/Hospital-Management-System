@@ -1,0 +1,145 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+}
+
+<div class="tab-pane active" id="basic">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-id-card"></i>
+                        Basic Information
+                    </h3>
+                </div>
+
+                <div class="box-body">
+                    <!-- ===================== -->
+                    <!-- ROW-1 -->
+                    <!-- ===================== -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Doctor ID</label>
+                                <input class="form-control" readonly value="@doctor?.Id" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Staff ID</label>
+                                <input class="form-control" readonly value="@doctor?.StaffId" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Employee Code</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.EmployeeCode" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================== -->
+                    <!-- ROW-2 -->
+                    <!-- ===================== -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.Name" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.Gender" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input class="form-control" readonly value="@(doctor?.StaffMember?.Age != null ? doctor.StaffMember.Age + " Years" : "")" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================== -->
+                    <!-- ROW-3 -->
+                    <!-- ===================== -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Department</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.Department?.Name" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Designation</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.Designation" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Employment Type</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.EmploymentType" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================== -->
+                    <!-- ROW-4 -->
+                    <!-- ===================== -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Employment Status</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.EmploymentStatus" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Joining Date</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.JoiningDate?.ToString("dd MMM yyyy")" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Shift</label>
+                                <input class="form-control" readonly value="@doctor?.Shift" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================== -->
+                    <!-- ROW-5 -->
+                    <!-- ===================== -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>CNIC</label>
+                                <input class="form-control" readonly value="@doctor?.StaffMember?.CNIC" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Room No</label>
+                                <input class="form-control" readonly value="@doctor?.RoomNo" />
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- box-body -->
+            </div> <!-- box -->
+        </div> <!-- col-md-12 -->
+    </div> <!-- row -->
+</div> <!-- tab-pane basic -->

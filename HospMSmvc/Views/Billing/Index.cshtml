@@ -1,0 +1,130 @@
+﻿@model List<Hospital.Shared.ViewModels.Billing.InvoiceListVM>
+@{
+    ViewData["Title"] = "Billing Management";
+}
+
+<div class="box box-primary">
+    <div class="box-header with-border">
+        <h3 class="box-title"><i class="fa fa-file-text-o"></i> Invoices & Revenue List</h3>
+        <a asp-controller="Billing" asp-action="Create" class="btn btn-success pull-right"><i class="fa fa-plus"></i> Create New Bill</a>
+    </div>
+
+    <div class="box-body">
+        <!-- Filter Form -->
+        <form method="get" asp-action="Index" class="well well-sm">
+            <div class="row">
+                <div class="col-md-3">
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search Inv #, Patient or MRN..." />
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-control">
+                        <option value="">-- All Status --</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Refunded">Refunded</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
+                    <a asp-action="Index" class="btn btn-default"><i class="fa fa-refresh"></i> Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Table -->
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Date</th>
+                    <th>Patient Name (MRN)</th>
+                    <th>Doctor</th>
+                    <th>Net Amount</th>
+                    <th>Payment Mode</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.InvoiceNumber</strong></td>
+                            <td>@item.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                            <td>@item.PatientName <br /><small class="text-muted">@item.MRN</small></td>
+                            <td>@item.DoctorName</td>
+                            <td><strong>Rs. @item.NetAmount.ToString("N2")</strong></td>
+                            <td><span class="label label-info">@item.PaymentMode</span></td>
+                            <td>
+                                @if (item.PaymentStatus == "Paid")
+                                {
+                                    <span class="label label-success">Paid</span>
+                                }
+                                else if (item.PaymentStatus == "Refunded")
+                                {
+                                    <span class="label label-danger">Refunded</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-warning">@item.PaymentStatus</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="PrintReceipt" asp-route-id="@item.Id" target="_blank" class="btn btn-sm btn-default" title="Print Receipt"><i class="fa fa-print"></i></a>
+                                @if (item.PaymentStatus == "Paid")
+                                {
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="openRefundModal(@item.Id)" title="Refund Bill"><i class="fa fa-undo"></i></button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No billing records found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Refund Modal -->
+<div class="modal fade" id="refundModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form asp-action="Refund" method="post">
+                <div class="modal-header">
+                    <h4 class="modal-title">Process Invoice Refund</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="refundInvoiceId" name="id" />
+                    <div class="form-group">
+                        <label>Refund Reason *</label>
+                        <textarea name="reason" class="form-control" rows="3" required placeholder="Enter reason for refunding this amount..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Confirm Refund</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openRefundModal(id) {
+        $('#refundInvoiceId').val(id);
+        $('#refundModal').modal('show');
+    }
+</script>

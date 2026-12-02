@@ -1,0 +1,584 @@
+﻿@model Hospital.Shared.DTO.ChargeCaptureDTO
+
+@{
+    ViewData["Title"] = "Charge Details #" + Model.Id;
+
+    bool isBilled = Model.Status?.Equals("Billed", StringComparison.OrdinalIgnoreCase) == true
+                 || Model.Status?.Equals("Paid", StringComparison.OrdinalIgnoreCase) == true;
+
+    var approvedClaims = ViewBag.ApprovedClaims as List<Hospital.Shared.DTO.InsuranceClaimSummaryDTO>
+                         ?? new List<Hospital.Shared.DTO.InsuranceClaimSummaryDTO>();
+
+    var itemsList = Model.Items ?? new List<Hospital.Shared.DTO.ChargeCaptureItemDTO>();
+
+    var insuranceAdjustmentsTotal = Math.Abs(itemsList
+        .Where(i => i.ItemType == "InsuranceAdjustment")
+        .Sum(i => i.TotalPrice));
+
+    var grossBeforeInsurance = Model.TotalAmount + insuranceAdjustmentsTotal;
+}
+
+<section class="content-header">
+    <h1>
+        Charge Record <small>#@Model.Id</small>
+        <span class="label @(isBilled ? "label-success" : "label-warning")" style="font-size: 14px; vertical-align: middle; margin-left: 10px;">
+            @Model.Status
+        </span>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a asp-action="Index">Charge Queue</a></li>
+        <li class="active">Details #@Model.Id</li>
+    </ol>
+</section>
+
+<section class="content">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            <h4><i class="icon fa fa-check"></i> Success!</h4>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            <h4><i class="icon fa fa-ban"></i> Error!</h4>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="row">
+        <!-- Left Panel: Patient Overview & Actions -->
+        <div class="col-md-4">
+
+            <!-- Patient Info Box -->
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-id-card-o"></i> Patient Overview</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Index" class="btn btn-default btn-xs"><i class="fa fa-arrow-left"></i> Back to Queue</a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <ul class="list-group list-group-unbordered">
+                        <li class="list-group-item">
+                            <b>Patient Name</b> <a class="pull-right text-bold">@Model.PatientName</a>
+                        </li>
+                        <li class="list-group-item">
+                            <b>MRN</b> <a class="pull-right"><span class="label label-primary">@Model.MRN</span></a>
+                        </li>
+                        <li class="list-group-item">
+                            <b>Attending Doctor</b> <a class="pull-right">@(string.IsNullOrEmpty(Model.DoctorName) ? "N/A" : Model.DoctorName)</a>
+                        </li>
+                        <li class="list-group-item">
+                            <b>Date Created</b> <a class="pull-right">@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</a>
+                        </li>
+                    </ul>
+
+                    <div class="well well-sm text-center" style="margin-top: 15px; margin-bottom: 15px; background-color: #f8f9fa;">
+                        <span style="font-size: 14px; color: #666;">Total Payable Amount</span>
+                        <h2 class="text-green text-bold" style="margin-top: 5px; margin-bottom: 0;">PKR @Model.TotalAmount.ToString("N2")</h2>
+                        @if (insuranceAdjustmentsTotal > 0)
+                        {
+                            <small class="text-info">
+                                Gross: PKR @grossBeforeInsurance.ToString("N2") | Insurance Deducted: PKR @insuranceAdjustmentsTotal.ToString("N2")
+                            </small>
+                        }
+                    </div>
+
+                    @if (!isBilled)
+                    {
+                        <form asp-action="ProcessBilling" method="post" onsubmit="return confirm('Are you sure you want to process and complete billing for this record?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+
+                            <div class="form-group" style="margin-bottom: 15px;">
+                                <label><i class="fa fa-credit-card"></i> Payment Mode <span class="text-danger">*</span></label>
+                                <select name="paymentMode" class="form-control input-lg" required>
+                                    <option value="Cash" selected>Cash</option>
+                                    <option value="Card">Credit / Debit Card</option>
+                                    <option value="Online">Online / Bank Transfer</option>
+                                    <option value="Insurance">Insurance / Corporate Panel</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-block btn-lg">
+                                <i class="fa fa-check-circle"></i> Complete & Mark Billed
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        @if (Model.Status == "Billed")
+                        {
+                            <div class="alert alert-info text-center">
+                                <h4><i class="icon fa fa-check"></i> Billing Completed</h4>
+                                <p>This charge record is finalized and locked.</p>
+                                <a asp-action="Receipt" asp-route-id="@Model.Id" target="_blank" class="btn btn-default btn-lg" style="margin-top: 10px;">
+                                    <i class="fa fa-print"></i> Print Thermal Receipt
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Discount Section Box (Only visible if Pending) -->
+            @if (!isBilled)
+            {
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-percent"></i> Apply Discount / Waiver</h3>
+                    </div>
+                    <div class="box-body">
+                        <form asp-action="ApplyDiscount" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+
+                            <div class="form-group">
+                                <label>Discount Amount (PKR)</label>
+                                <div class="input-group">
+                                    <span class="input-group-addon"><i class="fa fa-money"></i></span>
+                                    <input type="number" step="0.01" min="0" name="discountAmount" class="form-control" placeholder="0.00" required />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Reason / Approval Comment</label>
+                                <input type="text" name="reason" class="form-control" placeholder="e.g. Senior Citizen / Admin Approved" required />
+                            </div>
+
+                            <button type="submit" class="btn btn-warning btn-block">
+                                <i class="fa fa-tag"></i> Apply Discount
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Insurance / TPA Coverage & Co-Pay Box -->
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-shield"></i> Insurance / TPA Coverage & Co-Pay</h3>
+                    </div>
+                    <div class="box-body">
+                        <form asp-action="ApplyInsurance" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="ChargeCaptureId" value="@Model.Id" />
+                            <input type="hidden" name="PatientId" value="@Model.PatientId" />
+
+                            <div class="form-group">
+                                <label>Approved Claim / Pre-Auth</label>
+                                <select name="InsuranceClaimId" class="form-control">
+                                    <option value="">-- Manual Approved Amount / None --</option>
+                                    @foreach (var clm in approvedClaims)
+                                    {
+                                        <option value="@clm.ClaimId">
+                                            @clm.ClaimNumber | @clm.PanelName (Approved: PKR @clm.ApprovedAmount.ToString("N2"))
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Approved Amount (PKR)</label>
+                                <input type="number" name="ApprovedAmount" step="0.01" min="0" value="@insuranceAdjustmentsTotal" class="form-control" required />
+                            </div>
+
+                            <button type="submit" class="btn btn-info btn-block">
+                                <i class="fa fa-check-circle"></i> Apply Insurance to Bill
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <!-- Right Panel: Line Items & Add Custom Service Item -->
+        <div class="col-md-8">
+
+            <!-- Existing Items Table Box -->
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-list-alt"></i> Charge Items Breakdown</h3>
+                    <span class="label label-info pull-right" style="font-size: 12px;">@itemsList.Count Items Listed</span>
+                </div>
+                <div class="box-body table-responsive no-padding">
+                    <table class="table table-bordered table-striped table-hover">
+                        <thead>
+                            <tr class="bg-gray-light">
+                                <th>Category</th>
+                                <th>Item Description</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-right">Unit Price</th>
+                                <th class="text-right">Total</th>
+                                @if (!isBilled)
+                                {
+                                    <th class="text-center" style="width: 60px;">Action</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in itemsList)
+                            {
+                                <tr>
+                                    <td><span class="label @(item.ItemType == "InsuranceAdjustment" ? "label-info" : "label-default")">@item.ItemType</span></td>
+                                    <td><b>@item.ItemName</b></td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-right">PKR @item.UnitPrice.ToString("N2")</td>
+                                    <td class="text-right text-bold @(item.TotalPrice < 0 ? "text-info" : "text-success")">PKR @item.TotalPrice.ToString("N2")</td>
+                                    @if (!isBilled)
+                                    {
+                                        <td class="text-center">
+                                            <form asp-action="RemoveItem" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to remove this item?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+                                                <input type="hidden" name="itemId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-danger btn-xs" title="Remove Item">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Additional Item Box (Only visible if Pending) -->
+            @if (!isBilled)
+            {
+                <div class="box box-default">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-plus-circle"></i> Add Additional Service / Procedure Item</h3>
+                    </div>
+                    <div class="box-body">
+                        <form asp-action="AddItem" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Category <span class="text-danger">*</span></label>
+                                        <select name="dto.ItemType" class="form-control" required>
+                                            <option value="Consultation">Consultation</option>
+                                            <option value="Procedure">Procedure</option>
+                                            <option value="Investigation">Lab Investigation</option>
+                                            <option value="Service">Service</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Item Description <span class="text-danger">*</span></label>
+                                        <input type="text" name="dto.ItemName" class="form-control" placeholder="e.g. ECG Test / Dressing" required />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Qty <span class="text-danger">*</span></label>
+                                        <input type="number" step="1" min="1" name="dto.Quantity" class="form-control" value="1" required />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Unit Price (PKR) <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" min="0" name="dto.UnitPrice" class="form-control" placeholder="0.00" required />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12 text-right">
+                                    <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> Add Item to Charge</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</section>
+
+
+
+
+
+@* @model Hospital.Shared.DTO.ChargeCaptureDTO
+
+@{
+    ViewData["Title"] = "Charge Details #" + Model.Id;
+
+    // Status Check Flag for Read-Only Mode
+    bool isBilled = Model.Status?.Equals("Billed", StringComparison.OrdinalIgnoreCase) == true
+                 || Model.Status?.Equals("Paid", StringComparison.OrdinalIgnoreCase) == true;
+}
+
+<section class="content-header">
+    <h1>
+        Charge Record <small>#@Model.Id</small>
+        <span class="label @(isBilled ? "label-success" : "label-warning")" style="font-size: 14px; vertical-align: middle; margin-left: 10px;">
+            @Model.Status
+        </span>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a asp-action="Index">Charge Queue</a></li>
+        <li class="active">Details #@Model.Id</li>
+    </ol>
+</section>
+
+<section class="content">
+
+    <!-- Alert Notifications -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            <h4><i class="icon fa fa-check"></i> Success!</h4>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            <h4><i class="icon fa fa-ban"></i> Error!</h4>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="row">
+        <!-- Left Panel: Patient Overview & Actions -->
+        <div class="col-md-4">
+
+            <!-- Patient Info Box -->
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-id-card-o"></i> Patient Overview</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Index" class="btn btn-default btn-xs"><i class="fa fa-arrow-left"></i> Back to Queue</a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <ul class="list-group list-group-unbordered">
+                        <li class="list-group-item">
+                            <b>Patient Name</b> <a class="pull-right text-bold">@Model.PatientName</a>
+                        </li>
+                        <li class="list-group-item">
+                            <b>MRN</b> <a class="pull-right"><span class="label label-primary">@Model.MRN</span></a>
+                        </li>
+                        <li class="list-group-item">
+                            <b>Attending Doctor</b> <a class="pull-right">@(string.IsNullOrEmpty(Model.DoctorName) ? "N/A" : Model.DoctorName)</a>
+                        </li>
+                        <li class="list-group-item">
+                            <b>Date Created</b> <a class="pull-right">@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</a>
+                        </li>
+                    </ul>
+
+                    <div class="well well-sm text-center" style="margin-top: 15px; margin-bottom: 15px; background-color: #f8f9fa;">
+                        <span style="font-size: 14px; color: #666;">Total Payable Amount</span>
+                        <h2 class="text-green text-bold" style="margin-top: 5px; margin-bottom: 0;">PKR @Model.TotalAmount.ToString("N2")</h2>
+                    </div>
+
+                    @if (!isBilled)
+                    {
+                        <form asp-action="ProcessBilling" method="post" onsubmit="return confirm('Are you sure you want to process and complete billing for this record?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+
+                            <div class="form-group" style="margin-bottom: 15px;">
+                                <label><i class="fa fa-credit-card"></i> Payment Mode <span class="text-danger">*</span></label>
+                                <select name="paymentMode" class="form-control input-lg" required>
+                                    <option value="Cash" selected>Cash</option>
+                                    <option value="Card">Credit / Debit Card</option>
+                                    <option value="Online">Online / Bank Transfer</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-block btn-lg">
+                                <i class="fa fa-check-circle"></i> Complete & Mark Billed
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        @* <div class="alert alert-info text-center" style="margin-bottom: 0;">
+                            <i class="fa fa-lock"></i> <b>Billing Completed</b><br />
+                            This charge record is finalized and locked.
+                        </div> *@
+
+                       @*  @if (Model.Status == "Billed")
+                        {
+                            <div class="alert alert-info text-center">
+                                <h4><i class="icon fa fa-check"></i> Billing Completed</h4>
+                                <p>This charge record is finalized and locked.</p>
+                                <a asp-action="Receipt" asp-route-id="@Model.Id" target="_blank" class="btn btn-default btn-lg" style="margin-top: 10px;">
+                                    <i class="fa fa-print"></i> Print Thermal Receipt
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </div> *@
+
+            <!-- Discount Section Box (Only visible if Pending) -->
+           @*  @if (!isBilled)
+            {
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-percent"></i> Apply Discount / Waiver</h3>
+                    </div>
+                    <div class="box-body">
+                        <form asp-action="ApplyDiscount" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+
+                            <div class="form-group">
+                                <label>Discount Amount (PKR)</label>
+                                <div class="input-group">
+                                    <span class="input-group-addon"><i class="fa fa-money"></i></span>
+                                    <input type="number" step="0.01" min="0" name="discountAmount" class="form-control" placeholder="0.00" required />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Reason / Approval Comment</label>
+                                <input type="text" name="reason" class="form-control" placeholder="e.g. Senior Citizen / Admin Approved" required />
+                            </div>
+
+                            <button type="submit" class="btn btn-warning btn-block">
+                                <i class="fa fa-tag"></i> Apply Discount
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+        </div> *@
+
+        <!-- Right Panel: Line Items & Add Custom Service Item -->
+       @*  <div class="@(isBilled ? "col-md-8" : "col-md-8")">
+
+            <!-- Existing Items Table Box -->
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-list-alt"></i> Charge Items Breakdown</h3>
+                    <span class="label label-info pull-right" style="font-size: 12px;">@Model.Items.Count Items Listed</span>
+                </div>
+                <div class="box-body table-responsive no-padding">
+                    <table class="table table-bordered table-striped table-hover">
+                        <thead>
+                            <tr class="bg-gray-light">
+                                <th>Category</th>
+                                <th>Item Description</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-right">Unit Price</th>
+                                <th class="text-right">Total</th>
+                                @if (!isBilled)
+                                {
+                                    <th class="text-center" style="width: 60px;">Action</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td><span class="label label-default">@item.ItemType</span></td>
+                                    <td><b>@item.ItemName</b></td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-right">PKR @item.UnitPrice.ToString("N2")</td>
+                                    <td class="text-right text-bold text-success">PKR @item.TotalPrice.ToString("N2")</td>
+                                    @if (!isBilled)
+                                    {
+                                        <td class="text-center">
+                                            <form asp-action="RemoveItem" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to remove this item?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+                                                <input type="hidden" name="itemId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-danger btn-xs" title="Remove Item">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div> *@
+
+            <!-- Add Additional Item Box (Only visible if Pending) -->
+           @*  @if (!isBilled)
+            {
+                <div class="box box-default">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"><i class="fa fa-plus-circle"></i> Add Additional Service / Procedure Item</h3>
+                    </div>
+                    <div class="box-body">
+                        <form asp-action="AddItem" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="chargeCaptureId" value="@Model.Id" />
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Category <span class="text-danger">*</span></label>
+                                        <select name="dto.ItemType" class="form-control" required>
+                                            <option value="Consultation">Consultation</option>
+                                            <option value="Procedure">Procedure</option>
+                                            <option value="Investigation">Lab Investigation</option>
+                                            <option value="Service">Service</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Item Description <span class="text-danger">*</span></label>
+                                        <input type="text" name="dto.ItemName" class="form-control" placeholder="e.g. ECG Test / Dressing" required />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Qty <span class="text-danger">*</span></label>
+                                        <input type="number" step="1" min="1" name="dto.Quantity" class="form-control" value="1" required />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Unit Price (PKR) <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" min="0" name="dto.UnitPrice" class="form-control" placeholder="0.00" required />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12 text-right">
+                                    <button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> Add Item to Charge</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</section>  *@

@@ -1,49 +1,159 @@
-﻿@model List<StaffMember>
+﻿@model List<Hospital.Shared.ViewModels.Staff.StaffListVM>
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <section class="content-header">
-    <h3>Staff List</h3>
-    <div class="text-right mb-2">
-        <a href="javascript:void(0);" class="btn btn-primary"
-           onclick="openModal('Add Staff', '/Staff/Create', 'StaffForm')">
-            ➕ Add Staff
-        </a>
-    </div>
+    <h3>Staff Management</h3>
 </section>
 
 <section class="content">
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Designation</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var s in Model)
-            {
-                <tr>
-                    <td>@s.Name</td>
-                    <td>@s.Designation</td>
-                    <td>@s.PhoneNo</td>
-                    <td>@s.Email</td>
-                    <td>
-                        <a href="javascript:void(0);" class="btn btn-info btn-xs"
-                           onclick="openModal('Staff Details', '/Staff/Details/@s.Id', 'StaffForm')">
-                            Details
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Staff List</h3>
+                    <div class="box-tools pull-right">
+                        <a href="javascript:void(0)" class="btn btn-success btn-sm" onclick="openModal('Add Staff','/Staff/Create','StaffForm')"><i class="fa fa-plus"></i> Add Staff
+                         
                         </a>
-                        <a href="javascript:void(0);" class="btn btn-danger btn-xs"
-                           onclick="doDelete(@s.Id)">
-                            Delete
-                        </a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                    </div>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                <th>Department</th>
+                                <th>Shift</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var s in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@s.Name</strong></td>
+                                        <td>
+                                            <span class="label label-info">
+                                                @s.Designation
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (s.DepartmentName != null)
+                                            {
+                                                <span class="label label-primary">
+                                                    @s.DepartmentName
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (s.ShiftName != null)
+                                            {
+                                                <span class="label label-warning">
+                                                    @s.ShiftName
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>@s.PhoneNo</td>
+                                        <td>@s.Email</td>
+                                        <td>
+                                            @if (s.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Details" asp-route-id="@s.Id"
+                                               class="btn btn-info btn-xs">
+                                                <i class="fa fa-eye"></i> Details
+                                            </a>
+                                            <button class="btn btn-danger btn-xs" onclick="deleteStaff(@s.Id,'@s.Name')">
+                                                <i class="fa fa-trash"></i> Delete </button>
+                                             
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted">
+                                        No staff found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
+
+@* @section Scripts {
+    <script>
+        function deleteStaff(id, name) {
+            $("#modalTitle").text("Delete Staff");
+            $("#modalContent").html(`
+                <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+                    Kya aap <strong>${name}</strong> delete karna chahte hain?
+                </div>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-danger" onclick="doDeleteStaff(${id})">
+                        <i class="fa fa-trash"></i> Confirm Delete
+                    </button>
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                </div>
+            `);
+            $("#appModal").modal("show");
+        }
+
+                function doDeleteStaff(id) {
+
+            $.ajax({
+                url: `/Staff/Delete/${id}`,
+                type: "POST",
+
+                success: function () {
+                    $("#appModal").modal("hide");
+                    location.reload();
+                },
+
+                error: function (xhr) {
+
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        alert(xhr.responseJSON.message);
+                    }
+                    else {
+                        alert("Delete failed.");
+                    }
+                }
+            });
+
+        }
+    </script>
+} *@

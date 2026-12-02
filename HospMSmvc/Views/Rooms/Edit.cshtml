@@ -1,0 +1,52 @@
+﻿@model Hospital.Shared.Models.Room
+@{
+    ViewData["Title"] = "Edit Room";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-pencil-square-o"></i> Edit Room / Ward</h1>
+</section>
+
+<section class="content">
+    <div class="box box-warning">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="box-body">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label>Room Number / Name</label>
+                    <input asp-for="RoomNumber" class="form-control" />
+                    <span asp-validation-for="RoomNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Room Type</label>
+                    <select asp-for="RoomType" class="form-control">
+                        <option value="Consulting Room">Consulting Room</option>
+                        <option value="Operation Theater">Operation Theater</option>
+                        <option value="General Ward">General Ward</option>
+                        <option value="Private ICU">Private ICU</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Assigned Department</label>
+                    <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.Departments"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Availability Status</label>
+                    <select asp-for="IsAvailable" class="form-control">
+                        <option value="true">Available</option>
+                        <option value="false">Occupied</option>
+                    </select>
+                </div>
+            </div>
+            <div class="box-footer">
+                <button type="submit" class="btn btn-warning"><i class="fa fa-save"></i> Update Room</button>
+                <a asp-action="Index" class="btn btn-default">Back to List</a>
+            </div>
+        </form>
+    </div>
+</section>

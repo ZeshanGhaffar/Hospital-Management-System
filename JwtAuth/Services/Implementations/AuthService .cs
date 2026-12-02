@@ -73,11 +73,12 @@ public class AuthService : IAuthService
 
         if (register.Role == "Doctor" && register.DoctorId.HasValue)
         {
-            var staff = _context.staffMember.FirstOrDefault(s => s.DoctorId == register.DoctorId.Value);
+            var doctor = _context.doctor
+                .FirstOrDefault(d => d.Id == register.DoctorId.Value);
 
-            if (staff != null)
+            if (doctor != null)
             {
-                staffId = staff.Id;
+                staffId = doctor.StaffId;
             }
         }
 
@@ -100,32 +101,6 @@ public class AuthService : IAuthService
         _context.SaveChanges();
         return "User registered successfully";
     }
-
-    //public TokenResponse Login(LoginRequest login)
-    //{
-    //    var user = _context.user.FirstOrDefault(u => u.UserLoginName == login.UserLoginName);
-    //    if (user == null || !user.IsActive) return null;
-
-
-    //    var passwordHasher = new PasswordHasher<User>();
-    //    var result = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, login.Password);
-    //    if (result == PasswordVerificationResult.Failed) return null;
-
-    //    var staff = _context.staffMember.FirstOrDefault(s => s.Id == user.StaffId);
-    //    var doctor = _context.doctor.FirstOrDefault(d => d.Name == staff.Name);
-
-    //    var token = GenerateToken(user);
-
-    //    return new TokenResponse
-    //    {
-    //        Token = token,
-    //        Expiration = DateTime.UtcNow.AddHours(2),
-    //        StaffId = user.StaffId ?? 0,
-    //        Role = user.Role ?? "Admin",
-    //        Designation = staff?.Designation ?? "Admin",
-    //        DoctorId = doctor?.Id ?? 0
-    //    };
-    //}
 
     public TokenResponse Login(LoginRequest login)
     {
@@ -159,18 +134,24 @@ public class AuthService : IAuthService
             StaffId = user.StaffId ?? 0,
             Role = user.Role ?? "Admin",
             Designation = staff?.Designation ?? "Admin",
-            DoctorId = user.DoctorId ?? 0  
+            DoctorId = user.DoctorId ?? 0,
+            PatientId = user.PatientId
         };
     }
 
     private string GenerateToken(User user)
     {
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(ClaimTypes.Name, user.UserLoginName),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Role, user.Role)
+            new Claim(ClaimTypes.Role, user.Role?? "Patient")
         };
+
+        if (user.PatientId.HasValue)
+        {
+            claims.Add(new Claim("PatientId", user.PatientId.Value.ToString()));
+        }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

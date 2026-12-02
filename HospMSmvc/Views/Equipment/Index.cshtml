@@ -1,0 +1,66 @@
+﻿@model IEnumerable<Hospital.Shared.Models.Equipment>
+@{
+    ViewData["Title"] = "Medical Equipment Inventory";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-stethoscope"></i> Medical Equipment Inventory</h1>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Registered Equipment List</h3>
+            <div class="box-tools">
+                <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add New Equipment</a>
+            </div>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Equipment Name</th>
+                        <th>Serial Number</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Purchase Date</th>
+                        <th style="width: 120px; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.EquipmentName</strong></td>
+                            <td><code>@item.SerialNumber</code></td>
+                            <td>@(item.Department?.Name ?? "N/A")</td>
+                            <td>
+                                @if (item.Status == "Operational")
+                                {
+                                    <span class="label label-success">Operational</span>
+                                }
+                                else if (item.Status == "Maintenance")
+                                {
+                                    <span class="label label-warning">Maintenance</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">Out of Order</span>
+                                }
+                            </td>
+                            <td>@(item.PurchaseDate.HasValue ? item.PurchaseDate.Value.ToString("yyyy-MM-dd") : "N/A")</td>
+                            <td style="text-align: center;">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-xs btn-primary" title="Edit">
+                                    <i class="fa fa-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-xs btn-danger" title="Delete">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -162,47 +162,92 @@ public class ScheduleService : IScheduleService
         // ======================================================
         // WEEKLY
         // ======================================================
+        //if (model.ScheduleType == 1)
+        //{
+        //    foreach (var day in model.SelectedDays ?? new List<int>())
+        //    {
+
+        //        if (!dayTimes.TryGetValue(day, out var time))
+        //            continue;
+
+        //        if (string.IsNullOrWhiteSpace(time.Start) || string.IsNullOrWhiteSpace(time.End))
+        //            continue;
+
+        //        var start = ConvertToDateTime(time.Start);
+        //        var end = ConvertToDateTime(time.End);
+
+        //        var detail = CreateBaseDetail(schedule.Id, model);
+        //        detail.DayOfWeek = day;
+        //        detail.StartTime = start;
+        //        detail.EndTime = end;
+
+        //        _context.scheduleDetail.Add(detail);
+
+        //        //new
+        //        await _context.SaveChangesAsync();
+
+        //        foreach (var br in breaks)
+        //        {
+        //            _context.ScheduleBreak.Add(
+        //                new ScheduleBreak
+        //                {
+        //                    ScheduleDetailId = detail.Id,
+
+        //                    Name = br.Name,
+
+        //                    BreakStartTime =
+        //                        ConvertToDateTime(br.Start),
+
+        //                    BreakEndTime =
+        //                        ConvertToDateTime(br.End)
+        //                });
+        //        }
+        //    }
+        //}
+        // ======================================================
+        // WEEKLY
+        // ======================================================
         if (model.ScheduleType == 1)
         {
             foreach (var day in model.SelectedDays ?? new List<int>())
             {
-                if (!dayTimes.TryGetValue(day, out var time))
-                    continue;
+                // Default Fallback Time
+                string startStr = "09:00:00";
+                string endStr = "17:00:00";
 
-                if (string.IsNullOrWhiteSpace(time.Start) || string.IsNullOrWhiteSpace(time.End))
-                    continue;
+                // Agar user ne custom day-wise time diya ho to wo pick karein
+                if (dayTimes.TryGetValue(day, out var customTime) &&
+                    !string.IsNullOrWhiteSpace(customTime.Start) &&
+                    !string.IsNullOrWhiteSpace(customTime.End))
+                {
+                    startStr = customTime.Start;
+                    endStr = customTime.End;
+                }
 
-                var start = ConvertToDateTime(time.Start);
-                var end = ConvertToDateTime(time.End);
+                var start = ConvertToDateTime(startStr);
+                var end = ConvertToDateTime(endStr);
 
                 var detail = CreateBaseDetail(schedule.Id, model);
-                detail.DayOfWeek = day;
+                detail.DayOfWeek = day; // ✅ ScheduleDetail mein DayOfWeek set hoga
                 detail.StartTime = start;
                 detail.EndTime = end;
 
                 _context.scheduleDetail.Add(detail);
-
-                //new
                 await _context.SaveChangesAsync();
 
                 foreach (var br in breaks)
                 {
-                    _context.ScheduleBreak.Add(
-                        new ScheduleBreak
-                        {
-                            ScheduleDetailId = detail.Id,
-
-                            Name = br.Name,
-
-                            BreakStartTime =
-                                ConvertToDateTime(br.Start),
-
-                            BreakEndTime =
-                                ConvertToDateTime(br.End)
-                        });
+                    _context.ScheduleBreak.Add(new ScheduleBreak
+                    {
+                        ScheduleDetailId = detail.Id,
+                        Name = br.Name,
+                        BreakStartTime = ConvertToDateTime(br.Start),
+                        BreakEndTime = ConvertToDateTime(br.End)
+                    });
                 }
             }
         }
+
 
         // ======================================================
         // CUSTOM DATES
@@ -288,7 +333,8 @@ public class ScheduleService : IScheduleService
         var schedule = await _context.schedule
 
             .Include(s => s.Doctor)
-
+            .ThenInclude(d => d.Department)
+            .Include(s => s.Doctor)
                 .ThenInclude(d => d.Specialization)
 
             .Include(s => s.ScheduleDetails)
@@ -320,40 +366,40 @@ public class ScheduleService : IScheduleService
 
         // Doctor Information
 
-        vm.DoctorName =
-            schedule.Doctor?.Name;
+        vm.DoctorName = schedule.Doctor?.Name;
+        vm.DepartmentName = schedule.Doctor?.Department?.Name ?? "N/A";
 
-        vm.Specialization =
-            schedule.Doctor?.Specialization?.Name;
+        vm.Specialization = schedule.Doctor?.Specialization?.Name;
 
-        vm.Shift =
-            schedule.Doctor?.Shift;
 
-        vm.RoomNo =
-            schedule.Doctor?.RoomNo;
+        vm.Shift = schedule.Doctor?.Shift;
 
-        vm.ConsultationFee =
-            schedule.Doctor?.ConsultationFee ?? 0;
 
-        vm.PhoneNo =
-            schedule.Doctor?.PhoneN;
+        vm.RoomNo = schedule.Doctor?.RoomNo;
+
+
+        vm.ConsultationFee = schedule.Doctor?.ConsultationFee ?? 0;
+
+
+        vm.PhoneNo = schedule.Doctor?.PhoneN;
+
 
         // Statistics
 
-        vm.TotalSlots =
-            schedule.ScheduleDetails.Count;
+        vm.TotalSlots = schedule.ScheduleDetails.Count;
+
 
         vm.BookedAppointments = 10;
 
-        vm.RemainingSlots =
-            vm.TotalSlots - vm.BookedAppointments;
+        vm.RemainingSlots = vm.TotalSlots - vm.BookedAppointments;
+
 
         vm.CancelledAppointments = 2;
 
         // Schedule Details Table
 
-        vm.ScheduleDetails =
-            schedule.ScheduleDetails
+        vm.ScheduleDetails = schedule.ScheduleDetails
+
             .Select(x => new ScheduleDetailVM
             {
                 Id = x.Id,
@@ -433,12 +479,13 @@ public class ScheduleService : IScheduleService
     // //doctor ke schedules ke slots ko readable DisplayDate mein convert karta hai
     public async Task<List<Doctor>> GetDoctorsBySpecializationAsync(int specId)
     {
+        // Fix 1: Filter on Navigation Property if FK property name is different
         var doctors = await _context.doctor
-            .Where(d => d.SpecializationId == specId)
+            .Where(d => d.Specialization.Id == specId) // Agar SpecializationId entity par nahi hai, to navigation property (Specialization.Id) use karein
             .Include(d => d.Specialization)
             .Include(d => d.Schedules)
                 .ThenInclude(s => s.ScheduleDetails)
-                .ThenInclude(sd => sd.ScheduleBreaks)    //new
+                    .ThenInclude(sd => sd.ScheduleBreaks)
             .ToListAsync();
 
         foreach (var doctor in doctors)
@@ -447,22 +494,22 @@ public class ScheduleService : IScheduleService
             {
                 foreach (var detail in schedule.ScheduleDetails)
                 {
-                    DateTime? baseDate = null;
+                    DateOnly? baseDate = null;
 
-                    // =========================
-                    // CUSTOM DATE
-                    // =========================
+                    // 1. CUSTOM DATE
                     if (detail.CustomDate.HasValue)
                     {
-                        baseDate = detail.CustomDate.Value;
+                        // Agar CustomDate model mein DateTime? hai:
+                        baseDate = DateOnly.FromDateTime(detail.CustomDate.Value);
+
+                        // NOTE: Agar CustomDate pehle se hi DateOnly? hai, to direct likhein:
+                        // baseDate = detail.CustomDate.Value;
                     }
 
-                    // =========================
-                    // WEEKLY
-                    // =========================
+                    // 2. WEEKLY
                     else if (detail.DayOfWeek.HasValue)
                     {
-                        var today = DateTime.Today;
+                        var today = DateOnly.FromDateTime(DateTime.Today);
 
                         int diff = detail.DayOfWeek.Value - (int)today.DayOfWeek;
                         if (diff < 0)
@@ -471,18 +518,14 @@ public class ScheduleService : IScheduleService
                         baseDate = today.AddDays(diff);
                     }
 
-                    // =========================
-                    // MONTHLY
-                    // =========================
+                    // 3. MONTHLY
                     else if (detail.DayOfMonth.HasValue)
                     {
                         try
                         {
-                            baseDate = new DateTime(
-                                DateTime.Today.Year,
-                                DateTime.Today.Month,
-                                detail.DayOfMonth.Value
-                            );
+                            var today = DateTime.Today;
+                            // DateOnly constructor (Year, Month, Day) accept karta hai
+                            baseDate = new DateOnly(today.Year, today.Month, detail.DayOfMonth.Value);
                         }
                         catch
                         {
@@ -491,12 +534,16 @@ public class ScheduleService : IScheduleService
                     }
 
                     // =========================
-                    // SET DISPLAY DATE ONLY IF VALID
+                    // DISPLAY DATE & TIMES
                     // =========================
-                    detail.DisplayDate = baseDate?.ToString("dd MMM yyyy") ?? "-";
+                    detail.DisplayDate = baseDate.HasValue
+                        ? baseDate.Value.ToString("dd MMM yyyy")
+                        : "-";
+
+                    // TimeOnly Handling (.ToString("hh:mm tt") is directly valid for TimeOnly)
                     detail.DisplayStartTime = detail.StartTime.HasValue
-    ? detail.StartTime.Value.ToString("hh:mm tt")
-    : "-";
+                        ? detail.StartTime.Value.ToString("hh:mm tt")
+                        : "-";
 
                     detail.DisplayEndTime = detail.EndTime.HasValue
                         ? detail.EndTime.Value.ToString("hh:mm tt")

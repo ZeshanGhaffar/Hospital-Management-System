@@ -1,371 +1,161 @@
-﻿@model Hospital.Shared.Models.Doctor
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorCreateEditVM
 
 @{
-    ViewData["Title"] = "Edit Doctor";
+    ViewData["Title"] = "Edit Doctor Profile";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<!-- 🔴 SELECT2 CSS FOR MULTI-SELECT -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container--default .select2-selection--multiple {
+        border: 1px solid #ccc !important;
+        min-height: 34px !important;
+        border-radius: 4px !important;
+    }
+</style>
 
 <section class="content-header">
     <h2>
-        <i class="fa fa-user-md"></i>
-        Edit Doctor Profile
+        <i class="fa fa-user-md text-primary"></i> Edit Doctor Profile
     </h2>
 </section>
 
 <section class="content">
-
     <div class="row">
         <div class="col-md-10 col-md-offset-1">
-
             <div class="box box-primary">
-
                 <div class="box-header with-border">
-                    <h3 class="box-title">
-                        Doctor Information
-                    </h3>
+                    <h3 class="box-title">Doctor Details & Settings</h3>
                 </div>
 
                 <div class="box-body">
-
-                    <form asp-action="Edit"
-                          asp-controller="Doctor"
-                          asp-route-id="@Model.Id"
-                          method="post">
+                    <form asp-action="Edit" asp-controller="Doctor" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
 
                         <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="StaffId" />
 
-                        <div asp-validation-summary="All"
-                             class="text-danger">
-                        </div>
+                        <div asp-validation-summary="All" class="text-danger"></div>
 
-                        <!-- Tabs -->
-                        <ul class="nav nav-tabs">
-
-                            <li class="active">
-                                <a data-toggle="tab" href="#basic">
-                                    <i class="fa fa-user"></i>
-                                    Basic Info
-                                </a>
-                            </li>
-
-                            <li>
-                                <a data-toggle="tab" href="#professional">
-                                    <i class="fa fa-stethoscope"></i>
-                                    Professional Info
-                                </a>
-                            </li>
-
-                            <li>
-                                <a data-toggle="tab" href="#hospital">
-                                    <i class="fa fa-hospital-o"></i>
-                                    Hospital Info
-                                </a>
-                            </li>
-
-                            <li>
-                                <a data-toggle="tab" href="#contact">
-                                    <i class="fa fa-phone"></i>
-                                    Contact Info
-                                </a>
-                            </li>
-
-                        </ul>
-
-                        <div class="tab-content" style="padding-top:20px;">
-
-                            <!-- ======================= -->
-                            <!-- BASIC INFO -->
-                            <!-- ======================= -->
-                            <div id="basic"
-                                 class="tab-pane fade in active">
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Name</label>
-                                            <input asp-for="Name"
-                                                   class="form-control" />
-                                            <span asp-validation-for="Name"
-                                                  class="text-danger"></span>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>CNIC</label>
-                                            <input asp-for="CNIC"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Gender</label>
-                                            <select asp-for="Gender"
-                                                    class="form-control">
-
-                                                <option value="">Select Gender</option>
-                                                <option>Male</option>
-                                                <option>Female</option>
-
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Age</label>
-                                            <input asp-for="Age"
-                                                   type="number"
-                                                   min="20"
-                                                   max="100"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- ======================= -->
-                            <!-- PROFESSIONAL INFO -->
-                            <!-- ======================= -->
-                            <div id="professional"
-                                 class="tab-pane fade">
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Specialization</label>
-
-                                            <select asp-for="SpecializationId"
-                                                    asp-items="ViewBag.Specializations"
-                                                    class="form-control">
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>PMDC No</label>
-
-                                            <input asp-for="PMDCNo"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Qualification</label>
-
-                                            <input asp-for="Qualification"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Experience Years</label>
-
-                                            <input asp-for="ExperienceYears"
-                                                   type="number"
-                                                   min="0"
-                                                   max="60"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- ======================= -->
-                            <!-- HOSPITAL INFO -->
-                            <!-- ======================= -->
-                            <div id="hospital"
-                                 class="tab-pane fade">
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Consultation Fee</label>
-
-                                            <input asp-for="ConsultationFee"
-                                                   type="number"
-                                                   step="0.01"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Shift</label>
-
-                                            <select asp-for="Shift"
-                                                    class="form-control">
-
-                                                <option>Morning</option>
-                                                <option>Evening</option>
-                                                <option>Night</option>
-
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Room No</label>
-
-                                            <input asp-for="RoomNo"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Availability</label>
-
-                                            <select asp-for="IsAvailable"
-                                                    class="form-control">
-
-                                                <option value="true">Available</option>
-                                                <option value="false">Not Available</option>
-
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Status</label>
-
-                                            <select asp-for="IsActive"
-                                                    class="form-control">
-
-                                                <option value="true">Active</option>
-                                                <option value="false">Inactive</option>
-
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                            <!-- ======================= -->
-                            <!-- CONTACT INFO -->
-                            <!-- ======================= -->
-                            <div id="contact"
-                                 class="tab-pane fade">
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Phone Number</label>
-
-                                            <input asp-for="PhoneN"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label>Email</label>
-
-                                            <input asp-for="Email"
-                                                   class="form-control" />
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="row">
-
-                                    <div class="col-md-12">
-                                        <div class="form-group">
-                                            <label>Address</label>
-
-                                            <textarea asp-for="Address"
-                                                      rows="4"
-                                                      class="form-control">
-                                            </textarea>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
+                        <!-- Render Reusable Form Fields -->
+                        <partial name="_DoctorForm" model="Model" />
 
                         <hr />
 
                         <div class="text-right">
-
-                            <button type="submit"
-                                    class="btn btn-success">
-
-                                <i class="fa fa-save"></i>
-                                Update Doctor
-
+                            <button type="submit" class="btn btn-success">
+                                <i class="fa fa-save"></i> Update Doctor
                             </button>
 
-                            <a asp-action="Details"
-                               asp-route-id="@Model.Id"
-                               class="btn btn-info">
-
-                                <i class="fa fa-eye"></i>
-                                View
-
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                                <i class="fa fa-eye"></i> View Profile
                             </a>
 
-                            <a asp-action="Index"
-                               class="btn btn-default">
-
-                                <i class="fa fa-arrow-left"></i>
-                                Back
-
+                            <a asp-action="Index" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Back
                             </a>
-
                         </div>
-
                     </form>
-
                 </div>
-
             </div>
-
         </div>
     </div>
-
 </section>
 
-@section Scripts
-{
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <!-- 🔴 SELECT2 JS LIBRARY & INITIALIZATION -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Dropdown element target karein
+            var $specSelect = $('#SpecializationIds');
+
+            if ($specSelect.length > 0) {
+                // Ensure Multiple Attribute is Present
+                $specSelect.attr('multiple', 'multiple');
+
+                // Initialize Select2
+                $specSelect.select2({
+                    placeholder: "-- Select Specializations --",
+                    allowClear: true,
+                    width: '100%'
+                });
+            }
+        });
+    </script>
 }
 
+
+
+
+
+
+
+
+
+
+
+
+@*     @model Hospital.Shared.ViewModels.Doctor.DoctorCreateEditVM
+
+@{
+    ViewData["Title"] = "Edit Doctor Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h2>
+        <i class="fa fa-user-md text-primary"></i> Edit Doctor Profile
+    </h2>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-10 col-md-offset-1">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Doctor Details & Settings</h3>
+                </div>
+
+                <div class="box-body">
+                    <form asp-action="Edit" asp-controller="Doctor" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="StaffId" />
+
+                        <div asp-validation-summary="All" class="text-danger"></div>
+
+                        <!-- Render Reusable Form Fields -->
+                        <partial name="_DoctorForm" model="Model" />
+
+                        <hr />
+
+                        <div class="text-right">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fa fa-save"></i> Update Doctor
+                            </button>
+
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                                <i class="fa fa-eye"></i> View Profile
+                            </a>
+
+                            <a asp-action="Index" class="btn btn-default">
+                                <i class="fa fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+ *@

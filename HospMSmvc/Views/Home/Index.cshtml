@@ -1,4 +1,275 @@
-﻿@{
+﻿@using Hospital.Shared.DTO
+@using System.Globalization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Hospital Operations Dashboard";
+
+    var grossVal = (decimal?)ViewBag.GrossChargesToday ?? 0m;
+    var insuranceVal = (decimal?)ViewBag.InsuranceAdjustedToday ?? 0m;
+    var netVal = (decimal?)ViewBag.NetBilledToday ?? 0m;
+
+    var insurancePct = grossVal > 0m
+        ? Math.Clamp((double)(insuranceVal / grossVal) * 100.0, 0.0, 100.0)
+        : 0.0;
+
+    var netPct = grossVal > 0m
+        ? Math.Clamp((double)(netVal / grossVal) * 100.0, 0.0, 100.0)
+        : 0.0;
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <h1>
+        Hospital Operations Dashboard
+        <small>Clinical, Billing &amp; Insurance Overview</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a asp-controller="Home" asp-action="Index"><i class="fa fa-hospital-o"></i> HMS</a></li>
+        <li class="active">Operations Dashboard</li>
+    </ol>
+</section>
+
+<!-- Main content -->
+<section class="content">
+    <!-- Top Hospital KPI Info Boxes -->
+    <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-aqua"><i class="fa fa-stethoscope"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Today's OPD Visits</span>
+                    <span class="info-box-number">@(ViewBag.TodayOpdCount ?? "0")</span>
+                    <small class="text-muted">Active consultations &amp; check-ins</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-green"><i class="fa fa-money"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Net Billed Today</span>
+                    <span class="info-box-number">PKR @netVal.ToString("N2")</span>
+                    <small class="text-muted">Finalized &amp; locked invoices</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="clearfix visible-sm-block"></div>
+
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-yellow"><i class="fa fa-clock-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Pending Charge Queue</span>
+                    <span class="info-box-number">@(ViewBag.PendingChargesCount ?? "0")</span>
+                    <small class="text-muted">Awaiting billing completion</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 col-xs-12">
+            <div class="info-box">
+                <span class="info-box-icon bg-red"><i class="fa fa-shield"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Insurance Adjustments</span>
+                    <span class="info-box-number">PKR @insuranceVal.ToString("N2")</span>
+                    <small class="text-muted">Manual &amp; pre-auth panel claims</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial & Billing Summary Box -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-line-chart"></i> Daily Revenue &amp; Insurance Settlement Summary</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-controller="ChargeCapture" asp-action="Index" class="btn btn-xs btn-primary">
+                            <i class="fa fa-list"></i> Open Billing Queue
+                        </a>
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p class="text-center">
+                                <strong>Gross Charges vs. Insurance Adjustments vs. Net Payable (@DateTime.Now.ToString("dd MMM yyyy"))</strong>
+                            </p>
+                            <div class="progress-group">
+                                <span class="progress-text">Gross Captured Charges</span>
+                                <span class="progress-number"><b>PKR @grossVal.ToString("N2")</b></span>
+                                <div class="progress sm">
+                                    <div class="progress-bar progress-bar-aqua" style="width: @(grossVal > 0m ? "100%" : "0%")"></div>
+                                </div>
+                            </div>
+                            <div class="progress-group">
+                                <span class="progress-text">Insurance / Panel Deductions (<code>InsuranceAdjustment</code>)</span>
+                                <span class="progress-number"><b>PKR @insuranceVal.ToString("N2")</b></span>
+                                <div class="progress sm">
+                                    <div class="progress-bar progress-bar-yellow" style="width: @insurancePct.ToString("0.##", CultureInfo.InvariantCulture)%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-group">
+                                <span class="progress-text">Net Patient / Counter Payable</span>
+                                <span class="progress-number"><b>PKR @netVal.ToString("N2")</b></span>
+                                <div class="progress sm">
+                                    <div class="progress-bar progress-bar-green" style="width: @netPct.ToString("0.##", CultureInfo.InvariantCulture)%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <p class="text-center">
+                                <strong>Departmental Workflow Status</strong>
+                            </p>
+                            <div class="list-group">
+                                <a asp-controller="Appointment" asp-action="Index" class="list-group-item">
+                                    <i class="fa fa-calendar-check-o text-aqua"></i> &nbsp; Reception &amp; OPD Appointments
+                                </a>
+                                <a asp-controller="Doctor" asp-action="Dashboard" class="list-group-item">
+                                    <i class="fa fa-user-md text-blue"></i> &nbsp; Doctor Consultation &amp; Orders
+                                </a>
+                                <a asp-controller="ChargeCapture" asp-action="Index" class="list-group-item">
+                                    <i class="fa fa-file-text-o text-green"></i> &nbsp; Charge Capture &amp; Billing Lock
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="box-footer">
+                    <div class="row">
+                        <div class="col-sm-4 col-xs-12">
+                            <div class="description-block border-right">
+                                <span class="description-percentage text-aqua"><i class="fa fa-hospital-o"></i> GROSS</span>
+                                <h5 class="description-header">PKR @grossVal.ToString("N2")</h5>
+                                <span class="description-text">TOTAL CAPTURED CHARGES</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-xs-12">
+                            <div class="description-block border-right">
+                                <span class="description-percentage text-yellow"><i class="fa fa-shield"></i> PANEL / TPA</span>
+                                <h5 class="description-header">PKR @insuranceVal.ToString("N2")</h5>
+                                <span class="description-text">INSURANCE ADJUSTMENTS</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-xs-12">
+                            <div class="description-block">
+                                <span class="description-percentage text-green"><i class="fa fa-check-circle"></i> NET PAYABLE</span>
+                                <h5 class="description-header">PKR @netVal.ToString("N2")</h5>
+                                <span class="description-text">FINALIZED NET BILLING</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Charge & Billing Queue -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-medkit"></i> Recent Charge Capture &amp; Billing Records</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-controller="ChargeCapture" asp-action="Index" class="btn btn-xs btn-info">View Full Queue</a>
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="table-responsive">
+                        <table class="table no-margin table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>MRN</th>
+                                    <th>Patient Name</th>
+                                    <th>Attending Doctor</th>
+                                    <th>Net Payable</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var recentList = ViewBag.RecentCharges as List<ChargeCaptureDTO>;
+                                }
+                                @if (recentList != null && recentList.Any())
+                                {
+                                    foreach (var item in recentList)
+                                    {
+                                        var isBilled = string.Equals(item.Status, "Billed", StringComparison.OrdinalIgnoreCase);
+                                        var rowNetPayable = item.NetPatientPayableAmount > 0m
+                                            ? item.NetPatientPayableAmount
+                                            : Math.Max(0m, item.TotalAmount - item.InsuranceApprovedAmount);
+
+                                        <tr>
+                                            <td>
+                                                <a asp-controller="ChargeCapture" asp-action="Details" asp-route-id="@item.Id">@item.MRN</a>
+                                            </td>
+                                            <td>@item.PatientName</td>
+                                            <td>@item.DoctorName</td>
+                                            <td><strong>PKR @rowNetPayable.ToString("N2")</strong></td>
+                                            <td>
+                                                <span class="label @(isBilled ? "label-success" : "label-warning")">@item.Status</span>
+                                            </td>
+                                            <td>
+                                                <a asp-controller="ChargeCapture" asp-action="Details" asp-route-id="@item.Id" class="btn btn-xs btn-default">
+                                                    <i class="fa fa-eye"></i> Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">No recent charge capture records found.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title"><i class="fa fa-lock"></i> Billing &amp; Audit Controls</h3>
+                </div>
+                <div class="box-body">
+                    <ul class="list-unstyled">
+                        <li style="margin-bottom: 10px;">
+                            <i class="fa fa-check text-green"></i> <strong>Finalized Record Lock:</strong> Once marked <code>Billed</code>, charge items and adjustments are locked against editing.
+                        </li>
+                        <li style="margin-bottom: 10px;">
+                            <i class="fa fa-check text-green"></i> <strong>Insurance Adjustment Audit:</strong> Panel/manual deductions are recorded as negative <code>InsuranceAdjustment</code> items.
+                        </li>
+                        <li>
+                            <i class="fa fa-check text-green"></i> <strong>Role-Based Session:</strong> Authenticated staff session active for current user (<code>@(User.Identity?.Name ?? "Staff")</code>).
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+
+
+
+
+@* @{
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -25,7 +296,7 @@
                     <div class="info-box-content">
                         <span class="info-box-text">CPU Traffic</span>
                         <span class="info-box-number">90<small>%</small></span>
-                    </div><!-- /.info-box-content -->
+                    @* </div><!-- /.info-box-content -->
                 </div><!-- /.info-box -->
             </div><!-- /.col -->
             <div class="col-md-3 col-sm-6 col-xs-12">
@@ -33,8 +304,8 @@
                     <span class="info-box-icon bg-red"><i class="fa fa-google-plus"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Likes</span>
-                        <span class="info-box-number">41,410</span>
-                    </div><!-- /.info-box-content -->
+                        <span class="info-box-number">41,410</span> *@
+                   @*  </div><!-- /.info-box-content -->
                 </div><!-- /.info-box -->
             </div><!-- /.col -->
             <!-- fix for small devices only -->
@@ -203,8 +474,8 @@
                             </div><!-- /.col -->
                         </div><!-- /.row -->
                     </div><!-- /.box-body -->
-                </div><!-- /.box -->
-                <div class="row">
+                </div><!-- /.box --> *@
+                @* <div class="row">
                     <div class="col-md-6">
                         <!-- DIRECT CHAT -->
                         <div class="box box-warning direct-chat direct-chat-warning">
@@ -355,9 +626,9 @@
                                 </form>
                             </div><!-- /.box-footer-->
                         </div><!--/.direct-chat -->
-                    </div><!-- /.col -->
+                    </div><!-- /.col --> *@
 
-                    <div class="col-md-6">
+                    @* <div class="col-md-6">
                         <!-- USERS LIST -->
                         <div class="box box-danger">
                             <div class="box-header with-border">
@@ -646,3 +917,4 @@
             </div><!-- /.col -->
         </div><!-- /.row -->
     </section><!-- /.content -->
+ *@ 

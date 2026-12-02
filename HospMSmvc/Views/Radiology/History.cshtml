@@ -1,0 +1,81 @@
+﻿@model IEnumerable<Hospital.Shared.ViewModels.Radiology.RadiologyQueueVM>
+
+@{
+    ViewData["Title"] = "Radiology History & Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-history text-blue"></i> Radiology Archive
+        <small>Completed Diagnostic Reports History</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Radiology Desk</a></li>
+        <li class="active">History</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="box box-success">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-list-alt"></i> Reported & Completed Scans</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr style="background-color: #f4f4f4;">
+                        <th>Order ID</th>
+                        <th>Patient Name / MRN</th>
+                        <th>Referring Doctor</th>
+                        <th>Order Date</th>
+                        <th>Completed Tests</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.RadiologyOrderId</strong></td>
+                                <td>
+                                    <i class="fa fa-user text-muted"></i> <strong>@order.PatientName</strong>
+                                    @if (!string.IsNullOrEmpty(order.MRN))
+                                    {
+                                        <br /><small class="text-muted">MRN: @order.MRN</small>
+                                    }
+                                </td>
+                                <td><i class="fa fa-user-md text-info"></i> @order.DoctorName</td>
+                                <td><i class="fa fa-calendar text-muted"></i> @order.OrderDate.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                                <td>
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <span class="label label-success" style="margin-right:3px;">@item.TestName (@item.Modality)</span>
+                                    }
+                                </td>
+                                <td><span class="label label-success">@order.OrderStatus</span></td>
+                                <td class="text-center">
+                                    <a asp-action="PrintReport" asp-route-id="@order.RadiologyOrderId" class="btn btn-info btn-xs" target="_blank">
+                                        <i class="fa fa-print"></i> Print Official Report
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted" style="padding: 20px;">
+                                <i class="fa fa-info-circle fa-2x"></i><br />
+                                No completed radiology records found in history.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,215 @@
+﻿@model Hospital.Shared.ViewModels.Insurance.InsuranceDashboardVM
+
+@{
+    ViewData["Title"] = "Insurance, TPA & Corporate Panels";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-id-card text-aqua"></i> Insurance & TPA / Corporate Panel
+        <small>Policy Verification, Pre-Authorization & Claims</small>
+    </h1>
+</section>
+
+<section class="content">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button>@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button>@TempData["Error"]</div>
+    }
+
+    <div class="row" style="margin-bottom: 15px;">
+        <div class="col-md-12">
+            <a asp-action="CreatePanel" class="btn btn-default"><i class="fa fa-building text-aqua"></i> Add Insurance / Corporate Panel</a>
+            <a asp-action="EnrollPolicy" class="btn btn-info"><i class="fa fa-credit-card"></i> Enroll Patient Policy</a>
+            <a asp-action="CreatePreAuth" class="btn btn-primary"><i class="fa fa-file-text-o"></i> Request Pre-Authorization</a>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row">
+        <div class="col-lg-3 col-xs-6">
+            <div class="small-box bg-aqua">
+                <div class="inner"><h3>@Model.TotalPanels</h3><p>Active Panels / TPAs</p></div>
+                <div class="icon"><i class="fa fa-building"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-xs-6">
+            <div class="small-box bg-green">
+                <div class="inner"><h3>@Model.VerifiedPoliciesCount</h3><p>Verified Policies</p></div>
+                <div class="icon"><i class="fa fa-check-circle"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-xs-6">
+            <div class="small-box bg-yellow">
+                <div class="inner"><h3>@Model.PendingPreAuthCount</h3><p>Pending Pre-Auth</p></div>
+                <div class="icon"><i class="fa fa-clock-o"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-xs-6">
+            <div class="small-box bg-primary">
+                <div class="inner"><h3>@Model.TotalApprovedAmount.ToString("N0")</h3><p>Approved Claim Amount</p></div>
+                <div class="icon"><i class="fa fa-money"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Claims & Pre-Auth Table -->
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-file-text"></i> Claim Pre-Authorization & Settlement</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Claim #</th>
+                        <th>Patient / MRN</th>
+                        <th>Panel & Type</th>
+                        <th>Diagnosis / Procedure</th>
+                        <th>Billed</th>
+                        <th>Approved</th>
+                        <th>Co-Pay</th>
+                        <th>Stage</th>
+                        <th>Approval / Settlement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Claims)
+                    {
+                        <tr>
+                            <td><strong>@c.ClaimNumber</strong></td>
+                            <td><strong>@c.PatientName</strong><br /><small class="text-muted">@c.MRN</small></td>
+                            <td>@c.PanelName <br /><span class="label label-default">@c.TreatmentType</span></td>
+                            <td>@c.DiagnosisOrProcedure</td>
+                            <td>@c.EstimatedOrBilledAmount.ToString("N2")</td>
+                            <td><strong class="text-green">@c.ApprovedAmount.ToString("N2")</strong></td>
+                            <td>@c.PatientCopayAmount.ToString("N2")</td>
+                            <td>
+                                <span class="label @(c.Stage == "Settled" || c.Stage == "PreAuthApproved" ? "label-success" : (c.Stage == "Rejected" ? "label-danger" : "label-warning"))">@c.Stage</span>
+                            </td>
+                            <td>
+                                @if (c.Stage == "PreAuthRequested" || c.Stage == "PreAuthApproved")
+                                {
+                                    <form asp-action="ProcessDecision" method="post" class="form-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="claimId" value="@c.Id" />
+                                        <input type="number" name="approvedAmount" step="0.01" value="@c.ApprovedAmount" class="form-control input-sm" style="width:95px;" required />
+                                        <select name="decision" class="form-control input-sm">
+                                            <option value="PreAuthApproved">Approve Pre-Auth</option>
+                                            <option value="Settled">Settle Claim</option>
+                                            <option value="Rejected">Reject</option>
+                                        </select>
+                                        <input type="text" name="remarks" placeholder="Remarks" class="form-control input-sm" style="width:110px;" />
+                                        <button type="submit" class="btn btn-xs btn-success">Apply</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span>@c.PanelRemarks</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Patient Policies Verification Table -->
+    <div class="box box-info">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-credit-card"></i> Patient Policies & Card Verification</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Patient / MRN</th>
+                        <th>Panel</th>
+                        <th>Policy / Card #</th>
+                        <th>Coverage %</th>
+                        <th>Available Limit</th>
+                        <th>Valid Till</th>
+                        <th>Status</th>
+                        <th>Verify Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Policies)
+                    {
+                        <tr>
+                            <td><strong>@p.PatientName</strong><br /><small class="text-muted">@p.MRN</small></td>
+                            <td>@p.PanelName</td>
+                            <td><strong>@p.PolicyNumber</strong><br /><small>Card: @p.CardNumber</small></td>
+                            <td>@p.CoveragePercent%</td>
+                            <td><strong>@p.AvailableLimit.ToString("N2")</strong></td>
+                            <td>@p.ValidTo.ToString("dd-MMM-yyyy")</td>
+                            <td>
+                                <span class="label @(p.VerificationStatus == "Verified" ? "label-success" : (p.VerificationStatus == "Rejected" ? "label-danger" : "label-warning"))">@p.VerificationStatus</span>
+                            </td>
+                            <td>
+                                @if (p.VerificationStatus != "Verified")
+                                {
+                                    <form asp-action="VerifyPolicy" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="policyId" value="@p.Id" />
+                                        <input type="hidden" name="status" value="Verified" />
+                                        <button type="submit" class="btn btn-xs btn-success"><i class="fa fa-check"></i> Verify</button>
+                                    </form>
+                                }
+                                @if (p.VerificationStatus != "Rejected")
+                                {
+                                    <form asp-action="VerifyPolicy" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="policyId" value="@p.Id" />
+                                        <input type="hidden" name="status" value="Rejected" />
+                                        <button type="submit" class="btn btn-xs btn-danger"><i class="fa fa-times"></i> Reject</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Panels Directory -->
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-building"></i> Registered Insurance / TPA / Corporate Panels</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Panel Name</th>
+                        <th>Type</th>
+                        <th>Contact</th>
+                        <th>Default Coverage</th>
+                        <th>Max Limit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pn in Model.Panels)
+                    {
+                        <tr>
+                            <td><strong>@pn.PanelCode</strong></td>
+                            <td>@pn.PanelName</td>
+                            <td><span class="label label-info">@pn.PanelType</span></td>
+                            <td>@pn.ContactPerson (@pn.PhoneNo)</td>
+                            <td>@pn.DefaultCoveragePercent%</td>
+                            <td>@pn.MaxClaimLimit.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

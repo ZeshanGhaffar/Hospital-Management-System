@@ -1,0 +1,89 @@
+﻿@model IEnumerable<Hospital.Shared.Models.StaffPayroll>
+@{
+    ViewData["Title"] = "Staff Payroll List";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-money"></i> Generated Staff Payrolls</h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Payroll List</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Payroll History</h3>
+                    <div class="box-tools">
+                        <a asp-action="GeneratePayroll" class="btn btn-primary btn-sm">
+                            <i class="fa fa-plus"></i> Generate New Payroll
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                            <h4><i class="icon fa fa-check"></i> Success!</h4>
+                            @TempData["Success"]
+                        </div>
+                    }
+
+                    <table class="table table-bordered table-striped mt-3">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Staff ID</th>
+                                <th>Month/Year</th>
+                                <th>Basic Salary</th>
+                                <th>Allowances</th>
+                                <th>Deductions</th>
+                                <th>Net Salary</th>
+                                <th>Status</th>
+                                <th>Generated Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.Id</td>
+                                        <td><strong>#STF-@item.StaffId</strong></td>
+                                        <td>@item.Month / @item.Year</td>
+                                        <td>@item.BasicSalary.ToString("N2")</td>
+                                        <td>@item.Allowances.ToString("N2")</td>
+                                        <td>@item.Deductions.ToString("N2")</td>
+                                        <td><strong class="text-success">@item.NetSalary.ToString("N2")</strong></td>
+                                        <td>
+                                            @if (item.PaymentStatus == "Paid")
+                                            {
+                                                <span class="label label-success">Paid</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-warning">Unpaid</span>
+                                            }
+                                        </td>
+                                        <td>@item.GeneratedAt.ToString("dd-MMM-yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted">No payroll records found.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

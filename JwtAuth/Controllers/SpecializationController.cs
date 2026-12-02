@@ -22,7 +22,7 @@ public class SpecializationController : ControllerBase
     }
 
 
-    [Authorize(Roles = "Admin,Doctor,Nurse,Receptionist")]
+    [Authorize(Roles = "Admin,Doctor,Nurse,Receptionist,Accountant")]
     [HttpGet("get")]
     public async Task<IActionResult> GetAll()
     {
@@ -31,7 +31,7 @@ public class SpecializationController : ControllerBase
     }
 
 
-    [Authorize(Roles = "Admin,Doctor,Nurse,Receptionist")]
+    [Authorize(Roles = "Admin,Doctor,Nurse,Receptionist,Accountant")]
     [HttpGet("details/{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -77,7 +77,21 @@ public class SpecializationController : ControllerBase
         if (!result) return NotFound();
         return Ok();
     }
+
+
+    [Authorize(Roles = "Admin,Doctor,Nurse,Receptionist,Accountant")]
+    [HttpGet("get-by-department/{departmentId}")]
+    public async Task<IActionResult> GetByDepartment(int departmentId)
+    {
+        var result = await _service.GetByDepartmentAsync(departmentId);
+        return Ok(result);
+    }
 }
+
+
+
+
+
 //old
 //[HttpGet("get")]
 //public async Task<IActionResult> GetSpecializations()

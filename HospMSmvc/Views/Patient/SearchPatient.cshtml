@@ -61,7 +61,7 @@
 
                         <td>
 
-                            <button class="btn btn-primary btn-sm" onclick="selectPatient
+                            @* <button class="btn btn-primary btn-sm" onclick="selectPatient
                                 (
                                 '@patient.MRN',
                                 '@patient.PhoneNo',
@@ -74,6 +74,20 @@
 
                                 Select
 
+                            </button> *@
+
+                            <button type="button"class="btn btn-primary btn-sm select-patient-btn"
+        
+                                    data-id="@patient.Id"
+                                    data-mrn="@patient.MRN"
+                                    data-phone="@patient.PhoneNo"
+                                    data-name="@patient.PName"
+                                    data-cnic="@patient.CNIC"
+                                    data-age="@patient.Age"
+                                    data-gender="@patient.Gender"
+                                    data-address="@patient.Address"
+                                    data-lastvisit="@patient.LastVisit">
+                                Select
                             </button>
 
                         </td>
@@ -99,8 +113,194 @@
     @* Process start after modal open *@
 
 @* new *@
+
+
+
 <script>
 
+    // =========================================
+    // SELECT PATIENT (MAIN SEARCH TABLE)
+    // =========================================
+
+    // $(document).on("click", ".select-patient-btn, .existingBtn", function () {
+
+    //     let btn = $(this);
+
+    //     selectPatient(
+    //         btn.data("id"),
+    //         btn.data("mrn"),
+    //         btn.data("phone"),
+    //         btn.data("name"),
+    //         btn.data("cnic"),
+    //         btn.data("age"),
+    //         btn.data("gender"),
+    //         btn.data("address"),
+    //         btn.data("lastvisit")
+    //     );
+
+    // });
+
+    //new
+
+    $(document)
+    .off("click", ".select-patient-btn")
+    .on("click", ".select-patient-btn", function () {
+
+        let btn = $(this);
+
+        selectPatient(
+            btn.data("id"),
+            btn.data("mrn"),
+            btn.data("phone"),
+            btn.data("name"),
+            btn.data("cnic"),
+            btn.data("age"),
+            btn.data("gender"),
+            btn.data("address"),
+            btn.data("lastvisit")
+        );
+    });
+
+
+    // =========================================
+    // COMMON SELECT PATIENT FUNCTION
+    // =========================================
+
+    // function selectPatient(
+    //     patientId,
+    //     MRN,
+    //     phone,
+    //     name,
+    //     cnic,
+    //     age,
+    //     gender,
+    //     address,
+    //     lastVisit
+    // ) {
+
+    //     $("#SelectedPatientRecordId").val(patientId);
+
+    //     $("#MRN").val(MRN);
+    //     $("#PhoneNo").val(phone).trigger("change");
+
+    //     $("#PName").val(name);
+    //     $("#CNIC").val(cnic);
+    //     $("#Age").val(age);
+    //     $("#Gender").val(gender);
+    //     $("#Address").val(address);
+    //     $("#LastVisit").val(lastVisit);
+
+    //     $("#IsExistingPatient").val("true");
+
+    //     $("#appModal").modal("hide");
+
+    // }
+
+    //new
+
+function selectPatient(
+    patientId,
+    MRN,
+    phone,
+    name,
+    cnic,
+    age,
+    gender,
+    address,
+    lastVisit
+) {
+
+    patientId = parseInt(patientId);
+
+    if (!patientId || patientId <= 0) {
+        alert("Invalid Patient ID.");
+        return;
+    }
+
+    // Global ID
+    window.selectedPatientId = patientId;
+
+    // Main patient form
+    $("#SelectedPatientRecordId").val(patientId);
+
+    $("#MRN").val(MRN);
+    $("#PhoneNo").val(phone).trigger("change");
+
+    $("#PName").val(name);
+    $("#CNIC").val(cnic);
+    $("#Age").val(age);
+    $("#Gender").val(gender);
+    $("#Address").val(address);
+
+    // Existing patient flag
+    $("#IsExistingPatient").val("true");
+
+    // Specialization modal
+    $("#specializationModal #SelectedPatientId").val(patientId);
+
+    // Close search modal
+    $("#appModal").modal("hide");
+}
+
+
+    // =========================================
+    // SEARCH FILTER
+    // =========================================
+
+    $(document).on("keyup", "#searchBox", function () {
+
+        var value = $(this).val().toLowerCase();
+
+        $(this).closest(".box-body")
+            .find("tbody tr")
+            .filter(function () {
+
+                $(this).toggle(
+                    $(this).text().toLowerCase().indexOf(value) > -1
+                );
+
+            });
+
+    });
+
+
+    // =========================================
+    // OPEN NEW PATIENT REGISTRATION
+    // =========================================
+
+    function openCreate(phone = '') {
+
+        $.get('/Patient/Create?popup=true&phone=' + encodeURIComponent(phone), function (data) {
+
+            $("#modalContent").html(data);
+            $("#appModal").modal("show");
+
+        });
+
+    }
+
+</script>
+
+@* <script>
+
+
+    $(document).on("click", ".select-patient-btn", function () {  /* new */
+
+    let btn = $(this);
+
+    selectPatient(
+        btn.data("id"),
+        btn.data("mrn"),
+        btn.data("phone"),
+        btn.data("name"),
+        btn.data("cnic"),
+        btn.data("age"),
+        btn.data("gender"),
+        btn.data("address"),
+        btn.data("lastvisit")
+    );
+
+});
     // ================================
     // SELECT PATIENT
     // ================================
@@ -293,197 +493,4 @@
 </script>
 
 
-@*     <script>
-
-        // ================================
-        // SELECT PATIENT (modal se main form fill + table build)
-        // ================================
-        function selectPatient(
-            MRN,
-            phone,
-            name,
-            cnic,
-            age,
-            gender,
-            address,
-            LastVisit
-        ) {
-
-            // fill main form
-            $("#MRN").val(MRN);
-
-            let option = new Option(phone, phone, true, true);
-
-            $("#PhoneNo")
-                .append(option)
-                .trigger('change');
-
-            $("#PName").val(name);
-            $("#CNIC").val(cnic);
-            $("#Age").val(age);
-            $("#Gender").val(gender);
-            $("#Address").val(address);
-            $("#LastVisit").val(LastVisit);
-
-            // close modal
-            $("#appModal").modal("hide");
-
-            // =========================
-            // BUILD EXISTING PATIENTS TABLE
-            // =========================
-            let hasRecords = false;
-
-            let table = `
-            <section class="content-header">
-                <div class="row">
-                    <div class="col-md-auto">
-                        <div class="box box-shadow" style="padding:15px;">
-
-                            <div class="box-body">
-
-                                <input type="text" id="searchBox"
-                                       placeholder="Search patient..."
-                                       class="form-control form-control-sm mb-2"
-                                       style="width:200px;" />
-
-                                <table class="table table-bordered table-striped">
-
-                                    <thead>
-                                        <tr>
-                                            <th>MRN</th>
-                                            <th>Name</th>
-                                            <th>Age</th>
-                                            <th>Gender</th>
-                                            <th>LastVisit</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-            `;
-
-            $("#patientTable tbody tr").each(function () {
-
-                let row = $(this);
-
-                let rowMRN = row.find("td:eq(0)").text().trim();
-                let rowName = row.find("td:eq(1)").text().trim();
-                let rowPhone = row.find("td:eq(2)").text().trim();
-                let rowGender = row.find("td:eq(3)").text().trim();
-                let rowAge = row.find("td:eq(4)").text().trim();
-                let rowLastVisit = row.find("td:eq(5)").text().trim();
-
-                if (rowMRN !== MRN) {
-
-                    hasRecords = true;
-
-                    table += `
-                        <tr style="text-align:center">
-
-                            <td>${rowMRN}</td>
-                            <td>${rowName}</td>
-                            <td>${rowAge}</td>
-                            <td>${rowGender}</td>
-                            <td>${rowLastVisit}</td>
-
-                            <td>
-                                <button type="button"
-                                    class="btn btn-primary btn-sm existingBtn"
-                                    data-mrn="${rowMRN}"
-                                    data-phone="${rowPhone}"
-                                    data-name="${rowName}"
-                                    data-cnic=""
-                                    data-age="${rowAge}"
-                                    data-gender="${rowGender}"
-                                    data-address=""
-                                    data-lastvisit="${rowLastVisit}">
-                                    Select
-                                </button>
-                            </td>
-
-                        </tr>
-                    `;
-                }
-            });
-
-            table += `
-                                    </tbody>
-                                </table>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            `;
-
-            if (hasRecords) {
-                $("#existingPatientsWrapper").show();
-                $("#existingPatientsContainer").html(table);
-            } else {
-                $("#existingPatientsWrapper").hide();
-                $("#existingPatientsContainer").html("");
-            }
-        }
-
-
-        // ================================
-        // EXISTING PATIENT SELECT BUTTON (FIXED)
-        // ================================
-        $(document).on("click", ".existingBtn", function () {
-
-            let btn = $(this);
-
-            $("#MRN").val(btn.data("mrn"));
-
-            let phone = btn.data("phone");
-
-            let option = new Option(phone, phone, true, true);
-
-            $("#PhoneNo")
-                .append(option)
-                .trigger('change');
-
-            $("#PName").val(btn.data("name"));
-            $("#CNIC").val(btn.data("cnic"));
-            $("#Age").val(btn.data("age"));
-            $("#Gender").val(btn.data("gender"));
-            $("#Address").val(btn.data("address"));
-            $("#LastVisit").val(btn.data("lastvisit"));
-        });
-
-
-        // ================================
-        // SEARCH FILTER (FIXED OUTSIDE)
-        // ================================
-        $(document).on("keyup", "#searchBox", function () {
-
-            var value = $(this).val().toLowerCase();
-
-            $(this)
-                .closest(".box-body")
-                .find("tbody tr")
-                .filter(function () {
-
-                    $(this).toggle(
-                        $(this).text().toLowerCase().indexOf(value) > -1
-                    );
-
-                });
-        });
-
-
-        // ================================
-        // OPEN CREATE MODAL
-        // ================================
-        function openCreate(phone = '') {
-
-            $.get('/Patient/Create?popup=true&phone=' + phone, function (data) {
-
-                $("#modalContent").html(data);
-                $("#appModal").modal("show");
-
-            });
-        }
-
-    </script> *@
+ *@

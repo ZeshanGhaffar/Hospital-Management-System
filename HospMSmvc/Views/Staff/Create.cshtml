@@ -2,7 +2,10 @@
 
 @{
     Layout = null;
-    var doctors = ViewBag.Doctors as List<Hospital.Shared.Models.Doctor> ?? new();
+    
+    var departments = ViewBag.Departments as List<Hospital.Shared.ViewModels.Department.DepartmentListVM> ?? new();
+    var shifts = ViewBag.Shifts as List<Hospital.Shared.Models.Shift> ?? new();
+    var designations = ViewBag.Designations as List<Hospital.Shared.Models.Designation> ?? new();
 }
 
 <form id="StaffForm" asp-action="Create" asp-controller="Staff" method="post">
@@ -18,38 +21,110 @@
 
     <div class="form-group">
         <label asp-for="Gender"></label>
-        <input asp-for="Gender" class="form-control" />
+        <select asp-for="Gender" class="form-control">
+            <option value="">-- Select Gender --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
     </div>
 
+    <!-- DYNAMIC DESIGNATION DROPDOWN -->
     <div class="form-group">
         <label asp-for="Designation"></label>
-        <select asp-for="Designation" class="form-control" id="designationSelect" onchange="toggleDoctorSelect()">
+        <select asp-for="Designation" class="form-control" id="designationSelect" onchange="handleDesignationChange()">
+            <option value="">-- Select Designation --</option>
+            @foreach (var d in designations)
+            {
+                <option value="@d.Title">@d.Title</option>
+            }
+        </select>
+    </div>
+
+    <!-- ✅ MATCHED FUNCTION NAME IN ONCHANGE -->
+    @* <div class="form-group">
+        <label asp-for="Designation"></label>
+        <select asp-for="Designation" class="form-control" id="designationSelect" onchange="handleDesignationChange()">
             <option value="">-- Select Designation --</option>
             <option value="Doctor">Doctor</option>
             <option value="Nurse">Nurse</option>
             <option value="Receptionist">Receptionist</option>
             <option value="Admin">Admin</option>
+            <option value="HR Manager">HR Manager</option>
+            <option value="HR Officer">HR Officer</option>
+            <option value="Paramedics">Ambulance staff</option>
+            <option value="Technicians">Radiology</option>
+            <option value="Pharmacy">On‑call pharmacist</option>
+            <option value="Accountant">Accountant</option>
         </select>
+    </div> *@
+
+    <!-- 🩺 1. DOCTOR DYNAMIC FIELDS -->
+    <div id="doctorFieldsGroup" class="dynamic-group" style="display: none; background-color: #f0f8ff; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #bce8f1;">
+        <h5 style="color: #31708f; margin-top: 0;"><i class="fa fa-user-md"></i> Doctor Profile Details</h5>
+        <div class="form-group">
+            <label>PMDC / License No</label>
+            <input type="text" name="PMDCNo" class="form-control" placeholder="e.g. 12345-P" />
+        </div>
+        <div class="form-group">
+            <label>Consultation Fee (PKR)</label>
+            <input type="number" name="ConsultationFee" class="form-control" placeholder="e.g. 2000" />
+        </div>
     </div>
 
-    <!-- ✅ Doctor select — sirf Designation=Doctor par dikhega -->
-    <div class="form-group" id="doctorDiv" style="display:none;">
-        <label>Link to Doctor Record <span class="text-danger">*</span></label>
-        <select asp-for="DoctorId" class="form-control">
-            <option value="">-- Select Doctor --</option>
-            @foreach (var d in doctors)
+    <!-- 🩺 2. NURSE DYNAMIC FIELDS -->
+    <div id="nurseFieldsGroup" class="dynamic-group" style="display: none; background-color: #fcf8e3; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #faebcc;">
+        <h5 style="color: #8a6d3b; margin-top: 0;"><i class="fa fa-heartbeat"></i> Nursing Details</h5>
+        <div class="form-group">
+            <label>Nursing Council Registration No</label>
+            <input type="text" name="NursingLicenseNo" class="form-control" placeholder="e.g. N-98765" />
+        </div>
+        <div class="form-group">
+            <label>Assigned Ward / Unit</label>
+            <select name="AssignedWard" class="form-control">
+                <option value="">-- Select Ward --</option>
+                <option value="ICU">ICU / CCU</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Operation Theater">Operation Theater (OT)</option>
+                <option value="General Ward">General Ward</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 💼 3. HR DYNAMIC FIELDS -->
+    <div id="hrFieldsGroup" class="dynamic-group" style="display: none; background-color: #f4f5f7; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #dcdfe6;">
+        <h5 style="color: #333; margin-top: 0;"><i class="fa fa-id-badge"></i> HR & Administration Details</h5>
+        <div class="form-group">
+            <label>Employee Pay Grade / Band</label>
+            <input type="text" name="PayGrade" class="form-control" placeholder="e.g. Grade 17 / BPS-17" />
+        </div>
+        <div class="form-group">
+            <label>Emergency Contact Person</label>
+            <input type="text" name="EmergencyContact" class="form-control" placeholder="Relative Name & Phone" />
+        </div>
+    </div>
+
+    <!-- 🖥️ 4. RECEPTIONIST DYNAMIC FIELDS -->
+    <div id="receptionFieldsGroup" class="dynamic-group" style="display: none; background-color: #e8f8f5; padding: 12px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #a3e4d7;">
+        <h5 style="color: #16a085; margin-top: 0;"><i class="fa fa-desktop"></i> Front Desk Details</h5>
+        <div class="form-group">
+            <label>Counter Number</label>
+            <input type="text" name="CounterNo" class="form-control" placeholder="e.g. Counter 02 (OPD)" />
+        </div>
+    </div>
+
+    <!-- ✅ Department dropdown -->
+    <div class="form-group">
+        <label>Department</label>
+        <select asp-for="DepartmentId" class="form-control">
+            <option value="">-- Select Department --</option>
+            @foreach (var d in departments)
             {
                 <option value="@d.Id">@d.Name</option>
             }
         </select>
-        <small class="text-muted">Yeh staff member kis Doctor record se link hoga</small>
     </div>
 
- @*    //dropdown *@
-    @{
-        var shifts = ViewBag.Shifts as List<Hospital.Shared.Models.Shift> ?? new();
-    }
-
+    <!-- ✅ Shift dropdown -->
     <div class="form-group">
         <label>Shift</label>
         <select asp-for="ShiftId" class="form-control">
@@ -87,23 +162,26 @@
     </div>
     <div class="form-group">
         <label asp-for="JoiningDate"></label>
-        <input asp-for="JoiningDate" type="date" class="form-control" />
+        <input asp-for="JoiningDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
     </div>
     <button id="saveBtn" type="button" class="btn btn-success">Save</button>
 </form>
 
+<!-- ⚡ Dynamic Handler Script -->
 <script>
-    function toggleDoctorSelect() {
-        var designation = $("#designationSelect").val();
-        if (designation === "Doctor") {
-            $("#doctorDiv").show();
-        } else {
-            $("#doctorDiv").hide();
+    function handleDesignationChange() {
+        var selected = $('#designationSelect').val();
+
+        $('.dynamic-group').hide();
+
+        if (selected === 'Doctor') {
+            $('#doctorFieldsGroup').slideDown(200);
+        } else if (selected === 'Nurse') {
+            $('#nurseFieldsGroup').slideDown(200);
+        } else if (selected === 'HR Manager' || selected === 'HR Officer' || selected === 'Admin') {
+            $('#hrFieldsGroup').slideDown(200);
+        } else if (selected === 'Receptionist') {
+            $('#receptionFieldsGroup').slideDown(200);
         }
     }
-
-    // Page load par bhi check karo (Edit ke liye)
-    $(document).ready(function () {
-        toggleDoctorSelect();
-    });
 </script>

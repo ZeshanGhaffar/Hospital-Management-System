@@ -19,265 +19,413 @@ public class DoctorService : IDoctorService
     private readonly HospitalManagementSContext _context;
     private readonly ISlotService _slotService;
     private readonly IActivityLogService _logService;
-    public DoctorService(HospitalManagementSContext context, ISlotService slotService, IActivityLogService logService)
+    private readonly INotificationService _notificationService;
+    private readonly IRadiologyService _radiologyService;
+
+    public DoctorService(HospitalManagementSContext context, ISlotService slotService, IActivityLogService logService, INotificationService notificationService, IRadiologyService radiologyService)
     {
         _context = context;
         _slotService = slotService;
         _logService = logService;
+        _notificationService = notificationService;
+        _radiologyService = radiologyService;
     }
 
-    public async Task<Doctor> CreateDoctorAsync(Doctor obj)
+
+    // 1. Get Doctor For Edit (ViewModel Mapping in Service)
+    public async Task<DoctorCreateEditVM?> GetForEditAsync(int id)
     {
-        var doctor = new Doctor
+        var doc = await _context.doctor.Include(d => d.DoctorSpecializations)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(d => d.Id == id && d.IsDeleted == false);
+
+        if (doc == null) return null;
+
+        return new DoctorCreateEditVM
         {
-            Name = obj.Name,
-            PhoneN = obj.PhoneN,
-            Email = obj.Email,
-            Gender = obj.Gender,
-            Age = obj.Age,
-            Address = obj.Address,
-            SpecializationId = obj.SpecializationId,
-            CNIC = obj.CNIC,
-            PMDCNo = obj.PMDCNo,
-            Qualification = obj.Qualification,
-            ExperienceYears = obj.ExperienceYears,
-            ConsultationFee = obj.ConsultationFee,
-            Shift = obj.Shift,
-            RoomNo = obj.RoomNo,
-            IsAvailable = obj.IsAvailable,
-
-            IsActive = true,
-            CreatedAt = DateTime.Now,
-            UpdatedAt = DateTime.Now,
-            CreatedBy = 1,
-            UpdatedBy = 1
-
+            Id = doc.Id,
+            StaffId = doc.StaffId,
+            SpecializationIds = doc.DoctorSpecializations.Select(ds => ds.SpecializationId).ToList(),
+            DepartmentId = doc.DepartmentId,
+            PMDCNo = doc.PMDCNo,
+            Qualification = doc.Qualification,
+            ExperienceYears = doc.ExperienceYears,
+            ConsultationFee = doc.ConsultationFee,
+            Shift = doc.Shift,
+            RoomNo = doc.RoomNo,
+            IsAvailable = doc.IsAvailable,
+            IsActive = doc.IsActive,
+            PMDCVerificationDate = doc.PMDCVerificationDate,
+            PMDCRenewalDate = doc.PMDCRenewalDate,
+            PMDCExpiryDate = doc.PMDCExpiryDate,
+            PMDCStatus = doc.PMDCStatus
         };
-        _context.doctor.Add(doctor);
-        await _context.SaveChangesAsync();
-
-        return doctor;
     }
 
-
-    //---------------------
-    //Update doctor
-
-    public async Task<Doctor?> UpdateDoctorAsync(int id, Doctor obj)
+    public async Task<int> CreateDoctorAsync(DoctorCreateEditVM vm)
     {
-        var doctor = await _context.doctor.FindAsync(id);
+        if (vm == null) throw new Exception("Doctor data is required.");
+        if (vm.StaffId == null || vm.StaffId <= 0) throw new Exception("Please select Doctor Staff.");
 
-        if (doctor == null)
-            return null;
+        // NAYI VALIDATION:
+        if (vm.SpecializationIds == null || !vm.SpecializationIds.Any())
+            throw new Exception("Please select at least one Specialization.");
 
+        var staff = await _context.staffMember.AsNoTracking().FirstOrDefaultAsync(x => x.Id == vm.StaffId);
+        if (staff == null) throw new Exception("Selected Staff Member does not exist.");
+        if (!staff.IsActive) throw new Exception("Selected Staff Member is inactive.");
+        if (!string.Equals(staff.Designation, "Doctor", StringComparison.OrdinalIgnoreCase))
+            throw new Exception("Selected Staff Member is not designated as Doctor.");
 
-        doctor.Name = obj.Name;
-        doctor.CNIC = obj.CNIC;
-        doctor.Gender = obj.Gender;
-        doctor.Age = obj.Age;
-        doctor.SpecializationId = obj.SpecializationId;
-        doctor.PMDCNo = obj.PMDCNo;
-        doctor.Qualification = obj.Qualification;
-        doctor.ExperienceYears = obj.ExperienceYears;
-        doctor.ConsultationFee = obj.ConsultationFee;
-        doctor.Shift = obj.Shift;
-        doctor.RoomNo = obj.RoomNo;
-        doctor.PhoneN = obj.PhoneN;
-        doctor.Email = obj.Email;
-        doctor.Address = obj.Address;
-        doctor.IsActive = obj.IsActive;
-        doctor.IsAvailable = obj.IsAvailable;
-        doctor.UpdatedAt = DateTime.Now;
+        bool alreadyLinked = await _context.doctor.AnyAsync(x => x.StaffId == staff.Id && x.IsDeleted == false);
+        if (alreadyLinked) throw new Exception("This Staff Member is already linked with another Doctor.");
 
-        await _context.SaveChangesAsync();
-        return doctor;
+        try
+        {
+            var doctor = new Doctor
+            {
+                StaffId = staff.Id,
+                Name = staff.Name,
+                Age = staff.Age ?? 0,
+                Gender = string.IsNullOrWhiteSpace(staff.Gender) ? "Other" : staff.Gender,
+                PhoneN = staff.PhoneNo,
+                Email = staff.Email,
+                Address = staff.Address,
+                CNIC = staff.CNIC,
+                DepartmentId = vm.DepartmentId ?? staff.DepartmentId,
+                // SpecializationId = vm.SpecializationId, <--- ISKO DELETE KAR DIJIE
+                PMDCNo = vm.PMDCNo,
+                Qualification = vm.Qualification,
+                ExperienceYears = vm.ExperienceYears,
+                ConsultationFee = vm.ConsultationFee,
+                Shift = vm.Shift,
+                RoomNo = vm.RoomNo,
+                IsAvailable = vm.IsAvailable ?? true,
+                IsActive = vm.IsActive ?? true,
+                IsDeleted = false,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                CreatedBy = 1,
+                UpdatedBy = 1
+            };
+
+            _context.doctor.Add(doctor);
+            await _context.SaveChangesAsync(); // Ye line Doctor ko ID assign kar degi
+
+            // NAYA CODE: Multi-Specializations Insert Karne Ke Liye
+            foreach (var specId in vm.SpecializationIds)
+            {
+                _context.DoctorSpecializations.Add(new DoctorSpecialization
+                {
+                    DoctorId = doctor.Id,
+                    SpecializationId = specId
+                });
+            }
+            await _context.SaveChangesAsync();
+
+            return doctor.Id;
+        }
+        catch (Exception ex)
+        {
+            var current = ex;
+            while (current.InnerException != null) current = current.InnerException;
+            throw new Exception(current.Message);
+        }
     }
-
-
     //---------------------
-    //appointmetn create new
 
-    public async Task<AppointmentResponseVM> CreateAppointmentAsync(CreateAppointmentRequest obj)
+
+    public async Task<Doctor?> UpdateDoctorAsync(int id, DoctorCreateEditVM vm)
     {
-        // ------------------------
-        // DOCTOR
-
         var doctor = await _context.doctor
-            .Include(d => d.Specialization)
-            .FirstOrDefaultAsync(d => d.Id == obj.DoctorId);
+            .Include(d => d.DoctorSpecializations) // Existing specializations include karein
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted == false);
 
-        // ------------------------
-        // PATIENT
+        if (doctor == null) return null;
 
-        var patient = await _context.patient
-            .FirstOrDefaultAsync(p => p.Id == obj.PatientId);
+        if (vm.StaffId == null || vm.StaffId <= 0)
+            throw new Exception("Please select Doctor Staff.");
 
-        if (doctor == null || patient == null)
-            throw new Exception("Doctor ya Patient exist nahi karte.");
+        // FIX: List validation check karein
+        if (vm.SpecializationIds == null || !vm.SpecializationIds.Any())
+            throw new Exception("Please select at least one Specialization.");
 
-        // ------------------------
-        // SCHEDULE DETAIL
+        var staff = await _context.staffMember.FirstOrDefaultAsync(x => x.Id == vm.StaffId);
+        if (staff == null)
+            throw new Exception("Selected Staff Member not found.");
 
-        var scheduleDetail = await _context.scheduleDetail
-            .FirstOrDefaultAsync(s =>
-                s.Id == obj.ScheduleDetailId &&
-                s.IsAvailable == true);
+        if (!staff.IsActive)
+            throw new Exception("Selected Staff Member is inactive.");
 
-        if (scheduleDetail == null)
-            throw new Exception("Schedule available nahi.");
+        if (!string.Equals(staff.Designation, "Doctor", StringComparison.OrdinalIgnoreCase))
+            throw new Exception("Selected Staff Member is not a Doctor.");
 
-        // ------------------------
-        // 🔥 REAL VALIDATIONS (HOSPITAL RULE)
+        var duplicateDoctor = await _context.doctor
+            .FirstOrDefaultAsync(x => x.StaffId == staff.Id && x.Id != doctor.Id && x.IsDeleted == false);
 
+        if (duplicateDoctor != null)
+            throw new Exception("This Staff Member is already linked with another Doctor.");
 
-        // 1. DATE CHECK
-        var appointmentDate = obj.AppointmentDate == default(DateTime)
-            ? DateTime.Now
-            : obj.AppointmentDate;
-
-        // 2. DAY CHECK (OPTIONAL IF YOU HAVE RULES)
-        var day = appointmentDate.DayOfWeek;
-
-        // ------------------------
-        // LAST APPOINTMENT (PER DOCTOR + PER DAY)
-
-
-        DateTime nextStart = obj.SlotStartTime;
-        DateTime nextEnd = obj.SlotEndTime;
-
-        // ------------------------
-        // TOKEN GENERATION
-
-
-        var token = $"T-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Random.Shared.Next(100, 999)}";
-
-        // ------------------------
-        // APPOINTMENT SAVE
-
-
-        var appointment = new Appointment
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
         {
-            DoctorId = doctor.Id,
-            PatientId = patient.Id,
-            ScheduleDetailId = scheduleDetail.Id,
+            // 🟢 BASIC STAFF INFO MAP
+            doctor.StaffId = staff.Id;
+            doctor.Name = staff.Name;
+            doctor.Age = staff.Age ?? 0;
+            doctor.Gender = staff.Gender ?? "Other";
+            doctor.PhoneN = staff.PhoneNo;
+            doctor.Email = staff.Email;
+            doctor.Address = staff.Address;
+            doctor.CNIC = staff.CNIC;
 
-            AppointmentDate = appointmentDate,
+            // 🟢 DEPARTMENT FIX
+            doctor.DepartmentId = (vm.DepartmentId.HasValue && vm.DepartmentId > 0)
+                                  ? vm.DepartmentId
+                                  : staff.DepartmentId;
 
-            Status = "Pending",
-            TokenNumber = token,
+            // 🟢 PROFESSIONAL FIELDS (doctor.SpecializationId LINE YAHAN SE DELETE HO GAYI HAI)
+            doctor.PMDCNo = vm.PMDCNo;
+            doctor.Qualification = vm.Qualification;
+            doctor.ExperienceYears = vm.ExperienceYears;
+            doctor.ConsultationFee = vm.ConsultationFee;
+            doctor.Shift = vm.Shift;
+            doctor.RoomNo = vm.RoomNo;
+            doctor.IsAvailable = vm.IsAvailable ?? doctor.IsAvailable;
+            doctor.IsActive = vm.IsActive ?? doctor.IsActive;
 
-            SlotStartTime = nextStart,
-            SlotEndTime = nextEnd,
+            // 🟢 PMDC DATES & STATUS
+            doctor.PMDCVerificationDate = vm.PMDCVerificationDate;
+            doctor.PMDCRenewalDate = vm.PMDCRenewalDate;
+            doctor.PMDCExpiryDate = vm.PMDCExpiryDate;
+            doctor.PMDCStatus = vm.PMDCStatus;
 
-            CreatedAt = DateTime.Now,
-            UpdatedAt = DateTime.Now,
-            CreatedBy = 1,
-            UpdatedBy = 1,
-            IsActive = true
-        };
+            // 🟢 AUDIT LOGS
+            doctor.UpdatedAt = DateTime.UtcNow;
+            doctor.UpdatedBy = 1;
 
-        _context.appointment.Add(appointment);
-        await _context.SaveChangesAsync();
+            // 🟢 FIX: MANY-TO-MANY SPECIALIZATION UPDATE LOGIC
+            // 1. Existing entries delete karein
+            _context.DoctorSpecializations.RemoveRange(doctor.DoctorSpecializations);
 
-        // ------------------------
-        // RESPONSE (FINAL OUTPUT)
+            // 2. Nayi multi-select Specialization IDs add karein
+            foreach (var specId in vm.SpecializationIds)
+            {
+                doctor.DoctorSpecializations.Add(new DoctorSpecialization
+                {
+                    DoctorId = doctor.Id,
+                    SpecializationId = specId
+                });
+            }
 
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-        return new AppointmentResponseVM
+            return doctor;
+        }
+        catch
         {
-            AppointmentId = appointment.Id,
-            AppointmentDate = appointment.AppointmentDate,
-
-            TokenNumber = appointment.TokenNumber,
-            Status = appointment.Status,
-            CreatedAt = appointment.CreatedAt,
-
-            PatientId = patient.Id,
-            PatientName = patient.PName,
-
-            Age = patient.Age ?? 0,
-            Gender = patient.Gender,
-
-            DoctorId = doctor.Id,
-            DoctorName = doctor.Name,
-            Specialization = doctor.Specialization?.Name,
-
-            // 🔥 FINAL REAL HOSPITAL FORMAT
-            AppointmentTime =
-                $"{appointment.AppointmentDate:dd-MMM-yyyy} | {nextStart:hh:mm tt} - {nextEnd:hh:mm tt}",
-
-            StartTime = scheduleDetail.StartTime.Value,
-            EndTime = scheduleDetail.EndTime.Value,
-            MaxPatients = scheduleDetail.MaxPatientsPerSlot
-        };
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
+
+    public async Task<AppointmentResponseVM> CreateAppointmentAsync(CreateAppointmentRequest obj, int currentUserId)
+    {
+        // Transaction use karein taake Appointment aur ChargeCapture dono ek sath save ya rollback hon
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            // ------------------------
+            // 1. DOCTOR 
+            // ------------------------
+            var doctor = await _context.doctor
+                .Include(d => d.DoctorSpecializations)
+                    .ThenInclude(ds => ds.Specialization)
+                .FirstOrDefaultAsync(d => d.Id == obj.DoctorId);
+
+            // ------------------------
+            // 2. PATIENT
+            // ------------------------
+            var patient = await _context.patient
+                .FirstOrDefaultAsync(p => p.Id == obj.PatientId);
+
+            if (doctor == null || patient == null)
+                throw new Exception("Doctor ya Patient exist nahi karte.");
+
+            // ------------------------
+            // 3. SCHEDULE DETAIL 
+            // ------------------------
+            var scheduleDetail = await _context.scheduleDetail
+                .FirstOrDefaultAsync(s => s.Id == obj.ScheduleDetailId && s.IsAvailable == true);
+
+            if (scheduleDetail == null && obj.ScheduleDetailId > 0)
+                throw new Exception("Selected Schedule detail available nahi hai.");
+
+            // ------------------------
+            // 4. DATE & TIME CALCULATIONS
+            // ------------------------
+            var appointmentDate = obj.AppointmentDate == default(DateTime)
+                ? DateTime.Now
+                : obj.AppointmentDate;
+
+            DateTime nextStart = obj.SlotStartTime == default(DateTime) ? appointmentDate : obj.SlotStartTime;
+            DateTime nextEnd = obj.SlotEndTime == default(DateTime) ? appointmentDate.AddMinutes(15) : obj.SlotEndTime;
+
+            // ------------------------
+            // 5. TOKEN GENERATION
+            // ------------------------
+            var token = $"T-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Random.Shared.Next(100, 999)}";
+
+            // ------------------------
+            // 6. APPOINTMENT SAVE
+            // ------------------------
+            var appointment = new Appointment
+            {
+                DoctorId = doctor.Id,
+                PatientId = patient.Id,
+                ScheduleDetailId = scheduleDetail?.Id ?? 0,
+
+                AppointmentDate = appointmentDate,
+
+                Status = "Pending",
+                TokenNumber = token,
+
+                SlotStartTime = nextStart,
+                SlotEndTime = nextEnd,
+
+                CreatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now,
+                CreatedBy = currentUserId, // 👈 Dynamic User ID
+                UpdatedBy = currentUserId, // 👈 Dynamic User ID
+                IsActive = true,
+                IsDeleted = false
+            };
+
+            _context.appointment.Add(appointment);
+            await _context.SaveChangesAsync(); // Appointment ID generate ho gayi
+
+            // ------------------------
+            // 6.1 AUTO CHARGE CAPTURE CREATION (STEP 2)
+            // ------------------------
+            decimal consultationFee = doctor.ConsultationFee ?? 0;
+
+            if (consultationFee > 0)
+            {
+                var chargeCapture = new ChargeCapture
+                {
+                    PatientId = patient.Id,
+                    AppointmentId = appointment.Id,
+                    DoctorId = doctor.Id,
+                    ServiceName = "OPD Consultation Fee",
+                    Status = ChargeCaptureStatus.PendingBilling, // Step 8 Billing ke liye pending rahega
+                    TotalAmount = consultationFee,
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = currentUserId, // 👈 Dynamic User ID
+                    IsDeleted = false,
+                    Items = new List<ChargeCaptureItem>
+                {
+                    new ChargeCaptureItem
+                    {
+                        ItemType = "Consultation",
+                        ItemName = $"OPD Consultation Fee - Dr. {doctor.Name}",
+                        Quantity = 1,
+                        UnitPrice = consultationFee,
+                        TotalPrice = consultationFee,
+                        IsDeleted = false
+                    }
+                }
+                };
+
+                _context.ChargeCaptures.Add(chargeCapture);
+                await _context.SaveChangesAsync();
+            }
+
+            // Commit full transaction
+            await transaction.CommitAsync();
+
+            // ------------------------
+            // 7. RESPONSE OUTPUT
+            // ------------------------
+            var specName = doctor.DoctorSpecializations
+                .Select(ds => ds.Specialization?.Name)
+                .FirstOrDefault() ?? "General";
+
+            return new AppointmentResponseVM
+            {
+                AppointmentId = appointment.Id,
+                AppointmentDate = appointment.AppointmentDate,
+
+                TokenNumber = appointment.TokenNumber,
+                Status = appointment.Status,
+                CreatedAt = appointment.CreatedAt,
+
+                PatientId = patient.Id,
+                PatientName = patient.PName,
+
+                Age = patient.Age ?? 0,
+                Gender = patient.Gender,
+
+                DoctorId = doctor.Id,
+                DoctorName = doctor.Name,
+                Specialization = specName,
+
+                // 👈 Fee ko mapping main assign karein
+                ConsultationFee = doctor.ConsultationFee ?? 0,
+
+                AppointmentTime = $"{appointment.AppointmentDate:dd-MMM-yyyy} | {nextStart:hh:mm tt} - {nextEnd:hh:mm tt}",
+
+                StartTime = scheduleDetail?.StartTime ?? nextStart,
+                EndTime = scheduleDetail?.EndTime ?? nextEnd,
+                MaxPatients = scheduleDetail?.MaxPatientsPerSlot ?? 0
+            };
+        }
+        catch (Exception)
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
 
     //---------------------
     //doctor availability
     public async Task<List<DoctorAvailabilityVM>> GetDoctorsBySpecialization(int specializationId)
     {
         var doctors = await _context.doctor
-      .Include(d => d.Schedules)
-          .ThenInclude(s => s.ScheduleDetails)
-      .Include(d => d.Specialization)
-      .Where(d => d.SpecializationId == specializationId)
-      .ToListAsync();
+            .Include(d => d.Schedules)
+                .ThenInclude(s => s.ScheduleDetails)
+            .Include(d => d.DoctorSpecializations) // Include mapping table
+                .ThenInclude(ds => ds.Specialization) // Include actual specializations
+                                                      // NAYA WHERE CLAUSE:
+            .Where(d => d.DoctorSpecializations.Any(ds => ds.SpecializationId == specializationId))
+            .ToListAsync();
 
         var result = doctors
             .Select(d =>
             {
                 var nearest = GetNearestSlot(d);
-
-                // doctor has no valid future slot
-                if (nearest == null)
-                    return null;
+                if (nearest == null) return null;
 
                 return new DoctorAvailabilityVM
                 {
                     DoctorId = d.Id,
-
                     DoctorName = d.Name,
 
-                    Specialization = d.Specialization?.Name,
+                    // NAYA CODE: Multiple specializations ko comma se jor kar dikhane ke liye
+                    Specialization = string.Join(", ", d.DoctorSpecializations.Select(ds => ds.Specialization?.Name)),
 
-                    // today available or not
                     IsAvailableToday = nearest.IsAvailableToday,
-
-                    // actual nearest available date
                     NextAvailableDate = nearest.ScheduleDate,
-
-                    // nearest slot detail
                     NearestSlot = nearest.Slot
                 };
             })
-
-            // remove null doctors
             .Where(x => x != null)
-
-            // =========================
-            // PRIORITY 1:
-            // TODAY AVAILABLE DOCTORS FIRST
-            // =========================
             .OrderByDescending(x => x.IsAvailableToday)
-
-            // =========================
-            // PRIORITY 2:
-            // NEAREST AVAILABLE DATE
-            // =========================
             .ThenBy(x => x.NextAvailableDate)
-
-            // =========================
-            // PRIORITY 3:
-            // NEAREST TIME SLOT
-            // =========================
             .ThenBy(x => x.NearestSlot.StartTime)
-
-            // =========================
-            // ONLY 1 NEAREST DOCTOR
-            // =========================
             .Take(1)
-
             .ToList();
 
         return result;
@@ -591,35 +739,46 @@ public class DoctorService : IDoctorService
         return result;
     }
 
-    // DoctorDetails
-
+    
     public async Task<DoctorDetailsVM?> GetDoctorDetailsFullAsync(int id)
     {
+        // 1. Doctor details load through junction table
         var doctor = await _context.doctor
-            .Include(x => x.Specialization)
-            .Include(x => x.Schedules)
-            .FirstOrDefaultAsync(x => x.Id == id);
+            .Include(d => d.DoctorSpecializations)
+                .ThenInclude(ds => ds.Specialization)
+            .Include(d => d.StaffMember)
+                .ThenInclude(s => s.Department)
+            .Include(d => d.Schedules)
+            .FirstOrDefaultAsync(d => d.Id == id && d.IsDeleted == false);
 
         if (doctor == null)
+        {
             return null;
+        }
 
-        var appointments = await _context.appointment
-            .Where(a => a.DoctorId == id)
-            .ToListAsync();
+        // 2. Direct DoctorId filter for appointments
+        var today = DateTime.Today;
+
+        var appointmentsQuery = _context.appointment
+            .Where(a => a.DoctorId == id && a.IsActive == true);
+
+        var totalAppointments = await appointmentsQuery.CountAsync();
+        var todayAppointments = await appointmentsQuery.CountAsync(a => a.AppointmentDate.Date == today);
+        var upcomingAppointments = await appointmentsQuery.CountAsync(a => a.AppointmentDate.Date > today);
+        var cancelledAppointments = await appointmentsQuery.CountAsync(a => a.Status == "Cancelled");
 
         return new DoctorDetailsVM
         {
             Doctor = doctor,
             TotalSchedules = doctor.Schedules.Count,
-            ActiveSchedules = doctor.Schedules.Count(x => x.IsActive),
-            InactiveSchedules = doctor.Schedules.Count(x => !x.IsActive),
-            TotalAppointments = appointments.Count,
-            TodayAppointments = appointments.Count(x => x.AppointmentDate.Date == DateTime.Today),
-            UpcomingAppointments = appointments.Count(x => x.AppointmentDate.Date > DateTime.Today),
-            CancelledAppointments = appointments.Count(x => x.Status == "Cancelled")
+            ActiveSchedules = doctor.Schedules.Count(d => d.IsActive),
+            InactiveSchedules = doctor.Schedules.Count(d => !d.IsActive),
+            TotalAppointments = totalAppointments,
+            TodayAppointments = todayAppointments,
+            UpcomingAppointments = upcomingAppointments,
+            CancelledAppointments = cancelledAppointments
         };
     }
-
 
 
 
@@ -693,41 +852,83 @@ public class DoctorService : IDoctorService
 
 
     //Doctor current appointments
-    public async Task<List<DoctorPatientVM>> GetMyAppointmentsAsync(int doctorId)
+    public async Task<List<DoctorPatientVM>> GetMyAppointmentsAsync(int doctorId, int staffId)
     {
-        var today = DateTime.Today;
+        // 🟢 1. Proper Doctor Resolution (Priority to StaffId)
+        if (staffId > 0)
+        {
+            var doc = await _context.doctor.FirstOrDefaultAsync(d => d.StaffId == staffId && d.IsDeleted == false);
 
+
+            if (doc != null)
+            {
+                doctorId = doc.Id; // Ensure Dr. Abdul Hafeez's Doctor Table ID matches 4 in DB
+            }
+        }
+        else if (doctorId > 0)
+        {
+            var doc = await _context.doctor.FirstOrDefaultAsync(d => d.Id == doctorId && d.IsDeleted == false);
+
+
+            if (doc == null) doctorId = 0;
+        }
+
+        if (doctorId <= 0)
+        {
+            return new List<DoctorPatientVM>();
+        }
+
+        //  2. Aaj aur Future, Dynamic Today's Date Filter
+        var today = DateTime.Today; 
+
+        //  3. Fetch Active Appointments (Today's Appointments)
+       
         var appointments = await _context.appointment
-            .Where(a => a.IsActive &&
-                        a.DoctorId == doctorId &&
-                        a.SlotStartTime.Date == today &&
-                        (a.Status == "Pending" || a.Status == "Confirmed"))
+            .Where(a => a.DoctorId == doctorId &&
+                        a.Status != "Cancelled" &&
+                        a.SlotStartTime.Date >= today) // ager just aj ki appointment watch karni ha then [a.SlotStartTime.Date == today]  👈 Real appointment slot date (3-Aug-2026)
             .Include(a => a.Patient)
+            .OrderBy(a => a.SlotStartTime)
             .ToListAsync();
 
+        if (!appointments.Any())
+        {
+            return new List<DoctorPatientVM>();
+        }
+
+        // 🟢 4. Batch Vitals & Prescription Checks
+        var patientIds = appointments.Select(a => a.PatientId).Distinct().ToList();
+        var appointmentIds = appointments.Select(a => a.Id).ToList();
+
+        var todayVitalsPatientIds = await _context.vitals
+            .Where(v => patientIds.Contains(v.PatientId) && v.CreatedAt >= today)
+            .Select(v => v.PatientId)
+            .ToListAsync();
+
+        var existingPrescriptionAppIds = await _context.prescription
+            .Where(p => appointmentIds.Contains(p.AppointmentId) && p.IsActive)
+            .Select(p => p.AppointmentId)
+            .ToListAsync();
+
+        // 🟢 5. ViewModel Mapping
         var result = appointments.Select(a => new DoctorPatientVM
         {
             AppointmentId = a.Id,
-            TokenNumber = a.TokenNumber ?? "",
+            TokenNumber = string.IsNullOrEmpty(a.TokenNumber) ? $"T-{a.Id}" : a.TokenNumber,
             PatientId = a.PatientId,
-            PatientName = a.Patient?.PName ?? "",
-            PatientMRN = a.Patient?.MRN ?? "",
+            PatientName = a.Patient?.PName ?? "N/A",
+            PatientMRN = a.Patient?.MRN ?? "N/A",
             Age = a.Patient?.Age,
             Gender = a.Patient?.Gender,
+            AppointmentDate = a.SlotStartTime.Date, //new
             SlotTime = $"{a.SlotStartTime:hh:mm tt} - {a.SlotEndTime:hh:mm tt}",
-            Status = a.Status ?? "",
-            VitalsEntered = _context.vitals
-                .Any(v => v.PatientId == a.PatientId &&
-                          v.CreatedAt.Date == today),
-            PrescriptionDone = _context.prescription
-                .Any(p => p.AppointmentId == a.Id && p.IsActive)
+            Status = a.Status ?? "Pending",
+            VitalsEntered = todayVitalsPatientIds.Contains(a.PatientId),
+            PrescriptionDone = existingPrescriptionAppIds.Contains(a.Id)
         }).ToList();
 
         return result;
     }
-
-
-    // ✅ Patient detail + Vitals
     public async Task<PatientDetailVM?> GetPatientDetailAsync(int appointmentId)
     {
         var today = DateTime.Today;
@@ -740,7 +941,8 @@ public class DoctorService : IDoctorService
 
         var vitals = await _context.vitals
             .Where(v => v.PatientId == appointment.PatientId &&
-                        v.CreatedAt.Date == today)
+                        v.CreatedAt >= today &&
+                        v.CreatedAt < today.AddDays(1))
             .OrderByDescending(v => v.CreatedAt)
             .FirstOrDefaultAsync();
 
@@ -779,113 +981,1035 @@ public class DoctorService : IDoctorService
         };
     }
 
-    // ✅ Prescription save
+    //public async Task<int> SavePrescriptionAsync(SavePrescriptionRequest request, int userId)
+    //{
+    //    using var transaction = await _context.Database.BeginTransactionAsync();
+
+    //    try
+    //    {
+    //        // 1. Appointment Check
+    //        var appointment = await _context.appointment.FindAsync(request.AppointmentId);
+    //        if (appointment == null)
+    //            throw new Exception("Appointment record not found.");
+
+    //        if (appointment.Status == "Completed")
+    //            throw new Exception("This prescription is already signed & completed. Editing locked.");
+
+    //        // 2. Existing Draft Prescription Check (Overwriting Issue Avoidance)
+    //        var prescription = await _context.prescription
+    //            .FirstOrDefaultAsync(p => p.AppointmentId == request.AppointmentId && p.IsActive);
+
+    //        bool isNew = false;
+    //        if (prescription == null)
+    //        {
+    //            prescription = new Prescription
+    //            {
+    //                AppointmentId = request.AppointmentId,
+    //                VisitId = request.VisitId,
+    //                DoctorId = request.DoctorId,
+    //                VitalId = request.VitalId,
+    //                CreatedAt = DateTime.Now,
+    //                CreatedBy = userId,
+    //                IsActive = true
+    //            };
+    //            isNew = true;
+    //        }
+
+    //        prescription.UpdatedAt = DateTime.Now;
+    //        prescription.UpdatedBy = userId;
+
+    //        // 3. Status Transition Matrix (Draft vs Sign & Complete)
+    //        if (request.IsFinalSign)
+    //        {
+    //            prescription.IsDraft = false;
+    //            prescription.Status = "Signed";
+    //            prescription.SignedAt = DateTime.Now;
+
+    //            // Mark Appointment Completed
+    //            appointment.Status = "Completed";
+    //        }
+    //        else
+    //        {
+    //            prescription.IsDraft = true;
+    //            prescription.Status = "Draft";
+
+    //            // Mark Appointment In-Consultation
+    //            appointment.Status = "In-Consultation";
+    //        }
+
+    //        appointment.UpdatedAt = DateTime.Now;
+    //        appointment.UpdatedBy = userId;
+
+    //        if (isNew)
+    //        {
+    //            _context.prescription.Add(prescription);
+    //        }
+
+    //        await _context.SaveChangesAsync(); // Ensures Prescription.Id exists
+
+    //        // 4. Old Child Items Clear (Re-save par duplicate entry roka)
+    //        if (!isNew)
+    //        {
+    //            var oldMeds = _context.prescriptionDetail.Where(x => x.PrescriptionId == prescription.Id);
+    //            _context.prescriptionDetail.RemoveRange(oldMeds);
+
+    //            var oldInvs = _context.Investigation.Where(x => x.PrescriptionId == prescription.Id);
+    //            _context.Investigation.RemoveRange(oldInvs);
+
+    //            var oldAdv = _context.Advice.Where(x => x.PrescriptionId == prescription.Id);
+    //            _context.Advice.RemoveRange(oldAdv);
+
+    //            var oldFollow = _context.FollowUp.Where(x => x.PrescriptionId == prescription.Id);
+    //            _context.FollowUp.RemoveRange(oldFollow);
+
+    //            // Agar LabOrders pehle se exist karte hain toh unhein bhi clear ya handle kar sakte hain
+    //            var oldLabOrders = _context.laborder.Where(x => x.PrescriptionId == prescription.Id);
+    //            foreach (var lo in oldLabOrders)
+    //            {
+    //                var details = _context.LabOrderDetails.Where(d => d.LabOrderId == lo.Id);
+    //                _context.LabOrderDetails.RemoveRange(details);
+    //            }
+    //            _context.laborder.RemoveRange(oldLabOrders);
+
+    //            await _context.SaveChangesAsync();
+    //        }
+
+    //        // 5. Save Medicines (using MedicineVM)
+    //        if (request.Medicines != null && request.Medicines.Any())
+    //        {
+    //            foreach (var med in request.Medicines)
+    //            {
+    //                _context.prescriptionDetail.Add(new PrescriptionDetail
+    //                {
+    //                    PrescriptionId = prescription.Id,
+    //                    MedType = med.MedType,
+    //                    MedicineName = med.MedicineName,
+    //                    GenericName = med.GenericName,
+    //                    Strength = med.Strength,
+    //                    DosageForm = med.DosageForm,
+    //                    Route = med.Route,
+    //                    Frequency = med.Frequency,
+    //                    Duration = med.Duration,
+    //                    Instructions = med.Instructions,
+    //                    CreatedAt = DateTime.Now,
+    //                    UpdatedAt = DateTime.Now,
+    //                    CreatedBy = userId,
+    //                    UpdatedBy = userId,
+    //                    IsActive = true
+    //                });
+    //            }
+    //        }
+
+    //        // 6. Save Investigations
+    //        if (request.Investigations != null && request.Investigations.Any())
+    //        {
+    //            foreach (var item in request.Investigations)
+    //            {
+    //                _context.Investigation.Add(new Investigation
+    //                {
+    //                    PrescriptionId = prescription.Id,
+    //                    InvestigationName = item.InvestigationName,
+    //                    Notes = item.Notes,
+    //                    CreatedAt = DateTime.Now,
+    //                    UpdatedAt = DateTime.Now,
+    //                    CreatedBy = userId,
+    //                    UpdatedBy = userId,
+    //                    IsActive = true
+    //                });
+    //            }
+    //        }
+
+    //        // 7. Save Advice
+    //        if (request.Advice != null && request.Advice.Any())
+    //        {
+    //            foreach (var item in request.Advice)
+    //            {
+    //                _context.Advice.Add(new Advice
+    //                {
+    //                    PrescriptionId = prescription.Id,
+    //                    AdviceText = item.AdviceText,
+    //                    CreatedAt = DateTime.Now,
+    //                    UpdatedAt = DateTime.Now,
+    //                    CreatedBy = userId,
+    //                    UpdatedBy = userId,
+    //                    IsActive = true
+    //                });
+    //            }
+    //        }
+
+    //        // 8. Save Follow Up
+    //        if (request.FollowUp != null)
+    //        {
+    //            _context.FollowUp.Add(new FollowUp
+    //            {
+    //                PrescriptionId = prescription.Id,
+    //                FollowUpDate = request.FollowUp.FollowUpDate,
+    //                Reason = request.FollowUp.FollowUpReason,
+    //                MedicationAdvice = request.FollowUp.FollowUpMedicationAdvice,
+    //                ActionItems = request.FollowUp.FollowUpActionItems,
+    //                Notes = request.FollowUp.FollowUpNotes,
+    //                CreatedAt = DateTime.Now,
+    //                UpdatedAt = DateTime.Now,
+    //                CreatedBy = userId,
+    //                UpdatedBy = userId,
+    //                IsActive = true
+    //            });
+    //        }
+
+    //        await _context.SaveChangesAsync();
+
+    //        // 🟢 STEP 8.3: PATHOLOGY LAB ORDERS GENERATION (Pathology Queue Integration)
+    //        if (request.IsFinalSign && request.Investigations != null && request.Investigations.Any())
+    //        {
+    //            var labOrder = new LabOrder
+    //            {
+    //                PrescriptionId = prescription.Id,
+    //                PatientId = appointment.PatientId,
+    //                DoctorId = request.DoctorId,
+    //                VisitId = request.VisitId,
+    //                OrderDate = DateTime.Now,
+    //                OrderStatus = "Pending", // Lab tech queue ke liye initial status
+    //                IsActive = true,
+    //                CreatedAt = DateTime.Now
+
+    //            };
+    //            _context.laborder.Add(labOrder);
+    //            await _context.SaveChangesAsync(); // Generates LabOrder.Id
+
+    //            foreach (var inv in request.Investigations)
+    //            {
+    //                _context.LabOrderDetails.Add(new LabOrderDetail
+    //                {
+    //                    LabOrderId = labOrder.Id,
+    //                    TestName = inv.InvestigationName,
+    //                    Status = "Pending",
+    //                    IsActive = true,
+
+
+    //                });
+    //            }
+    //            await _context.SaveChangesAsync();
+    //        }
+
+    //        // 🟢 STEP 8.5: AUTO CHARGE CAPTURE TRIGGER (Step 6 -> Step 7 Integration)
+    //        if (request.IsFinalSign)
+    //        {
+    //            var chargeCapture = await _context.ChargeCaptures
+    //                .Include(c => c.Items)
+    //                .FirstOrDefaultAsync(c => c.VisitId == request.VisitId &&
+    //                    (c.Status == ChargeCaptureStatus.PendingBilling));
+
+    //            if (chargeCapture == null)
+    //            {
+    //                chargeCapture = new ChargeCapture
+    //                {
+    //                    VisitId = request.VisitId,
+    //                    PatientId = appointment.PatientId,
+    //                    DoctorId = request.DoctorId,
+    //                    Status = ChargeCaptureStatus.PendingBilling,
+    //                    CreatedAt = DateTime.Now,
+    //                    CreatedBy = userId,
+    //                    TotalAmount = 0
+    //                };
+    //                _context.ChargeCaptures.Add(chargeCapture);
+    //                await _context.SaveChangesAsync(); // Generates ChargeCapture.Id
+    //            }
+
+    //            // 1. Add Investigations / Lab Tests to Charge Capture
+    //            if (request.Investigations != null && request.Investigations.Any())
+    //            {
+    //                foreach (var inv in request.Investigations)
+    //                {
+    //                    bool exists = chargeCapture.Items.Any(i => i.ItemName == inv.InvestigationName);
+    //                    if (!exists)
+    //                    {
+    //                        _context.ChargeCaptureItems.Add(new ChargeCaptureItem
+    //                        {
+    //                            ChargeCaptureId = chargeCapture.Id,
+    //                            ItemType = "Investigation",
+    //                            ItemName = inv.InvestigationName,
+    //                            Quantity = 1,
+    //                            UnitPrice = 1000,
+    //                            TotalPrice = 1000
+    //                        });
+    //                    }
+    //                }
+    //            }
+
+    //            // 2. ADD PHARMACY MEDICINES TO CHARGE CAPTURE (Syntax Fixed)
+    //            if (request.Medicines != null && request.Medicines.Any())
+    //            {
+    //                foreach (var med in request.Medicines)
+    //                {
+    //                    bool exists = chargeCapture.Items.Any(i => i.ItemName == med.MedicineName);
+    //                    if (!exists)
+    //                    {
+    //                        decimal unitPrice = 100;
+    //                        decimal qty = 1;
+
+    //                        _context.ChargeCaptureItems.Add(new ChargeCaptureItem
+    //                        {
+    //                            ChargeCaptureId = chargeCapture.Id,
+    //                            ItemType = "Pharmacy",
+    //                            ItemName = med.MedicineName,
+    //                            Quantity = qty,
+    //                            UnitPrice = unitPrice,
+    //                            TotalPrice = unitPrice * qty // 🟢 Syntax Error Fixed Here
+    //                        });
+    //                    }
+    //                }
+    //            }
+
+    //            // Recalculate Charge Total
+    //            await _context.SaveChangesAsync();
+    //            chargeCapture.TotalAmount = await _context.ChargeCaptureItems
+    //                .Where(i => i.ChargeCaptureId == chargeCapture.Id)
+    //                .SumAsync(i => i.TotalPrice);
+
+    //            await _context.SaveChangesAsync();
+    //        }
+
+    //        await transaction.CommitAsync();
+
+    //        string actionLog = request.IsFinalSign ? "Signed" : "Draft Saved";
+    //        await _logService.LogAsync(userId, actionLog, "Prescription");
+
+    //        return prescription.Id;
+    //    }
+    //    catch
+    //    {
+    //        await transaction.RollbackAsync();
+    //        throw;
+    //    }
+    //}
+
     public async Task<int> SavePrescriptionAsync(SavePrescriptionRequest request, int userId)
     {
-        var prescription = new Prescription
-        {
-            VisitId = request.VisitId,
-            AppointmentId = request.AppointmentId,
-            DoctorId = request.DoctorId,
-            VitalId = request.VitalId,
-            IsActive = true,
-            CreatedBy = 1,
-            UpdatedBy = 1,
-            CreatedAt = DateTime.Now,
-            UpdatedAt = DateTime.Now
-        };
+        using var transaction = await _context.Database.BeginTransactionAsync();
 
-        _context.prescription.Add(prescription);
-        await _context.SaveChangesAsync();
-
-        foreach (var med in request.Medicines)
+        try
         {
-            var detail = new PrescriptionDetail
+            // 1. Appointment Check
+            var appointment = await _context.appointment.FindAsync(request.AppointmentId);
+            if (appointment == null)
+                throw new Exception("Appointment record not found.");
+
+            if (appointment.Status == "Completed")
+                throw new Exception("This prescription is already signed & completed. Editing locked.");
+
+            // 2. Existing Draft Prescription Check (Overwriting Issue Avoidance)
+            var prescription = await _context.prescription
+                .FirstOrDefaultAsync(p => p.AppointmentId == request.AppointmentId && p.IsActive);
+
+            bool isNew = false;
+            if (prescription == null)
             {
-                PrescriptionId = prescription.Id,
-                MedType = med.MedType,
-                MedicineName = med.MedicineName,
-                Instructions = med.Instructions,
-                IsActive = true,
-                CreatedBy = 1,
-                UpdatedBy = 1,
-                CreatedAt = DateTime.Now,
-                UpdatedAt = DateTime.Now
-            };
-            _context.prescriptionDetail.Add(detail);
+                prescription = new Prescription
+                {
+                    AppointmentId = request.AppointmentId,
+                    VisitId = request.VisitId,
+                    DoctorId = request.DoctorId,
+                    VitalId = request.VitalId,
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = userId,
+                    IsActive = true
+                };
+                isNew = true;
+            }
+
+            prescription.UpdatedAt = DateTime.Now;
+            prescription.UpdatedBy = userId;
+
+            // 3. Status Transition Matrix (Draft vs Sign & Complete)
+            if (request.IsFinalSign)
+            {
+                prescription.IsDraft = false;
+                prescription.Status = "Signed";
+                prescription.SignedAt = DateTime.Now;
+
+                // Mark Appointment Completed
+                appointment.Status = "Completed";
+
+                // 🟢 Send SMS Notification to Patient on Final Sign
+                var patient = await _context.patient.FirstOrDefaultAsync(p => p.Id == appointment.PatientId);
+                if (patient != null && !string.IsNullOrEmpty(patient.PhoneNo))
+                {
+                    string message = $"Dear {patient.PName}, your prescription and consultation have been completed successfully. Thank you for visiting!";
+
+                    await _notificationService.SendSmsAsync(
+                        phoneNumber: patient.PhoneNo,
+                        message: message,
+                        recipientName: patient.PName,
+                        eventTrigger: "AppointmentConfirmation"
+                    );
+                }
+            }
+            else
+            {
+                prescription.IsDraft = true;
+                prescription.Status = "Draft";
+
+                // Mark Appointment In-Consultation
+                appointment.Status = "In-Consultation";
+            }
+
+            appointment.UpdatedAt = DateTime.Now;
+            appointment.UpdatedBy = userId;
+
+            if (isNew)
+            {
+                _context.prescription.Add(prescription);
+            }
+
+            await _context.SaveChangesAsync(); // Ensures Prescription.Id exists
+
+            // 4. Old Child Items Clear (Re-save par duplicate entry roka)
+            if (!isNew)
+            {
+                var oldMeds = _context.prescriptionDetail.Where(x => x.PrescriptionId == prescription.Id);
+                _context.prescriptionDetail.RemoveRange(oldMeds);
+
+                var oldInvs = _context.Investigation.Where(x => x.PrescriptionId == prescription.Id);
+                _context.Investigation.RemoveRange(oldInvs);
+
+                var oldAdv = _context.Advice.Where(x => x.PrescriptionId == prescription.Id);
+                _context.Advice.RemoveRange(oldAdv);
+
+                var oldFollow = _context.FollowUp.Where(x => x.PrescriptionId == prescription.Id);
+                _context.FollowUp.RemoveRange(oldFollow);
+
+                var oldLabOrders = _context.laborder.Where(x => x.PrescriptionId == prescription.Id);
+                foreach (var lo in oldLabOrders)
+                {
+                    var details = _context.LabOrderDetails.Where(d => d.LabOrderId == lo.Id);
+                    _context.LabOrderDetails.RemoveRange(details);
+                }
+                _context.laborder.RemoveRange(oldLabOrders);
+
+                await _context.SaveChangesAsync();
+            }
+
+            // 5. Save Medicines (using MedicineVM)
+            if (request.Medicines != null && request.Medicines.Any())
+            {
+                foreach (var med in request.Medicines)
+                {
+                    _context.prescriptionDetail.Add(new PrescriptionDetail
+                    {
+                        PrescriptionId = prescription.Id,
+                        MedType = med.MedType,
+                        MedicineName = med.MedicineName,
+                        GenericName = med.GenericName,
+                        Strength = med.Strength,
+                        DosageForm = med.DosageForm,
+                        Route = med.Route,
+                        Frequency = med.Frequency,
+                        Duration = med.Duration,
+                        Instructions = med.Instructions,
+                        CreatedAt = DateTime.Now,
+                        UpdatedAt = DateTime.Now,
+                        CreatedBy = userId,
+                        UpdatedBy = userId,
+                        IsActive = true
+                    });
+                }
+            }
+
+            // 6. Save Investigations
+            if (request.Investigations != null && request.Investigations.Any())
+            {
+                foreach (var item in request.Investigations)
+                {
+                    _context.Investigation.Add(new Investigation
+                    {
+                        PrescriptionId = prescription.Id,
+                        InvestigationName = item.InvestigationName,
+                        Notes = item.Notes,
+                        CreatedAt = DateTime.Now,
+                        UpdatedAt = DateTime.Now,
+                        CreatedBy = userId,
+                        UpdatedBy = userId,
+                        IsActive = true
+                    });
+                }
+            }
+
+            // 7. Save Advice
+            if (request.Advice != null && request.Advice.Any())
+            {
+                foreach (var item in request.Advice)
+                {
+                    _context.Advice.Add(new Advice
+                    {
+                        PrescriptionId = prescription.Id,
+                        AdviceText = item.AdviceText,
+                        CreatedAt = DateTime.Now,
+                        UpdatedAt = DateTime.Now,
+                        CreatedBy = userId,
+                        UpdatedBy = userId,
+                        IsActive = true
+                    });
+                }
+            }
+
+            // 8. Save Follow Up
+            if (request.FollowUp != null)
+            {
+                _context.FollowUp.Add(new FollowUp
+                {
+                    PrescriptionId = prescription.Id,
+                    FollowUpDate = request.FollowUp.FollowUpDate,
+                    Reason = request.FollowUp.FollowUpReason,
+                    MedicationAdvice = request.FollowUp.FollowUpMedicationAdvice,
+                    ActionItems = request.FollowUp.FollowUpActionItems,
+                    Notes = request.FollowUp.FollowUpNotes,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now,
+                    CreatedBy = userId,
+                    UpdatedBy = userId,
+                    IsActive = true
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            // 🟢 STEP 8.3: PATHOLOGY LAB ORDERS GENERATION (Pathology Queue Integration)
+            if (request.IsFinalSign && request.Investigations != null && request.Investigations.Any())
+            {
+                var labOrder = new LabOrder
+                {
+                    PrescriptionId = prescription.Id,
+                    PatientId = appointment.PatientId,
+                    DoctorId = request.DoctorId,
+                    VisitId = request.VisitId,
+                    OrderDate = DateTime.Now,
+                    OrderStatus = "Pending",
+                    IsActive = true,
+                    CreatedAt = DateTime.Now
+                };
+                _context.laborder.Add(labOrder);
+                await _context.SaveChangesAsync();
+
+                foreach (var inv in request.Investigations)
+                {
+                    _context.LabOrderDetails.Add(new LabOrderDetail
+                    {
+                        LabOrderId = labOrder.Id,
+                        TestName = inv.InvestigationName,
+                        Status = "Pending",
+                        IsActive = true
+                    });
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            // 🟢 STEP 8.4: RADIOLOGY / IMAGING ORDERS GENERATION (Radiology Queue Integration)
+            if (request.IsFinalSign)
+            {
+                await _radiologyService.CreateRadiologyOrderFromPrescriptionAsync(prescription, appointment, request, userId);
+            }
+
+            // 🟢 STEP 8.5: AUTO CHARGE CAPTURE TRIGGER
+            if (request.IsFinalSign)
+            {
+                var chargeCapture = await _context.ChargeCaptures
+                    .Include(c => c.Items)
+                    .FirstOrDefaultAsync(c => c.VisitId == request.VisitId &&
+                        (c.Status == ChargeCaptureStatus.PendingBilling));
+
+                if (chargeCapture == null)
+                {
+                    chargeCapture = new ChargeCapture
+                    {
+                        VisitId = request.VisitId,
+                        PatientId = appointment.PatientId,
+                        DoctorId = request.DoctorId,
+                        Status = ChargeCaptureStatus.PendingBilling,
+                        CreatedAt = DateTime.Now,
+                        CreatedBy = userId,
+                        TotalAmount = 0
+                    };
+                    _context.ChargeCaptures.Add(chargeCapture);
+                    await _context.SaveChangesAsync();
+                }
+
+                if (request.Investigations != null && request.Investigations.Any())
+                {
+                    foreach (var inv in request.Investigations)
+                    {
+                        bool exists = chargeCapture.Items.Any(i => i.ItemName == inv.InvestigationName);
+                        if (!exists)
+                        {
+                            _context.ChargeCaptureItems.Add(new ChargeCaptureItem
+                            {
+                                ChargeCaptureId = chargeCapture.Id,
+                                ItemType = "Investigation",
+                                ItemName = inv.InvestigationName,
+                                Quantity = 1,
+                                UnitPrice = 1000,
+                                TotalPrice = 1000
+                            });
+                        }
+                    }
+                }
+
+                if (request.Medicines != null && request.Medicines.Any())
+                {
+                    foreach (var med in request.Medicines)
+                    {
+                        bool exists = chargeCapture.Items.Add != null && chargeCapture.Items.Any(i => i.ItemName == med.MedicineName);
+                        if (!exists)
+                        {
+                            decimal unitPrice = 100;
+                            decimal qty = 1;
+
+                            _context.ChargeCaptureItems.Add(new ChargeCaptureItem
+                            {
+                                ChargeCaptureId = chargeCapture.Id,
+                                ItemType = "Pharmacy",
+                                ItemName = med.MedicineName,
+                                Quantity = qty,
+                                UnitPrice = unitPrice,
+                                TotalPrice = unitPrice * qty
+                            });
+                        }
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                chargeCapture.TotalAmount = await _context.ChargeCaptureItems
+                    .Where(i => i.ChargeCaptureId == chargeCapture.Id)
+                    .SumAsync(i => i.TotalPrice);
+
+                await _context.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
+
+            string actionLog = request.IsFinalSign ? "Signed" : "Draft Saved";
+            await _logService.LogAsync(userId, actionLog, "Prescription");
+
+            return prescription.Id;
         }
-
-        await _context.SaveChangesAsync();
-        await _logService.LogAsync(userId, "Created", "Prescription");
-        return prescription.Id;
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
+    //public async Task<PrescriptionPrintVM?> GetPrescriptionDetailsAsync(int prescriptionId)
+    //{
+    //    var prescription = await _context.prescription
 
+    //        //================ Prescription ==================
+    //        .Include(p => p.Doctor)
+    //            .ThenInclude(d => d.Department)
 
-    //GetPrescriptionDetailsAsync
+    //        // FIXED: Real Mapped Navigation Property Path
+    //        .Include(p => p.Doctor)
+    //            .ThenInclude(d => d.DoctorSpecializations)
+    //                .ThenInclude(ds => ds.Specialization)
+
+    //        .Include(p => p.Vitals)
+    //            .ThenInclude(v => v.Nurse)
+
+    //        .Include(p => p.Visit)
+
+    //        .Include(p => p.Appointment)
+    //            .ThenInclude(a => a.Patient)
+
+    //        .Include(p => p.Appointment)
+    //            .ThenInclude(a => a.Diagnoses)
+
+    //        .Include(p => p.PrescriptionDetails)
+
+    //        .Include(p => p.Investigations)
+
+    //        .Include(p => p.Advices)
+
+    //        .Include(p => p.FollowUps)
+
+    //        .AsNoTracking()
+
+    //        .FirstOrDefaultAsync(p =>
+    //            p.Id == prescriptionId &&
+    //            p.IsActive);
+
+    //    if (prescription == null)
+    //        return null;
+
+    //    //--------------------------------------------------------
+    //    // Latest Diagnosis
+    //    //--------------------------------------------------------
+
+    //    var diagnosis = prescription.Appointment?
+    //        .Diagnoses?
+    //        .Where(x => x.IsActive)
+    //        .OrderByDescending(x => x.CreatedAt)
+    //        .FirstOrDefault();
+
+    //    //--------------------------------------------------------
+    //    // Latest Follow Up
+    //    //--------------------------------------------------------
+
+    //    var followUp = prescription.FollowUps?
+    //        .Where(x => x.IsActive)
+    //        .OrderByDescending(x => x.CreatedAt)
+    //        .FirstOrDefault();
+
+    //    //--------------------------------------------------------
+    //    // Doctor Specialization Name
+    //    //--------------------------------------------------------
+    //    var doctorSpecialization = prescription.Doctor?
+    //        .DoctorSpecializations?
+    //        .FirstOrDefault()?
+    //        .Specialization?.Name ?? "";
+
+    //    //--------------------------------------------------------
+    //    // Prepare ViewModel
+    //    //--------------------------------------------------------
+
+    //    var vm = new PrescriptionPrintVM
+    //    {
+    //        //==================================================
+    //        // Prescription
+    //        //==================================================
+
+    //        PrescriptionId = prescription.Id,
+    //        PrescriptionDate = prescription.CreatedAt,
+
+    //        //==================================================
+    //        // Patient
+    //        //==================================================
+
+    //        PatientId = prescription.Appointment?.Patient?.Id ?? 0,
+    //        PatientName = prescription.Appointment?.Patient?.PName ?? "",
+    //        MRN = prescription.Appointment?.Patient?.MRN,
+    //        CNIC = prescription.Appointment?.Patient?.CNIC,
+    //        Age = prescription.Appointment?.Patient?.Age,
+    //        Gender = prescription.Appointment?.Patient?.Gender,
+    //        PhoneNo = prescription.Appointment?.Patient?.PhoneNo,
+    //        Address = prescription.Appointment?.Patient?.Address,
+
+    //        //==================================================
+    //        // Visit
+    //        //==================================================
+
+    //        VisitId = prescription.VisitId,
+    //        TokenNumber = prescription.Appointment?.TokenNumber ?? "",
+    //        VisitDate = prescription.Visit?.VisitDate ?? DateTime.MinValue,
+
+    //        //==================================================
+    //        // Doctor
+    //        //==================================================
+
+    //        DoctorId = prescription.DoctorId,
+    //        DoctorName = prescription.Doctor?.Name ?? "",
+    //        PMDCNo = prescription.Doctor?.PMDCNo,
+    //        Qualification = prescription.Doctor?.Qualification,
+    //        Department = prescription.Doctor?.Department?.Name,
+    //        Specialization = doctorSpecialization, // Mapped From DoctorSpecializations
+    //        RoomNo = prescription.Doctor?.RoomNo,
+    //        Shift = prescription.Doctor?.Shift,
+    //        SignaturePath = prescription.Doctor?.SignaturePath,
+    //        StampPath = prescription.Doctor?.StampPath,
+
+    //        //==================================================
+    //        // Nurse
+    //        //==================================================
+
+    //        NurseName = prescription.Vitals?.Nurse?.Name,
+
+    //        //==================================================
+    //        // Vitals
+    //        //==================================================
+
+    //        Temperature = prescription.Vitals?.Temperature,
+    //        SugarLevel = prescription.Vitals?.SugarLevel,
+    //        SystolicBP = prescription.Vitals?.SystolicBP,
+    //        DiastolicBP = prescription.Vitals?.DiastolicBP,
+    //        Pulse = prescription.Vitals?.Pulse,
+    //        Respiratory = prescription.Vitals?.Respiratory,
+    //        Weight = prescription.Vitals?.Weight,
+    //        SpecificVitals = prescription.Vitals?.SpecificVitals,
+    //        OtherVitals = prescription.Vitals?.OtherDetails,
+
+    //        //==================================================
+    //        // Symptoms
+    //        //==================================================
+
+    //        Symptoms = prescription.Visit?.Symptoms,
+
+    //        //==================================================
+    //        // Diagnosis
+    //        //==================================================
+
+    //        DiagnosisReason = diagnosis?.Reason,
+    //        DiagnosisType = diagnosis?.DiagnosisType,
+    //        Severity = diagnosis?.Severity,
+    //        DiagnosisDetails = diagnosis?.Details,
+
+    //        //==================================================
+    //        // Medicines
+    //        //==================================================
+
+    //        Medicines = prescription.PrescriptionDetails
+
+    //            .Where(x => x.IsActive)
+
+    //            .OrderBy(x => x.Id)
+
+    //            .Select(x => new MedicinePrintVM
+    //            {
+    //                MedicineName = x.MedicineName,
+    //                GenericName = x.GenericName,
+    //                Strength = x.Strength,
+    //                DosageForm = x.DosageForm,
+    //                Route = x.Route,
+    //                Frequency = x.Frequency,
+    //                Duration = x.Duration,
+    //                MedType = x.MedType,
+    //                Instructions = x.Instructions
+    //            })
+
+    //            .ToList(),
+
+    //        //==================================================
+    //        // Investigations
+    //        //==================================================
+
+    //        Investigations = prescription.Investigations
+
+    //            .Where(x => x.IsActive)
+
+    //            .OrderBy(x => x.Id)
+
+    //            .Select(x => new InvestigationPrintVM
+    //            {
+    //                Id = x.Id,
+    //                InvestigationName = x.InvestigationName,
+    //                Notes = x.Notes
+    //            })
+
+    //            .ToList(),
+
+    //        //==================================================
+    //        // Advice
+    //        //==================================================
+
+    //        Advice = prescription.Advices
+
+    //            .Where(x => x.IsActive)
+
+    //            .OrderBy(x => x.Id)
+
+    //            .Select(x => new AdvicePrintVM
+    //            {
+    //                Id = x.Id,
+    //                AdviceText = x.AdviceText
+    //            })
+
+    //            .ToList(),
+
+    //        //==================================================
+    //        // Follow Up
+    //        //==================================================
+
+    //        FollowUp = followUp == null
+    //            ? null
+    //            : new FollowUpPrintVM
+    //            {
+    //                FollowUpDate = followUp.FollowUpDate,
+    //                Notes = followUp.Notes
+    //            },
+
+    //        //==================================================
+    //        // Footer
+    //        //==================================================
+
+    //        PrintedOn = DateTime.Now,
+    //        PrintedBy = "System",
+    //        FooterMessage = "This prescription is confidential and intended only for the patient."
+    //    };
+
+    //    return vm;
+    //}
+
+    public async Task<List<PrescriptionPrintVM>> GetAllPrescriptionsAsync(int doctorId)
+    {
+        // Aapke paas already GetPrescriptionDetailsAsync mojood hai, 
+        // hum saari prescriptions ki list ya summary fetch kar sakte hain:
+        var list = await _context.prescription
+            .AsNoTracking()
+            .Where(p => p.IsActive && (doctorId == 0 || p.DoctorId == doctorId))
+            .OrderByDescending(p => p.CreatedAt)
+            .Select(p => new PrescriptionPrintVM
+            {
+                PrescriptionId = p.Id,
+                PrescriptionDate = p.CreatedAt,
+                PatientName = p.Appointment != null && p.Appointment.Patient != null ? p.Appointment.Patient.PName : "N/A",
+                DoctorName = p.Doctor != null ? p.Doctor.Name : "N/A",
+                TokenNumber = p.Appointment != null ? p.Appointment.TokenNumber : ""
+            })
+            .ToListAsync();
+
+        return list;
+    }
 
     public async Task<PrescriptionPrintVM?> GetPrescriptionDetailsAsync(int prescriptionId)
     {
-        var prescription = await _context.prescription
-            .Include(p => p.Doctor)
-                .ThenInclude(d => d.Specialization)
-            .FirstOrDefaultAsync(p => p.Id == prescriptionId);
-
-        if (prescription == null)
-            return null;
-
-        var visit = await _context.visit
-            .FindAsync(prescription.VisitId);
-
-        var appointment = await _context.appointment
-            .Include(a => a.Patient)
-            .FirstOrDefaultAsync(a => a.Id == prescription.AppointmentId);
-
-        var diagnosis = await _context.diagnosis
-        .Where(d => d.AppointmentId == prescription.AppointmentId && d.IsActive)
-        .OrderByDescending(d => d.CreatedAt)
-        .FirstOrDefaultAsync();
-
-        var medicines = await _context.prescriptionDetail
-            .Where(pd => pd.PrescriptionId == prescriptionId)
-            .ToListAsync();
-
-        return new PrescriptionPrintVM
-        {
-            PrescriptionId = prescription.Id,
-
-            TokenNumber = appointment?.TokenNumber ?? "",
-
-            PatientName = appointment?.Patient?.PName ?? "",
-            MRN = appointment?.Patient?.MRN, //new
-
-            Age = appointment?.Patient?.Age,
-
-            Gender = appointment?.Patient?.Gender,
-
-            DoctorName = prescription.Doctor?.Name ?? "",
-            PMDCNo = prescription.Doctor?.PMDCNo, //new
-
-            Specialization = prescription.Doctor?.Specialization?.Name ?? "",
-
-            Symptoms = visit?.Symptoms,
-
-            Date = prescription.CreatedAt,
-
-            DiagnosisReason = diagnosis?.Reason,
-            DiagnosisType = diagnosis?.DiagnosisType,
-            Severity = diagnosis?.Severity,
-            DiagnosisDetails = diagnosis?.Details,
-
-            Medicines = medicines.Select(m => new MedicineVM
+        var vm = await _context.prescription
+            .AsNoTracking()
+            .Where(p => p.Id == prescriptionId && p.IsActive)
+            .Select(prescription => new PrescriptionPrintVM
             {
-                MedType = m.MedType,
-                MedicineName = m.MedicineName,
-                Instructions = m.Instructions
+                //================ Prescription ==================
+                PrescriptionId = prescription.Id,
+                PrescriptionDate = prescription.CreatedAt,
 
-            }).ToList()
-        };
+                //================ Patient ==================
+                PatientId = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.Id
+                    : 0,
+                PatientName = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.PName ?? ""
+                    : "",
+                MRN = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.MRN
+                    : null,
+                CNIC = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.CNIC
+                    : null,
+                Age = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.Age
+                    : null,
+                Gender = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.Gender
+                    : null,
+                PhoneNo = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.PhoneNo
+                    : null,
+                Address = prescription.Appointment != null && prescription.Appointment.Patient != null
+                    ? prescription.Appointment.Patient.Address
+                    : null,
+
+                //================ Visit ==================
+                VisitId = prescription.VisitId,
+                TokenNumber = prescription.Appointment != null ? prescription.Appointment.TokenNumber ?? "" : "",
+                VisitDate = prescription.Visit != null ? prescription.Visit.VisitDate : DateTime.MinValue,
+                Symptoms = prescription.Visit != null ? prescription.Visit.Symptoms : null,
+
+                //================ Doctor ==================
+                DoctorId = prescription.DoctorId,
+                DoctorName = prescription.Doctor != null ? prescription.Doctor.Name ?? "" : "",
+                PMDCNo = prescription.Doctor != null ? prescription.Doctor.PMDCNo : null,
+                Qualification = prescription.Doctor != null ? prescription.Doctor.Qualification : null,
+                Department = prescription.Doctor != null && prescription.Doctor.Department != null
+                    ? prescription.Doctor.Department.Name
+                    : null,
+                Specialization = prescription.Doctor != null && prescription.Doctor.DoctorSpecializations != null
+                    ? prescription.Doctor.DoctorSpecializations
+                        .Where(ds => ds.Specialization != null) // 🟢 Fixed here
+                        .Select(ds => ds.Specialization!.Name)
+                        .FirstOrDefault() ?? ""
+                    : "",
+                RoomNo = prescription.Doctor != null ? prescription.Doctor.RoomNo : null,
+                Shift = prescription.Doctor != null ? prescription.Doctor.Shift : null,
+                SignaturePath = prescription.Doctor != null ? prescription.Doctor.SignaturePath : null,
+                StampPath = prescription.Doctor != null ? prescription.Doctor.StampPath : null,
+
+                //================ Nurse & Vitals ==================
+                NurseName = prescription.Vitals != null && prescription.Vitals.Nurse != null
+                    ? prescription.Vitals.Nurse.Name
+                    : null,
+
+                Temperature = prescription.Vitals != null ? prescription.Vitals.Temperature : null,
+                SugarLevel = prescription.Vitals != null ? prescription.Vitals.SugarLevel : null,
+                SystolicBP = prescription.Vitals != null ? prescription.Vitals.SystolicBP : null,
+                DiastolicBP = prescription.Vitals != null ? prescription.Vitals.DiastolicBP : null,
+                Pulse = prescription.Vitals != null ? prescription.Vitals.Pulse : null,
+                Respiratory = prescription.Vitals != null ? prescription.Vitals.Respiratory : null, // 🟢 Fixed here
+                Weight = prescription.Vitals != null ? prescription.Vitals.Weight : null,
+                SpecificVitals = prescription.Vitals != null ? prescription.Vitals.SpecificVitals : null,
+                OtherVitals = prescription.Vitals != null ? prescription.Vitals.OtherDetails : null,
+
+                //================ Diagnosis (Latest Active) ==================
+                DiagnosisReason = prescription.Appointment != null && prescription.Appointment.Diagnoses != null
+                    ? prescription.Appointment.Diagnoses.Where(d => d.IsActive).OrderByDescending(d => d.CreatedAt).Select(d => d.Reason).FirstOrDefault()
+                    : null,
+                DiagnosisType = prescription.Appointment != null && prescription.Appointment.Diagnoses != null
+                    ? prescription.Appointment.Diagnoses.Where(d => d.IsActive).OrderByDescending(d => d.CreatedAt).Select(d => d.DiagnosisType).FirstOrDefault()
+                    : null,
+                Severity = prescription.Appointment != null && prescription.Appointment.Diagnoses != null
+                    ? prescription.Appointment.Diagnoses.Where(d => d.IsActive).OrderByDescending(d => d.CreatedAt).Select(d => d.Severity).FirstOrDefault()
+                    : null,
+                DiagnosisDetails = prescription.Appointment != null && prescription.Appointment.Diagnoses != null
+                    ? prescription.Appointment.Diagnoses.Where(d => d.IsActive).OrderByDescending(d => d.CreatedAt).Select(d => d.Details).FirstOrDefault()
+                    : null,
+
+                //================ Medicines ==================
+                Medicines = prescription.PrescriptionDetails
+                    .Where(x => x.IsActive)
+                    .OrderBy(x => x.Id)
+                    .Select(x => new MedicinePrintVM
+                    {
+                        MedicineName = x.MedicineName ?? "",
+                        GenericName = x.GenericName,
+                        Strength = x.Strength,
+                        DosageForm = x.DosageForm,
+                        Route = x.Route,
+                        Frequency = x.Frequency,
+                        Duration = x.Duration,
+                        MedType = x.MedType,
+                        Instructions = x.Instructions
+                    })
+                    .ToList(),
+
+                //================ Investigations ==================
+                Investigations = prescription.Investigations
+                    .Where(x => x.IsActive)
+                    .OrderBy(x => x.Id)
+                    .Select(x => new InvestigationPrintVM
+                    {
+                        Id = x.Id,
+                        InvestigationName = x.InvestigationName ?? "",
+                        Notes = x.Notes
+                    })
+                    .ToList(),
+
+                //================ Advice ==================
+                Advice = prescription.Advices
+                    .Where(x => x.IsActive)
+                    .OrderBy(x => x.Id)
+                    .Select(x => new AdvicePrintVM
+                    {
+                        Id = x.Id,
+                        AdviceText = x.AdviceText ?? ""
+                    })
+                    .ToList(),
+
+                //================ Follow Up (Latest Active) ==================
+                FollowUp = prescription.FollowUps != null && prescription.FollowUps.Any(f => f.IsActive)
+                    ? prescription.FollowUps
+                        .Where(f => f.IsActive)
+                        .OrderByDescending(f => f.CreatedAt)
+                        .Select(f => new FollowUpPrintVM
+                        {
+                            FollowUpDate = f.FollowUpDate,
+                            Notes = f.Notes
+                        })
+                        .FirstOrDefault()
+                    : null,
+
+                //================ Footer ==================
+                PrintedOn = DateTime.Now,
+                PrintedBy = "System",
+                FooterMessage = "This prescription is confidential and intended only for the patient."
+            })
+            .FirstOrDefaultAsync();
+
+        return vm;
     }
-
     public async Task<int> SaveDiagnosisAsync(SaveDiagnosisRequest request, int userId)
     {
         var diagnosis = new Diagnosis
@@ -896,8 +2020,8 @@ public class DoctorService : IDoctorService
             Severity = request.Severity,
             Details = request.Details,
             IsActive = true,
-            CreatedBy = 1,
-            UpdatedBy = 1,
+            CreatedBy = userId,
+            UpdatedBy = userId,
             CreatedAt = DateTime.Now,
             UpdateAt = DateTime.Now
         };
@@ -915,6 +2039,28 @@ public class DoctorService : IDoctorService
             .Where(d => d.AppointmentId == appointmentId && d.IsActive)
             .OrderByDescending(d => d.CreatedAt)
             .FirstOrDefaultAsync();
+    }
+
+
+    public async Task<bool> SoftDeleteDoctorAsync(int id, int? deletedByUserId)
+    {
+        var doctor = await _context.doctor.FirstOrDefaultAsync(d => d.Id == id);
+
+        if (doctor == null || doctor.IsDeleted)
+        {
+            return false;
+        }
+
+        // Soft delete properties update
+        doctor.IsDeleted = true;
+        doctor.IsActive = false;
+        doctor.UpdatedAt = DateTime.UtcNow;
+        doctor.UpdatedBy = deletedByUserId;
+
+        _context.doctor.Update(doctor);
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }
 

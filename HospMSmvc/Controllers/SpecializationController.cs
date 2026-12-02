@@ -1,4 +1,5 @@
 ﻿using Hospital.Shared.Models;
+using Hospital.Shared.ViewModels.Department;
 using Hospital.Shared.ViewModels.Specialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -44,9 +45,14 @@ public class SpecializationController : Controller
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-      return  View();
+        var client = _httpClientFactory.CreateClient("API");
+        var deptResponse = await client.GetAsync("Department/get");
+        var departments = await deptResponse.Content.ReadFromJsonAsync<List<DepartmentListVM>>() ?? new();
+
+        ViewBag.Departments = departments;
+        return View();
     }
 
     [Authorize(Roles = "Admin")]
@@ -104,13 +110,38 @@ public class SpecializationController : Controller
         return Ok();
     }
 
+    //[HttpGet]
+    //public async Task<IActionResult> GetSpecializations()
+    //{
+    //    var client = _httpClientFactory.CreateClient("API");
+    //    var response = await client.GetAsync("Specialization/get");
+    //    var specializations = await response.Content
+    //        .ReadFromJsonAsync<List<Specialization>>() ?? new();
+    //    return Json(specializations);
+    //}
+
     [HttpGet]
     public async Task<IActionResult> GetSpecializations()
     {
         var client = _httpClientFactory.CreateClient("API");
         var response = await client.GetAsync("Specialization/get");
-        var specializations = await response.Content
-            .ReadFromJsonAsync<List<Specialization>>() ?? new();
+
+        if (!response.IsSuccessStatusCode)
+            return Json(new List<Specialization>()); // Agar API fail ho toh khali list bhej dein
+
+        var contentStream = await response.Content.ReadAsStreamAsync();
+
+        // Check : stream khali toh nahi hai
+        if (contentStream.Length == 0)
+            return Json(new List<Specialization>());
+
+        var specializations = await System.Text.Json.JsonSerializer.DeserializeAsync<List<Specialization>>(contentStream, new System.Text.Json.JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        }) ?? new List<Specialization>();
+
         return Json(specializations);
     }
+
+    
 }

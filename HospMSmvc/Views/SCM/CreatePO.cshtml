@@ -1,0 +1,68 @@
+﻿@model Hospital.Shared.Models.PurchaseOrder
+@{
+    ViewData["Title"] = "Create Purchase Order";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-plus-circle"></i> Create New Purchase Order (PO)</h1>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Vendor & Order Details</h3>
+        </div>
+        <form asp-action="CreatePO" method="post">
+            <div class="box-body">
+                <div class="form-group">
+                    <label>Select Supplier / Vendor</label>
+                    <select asp-for="SupplierId" class="form-control" asp-items="ViewBag.Suppliers" required>
+                        <option value="">-- Select Supplier --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Expected Delivery Date</label>
+                    <input asp-for="ExpectedDeliveryDate" type="date" class="form-control" required />
+                </div>
+
+                <hr />
+                <h4>Order Items</h4>
+                <p class="text-muted">Enter items and quantities required for pharmacy or laboratory stock.</p>
+
+                <table class="table table-bordered" id="po-items-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Quantity Ordered</th>
+                            <th>Unit Price (Rs.)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select name="PurchaseOrderItems[0].InventoryItemId" class="form-control" required>
+                                    <option value="">-- Select Item --</option>
+                                    @foreach (var item in ViewBag.InventoryItems as List<Hospital.Shared.Models.InventoryItem>)
+                                    {
+                                        <option value="@item.Id">@item.ItemName (@item.Category - Unit: @item.Unit)</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="PurchaseOrderItems[0].QuantityOrdered" class="form-control" placeholder="Qty" required />
+                            </td>
+                            <td>
+                                <input type="number" step="0.01" name="PurchaseOrderItems[0].UnitPrice" class="form-control" placeholder="Price" required />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="box-footer">
+                <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Submit Purchase Order</button>
+                <a asp-action="Index" class="btn btn-default">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>

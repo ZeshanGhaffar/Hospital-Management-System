@@ -26,24 +26,22 @@
         <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
         <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
     <![endif]-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 
-    
-        
-       
-    
-
-
+    @RenderSection("Styles", required: false)
 </head>
+
+
 <body class="hold-transition skin-blue sidebar-mini">
     <div class="wrapper">
         <header class="main-header">
 
             <!-- Logo -->
-            <a href="index2.html" class="logo">
+            <a asp-controller="Home" asp-action="Index" class="logo">
                 <!-- mini logo for sidebar mini 50x50 pixels -->
-                <span class="logo-mini"><b>A</b>LT</span>
+                <span class="logo-mini"><b>H</b>MS</span>
                 <!-- logo for regular state and mobile devices -->
-                <span class="logo-lg"><b>Admin</b>LTE</span>
+                <span class="logo-lg"><b>Hospital</b>HMS</span>
             </a>
 
             <!-- Header Navbar: style can be found in header.less -->
@@ -248,41 +246,39 @@
                             </ul>
                         </li>
                         <!-- User Account: style can be found in dropdown.less -->
+                        @{
+                            var currentUserName = User.Identity?.Name;
+                            if (string.IsNullOrWhiteSpace(currentUserName))
+                            {
+                                currentUserName = Context.Session.GetString("UserName") ?? "Staff User";
+                            }
+
+                            var primaryRole = User.Claims
+                                .FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value
+                                ?? "Authenticated Staff";
+                        }
+
                         <li class="dropdown user user-menu">
                             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                                 <img src="~/dist/img/user2-160x160.jpg" class="user-image" alt="User Image">
-                                <span class="hidden-xs">Alexander Pierce</span>
+                                <span class="hidden-xs">@currentUserName</span>
                             </a>
                             <ul class="dropdown-menu">
                                 <!-- User image -->
                                 <li class="user-header">
                                     <img src="~/dist/img/user2-160x160.jpg" class="img-circle" alt="User Image">
                                     <p>
-                                        Alexander Pierce - Web Developer
-                                        <small>Member since Nov. 2012</small>
+                                        @currentUserName
+                                        <small>@primaryRole</small>
                                     </p>
-                                </li>
-                                <!-- Menu Body -->
-                                <li class="user-body">
-                                    <div class="col-xs-4 text-center">
-                                        <a href="#">Followers</a>
-                                    </div>
-                                    <div class="col-xs-4 text-center">
-                                        <a href="#">Sales</a>
-                                    </div>
-                                    <div class="col-xs-4 text-center">
-                                        <a href="#">Friends</a>
-                                    </div>
                                 </li>
                                 <!-- Menu Footer-->
                                 <li class="user-footer">
                                     <div class="pull-left">
-                                        <a href="#" class="btn btn-default btn-flat">Profile</a>
+                                        <a asp-controller="Home" asp-action="Index" class="btn btn-default btn-flat">Dashboard</a>
                                     </div>
                                     <div class="pull-right">
-                                        <a asp-controller="Account" asp-action="Logout" class="btn btn-default btn-flat">
-                                            Sign out
-                                        </a>
+                                        <a asp-controller="Account" asp-action="Logout" class="btn btn-default btn-flat">Sign out</a>
                                     </div>
                                 </li>
                             </ul>
@@ -308,8 +304,8 @@
                         <img src="~/dist/img/user2-160x160.jpg" class="img-circle" alt="User Image">
                     </div>
                     <div class="pull-left info">
-                        <p>Alexander Pierce</p>
-                        <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
+                        <p>@currentUserName</p>
+                        <a href="#"><i class="fa fa-circle text-success"></i> @primaryRole</a>
                     </div>
                 </div>
 
@@ -331,75 +327,354 @@
                     bool isDoctor = User.IsInRole("Doctor");
                     bool isNurse = User.IsInRole("Nurse");
                     bool isReceptionist = User.IsInRole("Receptionist");
+                    bool isAccountant = User.IsInRole("Accountant") || User.IsInRole("BillingOperator");
+                    bool isPharmacist = User.IsInRole("Pharmacist");
+                    bool isPatient = User.IsInRole("Patient");
+                    bool isHRManager = User.IsInRole("HRManager");
+                    bool isRadiologist = User.IsInRole("Radiologist");
+
+                    // 🟢 Space walay role "Lab Technician" ko bhi include kar liya hai
+                    bool isLabTechnician = User.IsInRole("Pathologist")
+                                        || User.IsInRole("LabTechnician")
+                                        || User.IsInRole("Lab Technician")
+                                        || User.IsInRole("LabIncharge");
                 }
 
-                <ul class="sidebar-menu">
+                <ul class="sidebar-menu" data-widget="tree">
                     <li class="header">MAIN NAVIGATION</li>
 
-                    @* ✅ Admin — Doctor Dashboard NAHI hai isme *@
+                    @* ==========================================
+       1. RECEPTIONIST PORTAL (Step 1 & Step 2)
+       ========================================== *@
+                    @if (isReceptionist || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-user-plus"></i> <span>Reception Desk</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                @* Step 1: Patient Registration *@
+                                <li><a asp-controller="Patient" asp-action="Create"><i class="fa fa-user-plus"></i> Patient Registration</a></li>
+                                @* <li><a href="/Patient/Create"><i class="fa fa-user-plus"></i> Patient Registration</a></li> *@
+                                <li><a asp-controller="Patient" asp-action="Index"><i class="fa fa-users"></i> Patient Directory</a></li>
+                                @* Step 2: Token Generation / Appointment *@
+                                <li><a asp-controller="Appointment" asp-action="Create"><i class="fa fa-ticket"></i> Issue Token / Appt</a></li>
+                                <li><a asp-controller="Appointment" asp-action="Index"><i class="fa fa-calendar-check-o"></i> Token Queue</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ==========================================
+       2. NURSE PORTAL (Step 3 & Step 4)
+       ========================================== *@
+                    @if (isNurse || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-heartbeat"></i> <span>Nurse Station</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                @* Step 3 & 4: Vitals Entry & Visit Activation *@
+                                <li><a asp-controller="Nurse" asp-action="Index"><i class="fa fa-stethoscope"></i> Patient Vitals Queue</a></li>
+                                <li><a asp-controller="Nurse" asp-action="ActiveVisits"><i class="fa fa-wheelchair"></i> Active Visits</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ==========================================
+       3. DOCTOR PORTAL (Step 5 & Step 6)
+       ========================================== *@
+                    @if (isDoctor || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-user-md"></i> <span>Doctor Desk</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                @* Step 5: Patient Examination & Step 6: Order Lab/Prescription *@
+                                <li><a asp-controller="Doctor" asp-action="Dashboard"><i class="fa fa-list-alt"></i> Today's Consultations</a></li>
+                                <li><a asp-controller="Doctor" asp-action="Prescriptions"><i class="fa fa-pencil-square-o"></i> Clinical Orders & Labs</a></li>
+                            </ul>
+                        </li>
+                    }
+
+
+                    @* ========================================== IPD PORTAL (In-Patient Management) ========================================== *@
+                    @if (isNurse || isDoctor || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-bed"></i> <span>IPD Management</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li><a asp-controller="IPD" asp-action="Index"><i class="fa fa-list-alt"></i> Admitted Patients List</a></li>
+                                <li><a asp-controller="IPD" asp-action="Admit"><i class="fa fa-user-plus"></i> Admit New Patient</a></li>
+                            </ul>
+                        </li>
+                    }
+
+
+                    @* ========================================== SCM & INVENTORY PORTAL ========================================== *@
+                    @if (isAdmin || isPharmacist || User.IsInRole("InventoryManager"))
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-cubes"></i> <span>Inventory & SCM</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li><a asp-controller="SCM" asp-action="Index"><i class="fa fa-shopping-cart"></i> Purchase Orders</a></li>
+                                <li><a asp-controller="SCM" asp-action="CreatePO"><i class="fa fa-plus-circle"></i> Create New PO</a></li>
+                                <li><a asp-controller="SCM" asp-action="ExpiryAlerts"><i class="fa fa-exclamation-triangle"></i> Expiry Alerts</a></li>
+                                <li><a asp-controller="SCM" asp-action="LowStock"><i class="fa fa-cubes"></i> Low Stock Alerts</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ==========================================4. PHARMACY DESK (ENTERPRISE PHARMACY)========================================== *@
+                    @if (isPharmacist || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-medkit"></i> <span>Pharmacy Desk</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li><a asp-controller="Pharmacy" asp-action="AddStock"><i class="fa fa-plus-square"></i> Add Stock / Medicine Entry</a></li>
+                                <li><a asp-controller="Pharmacy" asp-action="Inventory"><i class="fa fa-cubes"></i> Stock Inventory List</a></li>
+                                <li><a asp-controller="Pharmacy" asp-action="Index"><i class="fa fa-th-list"></i> Pending Prescriptions Queue</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ========================================== PATHOLOGY / LAB DESK (CLINICAL DIAGNOSTICS) ========================================== *@
+                    @if (isLabTechnician || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-flask"></i> <span>Pathology / Lab Desk</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li>
+                                    <a asp-controller="Pathology" asp-action="Index">
+                                        <i class="fa fa-list-alt"></i> Test Queue & Result Entry
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+
+
+                    @* ========================================== RADIOLOGY / IMAGING DESK ========================================== *@
+                    @if (isRadiologist || isAdmin || isLabTechnician)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-film"></i> <span>Radiology Desk</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li><a asp-controller="Radiology" asp-action="Index"><i class="fa fa-list-alt"></i> Tests Queue & Reporting</a></li>
+                                <li><a asp-controller="Radiology" asp-action="History"><i class="fa fa-history"></i> Completed Reports History</a></li>
+                            </ul>
+                        </li>
+                    }
+
+
+                    @* ========================================== SURGICAL / OT MANAGEMENT ========================================== *@
+                    @if (isDoctor || isAdmin || isNurse)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-scissors"></i> <span>Surgical / OT Management</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="editor-menu treeview-menu">
+                                <li><a asp-controller="OT" asp-action="Index"><i class="fa fa-calendar"></i> OT Schedule & Bookings</a></li>
+                                <li><a asp-controller="OT" asp-action="BookSurgery"><i class="fa fa-plus-circle"></i> Book New Surgery</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ========================================== EMERGENCY / ER DESK ========================================== *@
+                    @if (isDoctor || isAdmin || isNurse)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-ambulance"></i> <span>Emergency / ER Desk</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="editor-menu treeview-menu">
+                                <li><a asp-controller="Emergency" asp-action="Index"><i class="fa fa-medkit"></i> Trauma & ER Queue</a></li>
+                                <li><a asp-controller="Emergency" asp-action="TriageIntake"><i class="fa fa-user-plus"></i> ER Triage Intake</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ==========================================
+       4. BILLING COUNTER & REVENUE (Step 2, Step 8 & Step 9)
+       ========================================== *@
+                    @if (isAccountant || isAdmin)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-calculator"></i> <span>Billing Counter</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                @* Step 8: Final Services Review & Charge Capture *@
+                                <li><a asp-controller="ChargeCapture" asp-action="Index"><i class="fa fa-clock-o"></i> Pending Queue</a></li>
+                                @* Step 2: Direct Token / Custom Charge Entry *@
+                                <li><a asp-controller="ChargeCapture" asp-action="Create"><i class="fa fa-plus-circle"></i> Manual Entry / OPD Token</a></li>
+                                @* Step 9: Invoices, Print Receipt & History *@
+                                <li><a asp-controller="ChargeCapture" asp-action="History"><i class="fa fa-check-square-o"></i> Billing History</a></li>
+                                <li><a asp-controller="Billing" asp-action="Index"><i class="fa fa-file-text-o"></i> Invoices & Receipts</a></li>
+                            </ul>
+                        </li>
+                    }
+
+
+                    @* ========================================== BLOOD BANK ========================================== *@
+                    @if (isDoctor || isAdmin || isNurse || isReceptionist)
+                    {
+                        <li class="treeview">
+                            <a href="#">
+                                <i class="fa fa-tint"></i> <span>Blood Bank</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
+                            <ul class="treeview-menu">
+                                <li><a asp-controller="BloodBank" asp-action="Index"><i class="fa fa-dashboard"></i> Blood Bank & Cross-Match</a></li>
+                                <li><a asp-controller="BloodBank" asp-action="RegisterDonor"><i class="fa fa-user-plus"></i> Donor Registry</a></li>
+                                <li><a asp-controller="BloodBank" asp-action="AddBloodBag"><i class="fa fa-plus-circle"></i> Add Blood Bag</a></li>
+                                <li><a asp-controller="BloodBank" asp-action="CreateRequest"><i class="fa fa-medkit"></i> New Blood Request</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    @* ==========================================
+                           5. SYSTEM ADMINISTRATION (Full System Control)
+                          ========================================== *@
                     @if (isAdmin)
                     {
+                        <li class="header">ADMINISTRATIVE CONTROL</li>
+
                         <li class="treeview">
-                            <a href="#"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+                            <a href="#">
+                                <i class="fa fa-cogs"></i> <span>Hospital Setup</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
                             <ul class="treeview-menu">
-                                <li><a asp-controller="Patient" asp-action="Create"><i class="fa fa-circle-o"></i> Patient</a></li>
-                                <li><a asp-controller="Schedule" asp-action="Index"><i class="fa fa-circle-o"></i> Schedule</a></li>
-                                <li><a asp-controller="Appointment" asp-action="Index"><i class="fa fa-circle-o"></i> Appointment</a></li>
-                                <li><a asp-controller="Specialization" asp-action="Index"><i class="fa fa-circle-o"></i> Specialization</a></li>
-                                <li><a asp-controller="User" asp-action="Index"><i class="fa fa-circle-o"></i> User Management</a></li>
-                                <li><a asp-controller="Role" asp-action="Index"><i class="fa fa-circle-o"></i> Role Management</a></li>
-                                <li><a asp-controller="ActivityLog" asp-action="Index"><i class="fa fa-circle-o"></i> Activity Log</a></li>
-                                <li><a asp-controller="Shift" asp-action="Index"><i class="fa fa-circle-o"></i> Shift Management</a></li>
+                                <li><a asp-controller="Department" asp-action="Index"><i class="fa fa-building-o"></i> Departments</a></li>
+                                <li><a asp-controller="Designation" asp-action="Index"><i class="fa fa-briefcase"></i> Designations</a></li>
+                                <li><a asp-controller="Specialization" asp-action="Index"><i class="fa fa-medkit"></i> Doctor Specializations</a></li>
+                                <li><a asp-controller="Doctor" asp-action="Index"><i class="fa fa-user-md"></i> Doctor Directory</a></li>
+                                <li><a asp-controller="Staff" asp-action="Index"><i class="fa fa-users"></i> Staff Directory</a></li>
+                                <li><a asp-controller="Schedule" asp-action="Index"><i class="fa fa-calendar"></i> Doctor Schedules</a></li>
+                                <li><a asp-controller="Shift" asp-action="Index"><i class="fa fa-clock-o"></i> Shift Management</a></li>
+
+                                <li><a asp-controller="Rooms" asp-action="Index"><i class="fa fa-hospital-o"></i> Rooms & Wards</a></li>
+                                <li><a asp-controller="Equipment" asp-action="Index"><i class="fa fa-stethoscope"></i> Medical Equipment</a></li>
                             </ul>
                         </li>
 
                         <li class="treeview">
-                            <a href="#"><i class="fa fa-users"></i> <span>Staff</span></a>
+                            <a href="#">
+                                <i class="fa fa-shield"></i> <span>Security & System</span>
+                                <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                            </a>
                             <ul class="treeview-menu">
-                                <li><a asp-controller="Staff" asp-action="Index"><i class="fa fa-circle-o"></i> Staff Management</a></li>
+                                <li><a asp-controller="User" asp-action="Index"><i class="fa fa-user"></i> User Management</a></li>
+                                <li><a asp-controller="Role" asp-action="Index"><i class="fa fa-lock"></i> Role Permissions</a></li>
+                                <li><a asp-controller="ActivityLog" asp-action="Index"><i class="fa fa-history"></i> System Activity Log</a></li>
                             </ul>
                         </li>
 
-                        <li class="treeview">
-                            <a href="#"><i class="fa fa-user-md"></i> <span>Doctor</span></a>
-                            <ul class="treeview-menu">
-                                <li><a asp-controller="Doctor" asp-action="Index"><i class="fa fa-circle-o"></i> Doctor List</a></li>
-                            </ul>
-                        </li>
-                    }
+                        @* ==========================================
+                PATIENT SELF-SERVICE PORTAL
+             ========================================== *@
+                        @if (isPatient || isAdmin)
+                        {
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-user"></i> <span>Patient Portal</span>
+                                    <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                                </a>
+                                <ul class="treeview-menu">
+                                    <li><a asp-controller="PatientPortal" asp-action="Dashboard"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+                                    <li><a asp-controller="PatientPortal" asp-action="MyPrescriptions"><i class="fa fa-file-text-o"></i> My Prescriptions</a></li>
+                                    <li><a asp-controller="PatientPortal" asp-action="MyLabReports"><i class="fa fa-flask"></i> My Lab Reports</a></li>
+                                    <li><a asp-controller="PatientPortal" asp-action="MyInvoices"><i class="fa fa-money"></i> My Invoices</a></li>
+                                </ul>
+                            </li>
+                        }
 
-                    @* ✅ Doctor — Apne patients sirf *@
-                    @if (isDoctor)
-                    {
-                        <li class="treeview">
-                            <a href="#"><i class="fa fa-stethoscope"></i> <span>Doctor Portal</span></a>
-                            <ul class="treeview-menu">
-                                <li><a asp-controller="Doctor" asp-action="Dashboard"><i class="fa fa-circle-o"></i> My Patients</a></li>
-                            </ul>
-                        </li>
-                    }
 
-                    @* ✅ Nurse — Vitals entry sirf *@
-                    @if (isNurse)
-                    {
-                        <li class="treeview">
-                            <a href="#"><i class="fa fa-heartbeat"></i> <span>Nurse Portal</span></a>
-                            <ul class="treeview-menu">
-                                <li><a asp-controller="Nurse" asp-action="Index"><i class="fa fa-circle-o"></i> Nurse Dashboard</a></li>
-                            </ul>
-                        </li>
-                    }
 
-                    @* ✅ Receptionist — Patient/Appointment sirf *@
-                    @if (isReceptionist)
-                    {
-                        <li class="treeview">
-                            <a href="#"><i class="fa fa-user"></i> <span>Receptionist Portal</span></a>
-                            <ul class="treeview-menu">
-                                <li><a asp-controller="Patient" asp-action="Create"><i class="fa fa-circle-o"></i> New Patient</a></li>
-                                <li><a asp-controller="Appointment" asp-action="Index"><i class="fa fa-circle-o"></i> Appointments</a></li>
-                            </ul>
+                                @* ==========================================
+                                 HR, PAYROLL & ATTENDANCE PORTAL
+                               ========================================== *@
+                        @if (isAdmin || isHRManager)
+                        {
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-users"></i> <span>HR & Payroll</span>
+                                    <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                                </a>
+                                <ul class="treeview-menu">
+                                    <li><a asp-controller="HR" asp-action="Roster"><i class="fa fa-calendar"></i> Duty Roster</a></li>
+                                    <li><a asp-controller="HR" asp-action="Attendance"><i class="fa fa-clock-o"></i> Staff Attendance</a></li>
+                                    <li><a asp-controller="HR" asp-action="GeneratePayroll"><i class="fa fa-money"></i> Salary & Payroll</a></li>
+                                </ul>
+                            </li>
+                        }
+
+
+                        @* ========================================== NOTIFICATIONS PORTAL ========================================== *@
+                        @if (isAdmin || User.IsInRole("Receptionist") || User.IsInRole("ITSupport"))
+                        {
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-bell"></i> <span>Notifications & Alerts</span>
+                                    <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                                </a>
+                                <ul class="treeview-menu">
+                                    <li><a asp-controller="Notification" asp-action="Logs"><i class="fa fa-history"></i> Audit Logs</a></li>
+                                    <li><a asp-controller="Notification" asp-action="Send"><i class="fa fa-paper-plane"></i> Send Notification</a></li>
+                                    <li><a asp-controller="Notification" asp-action="Templates"><i class="fa fa-file-text-o"></i> Message Templates</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        @* ========================================== INSURANCE & TPA ========================================== *@
+                        @if (isAdmin || isReceptionist || isDoctor || isNurse)
+                        {
+                            <li class="treeview">
+                                <a href="#">
+                                    <i class="fa fa-shield"></i> <span>Insurance & TPA</span>
+                                    <span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span>
+                                </a>
+                                <ul class="treeview-menu">
+                                    <li><a asp-controller="InsuranceTpa" asp-action="Index"><i class="fa fa-circle-o"></i> Pre-Auth & Claims Desk</a></li>
+                                    <li><a asp-controller="InsuranceTpa" asp-action="CreatePanel"><i class="fa fa-circle-o"></i> Corporate Panels</a></li>
+                                    <li><a asp-controller="InsuranceTpa" asp-action="EnrollPolicy"><i class="fa fa-circle-o"></i> Enroll Policy</a></li>
+                                    <li><a asp-controller="InsuranceTpa" asp-action="CreatePreAuth"><i class="fa fa-circle-o"></i> New Pre-Auth</a></li>
+                                </ul>
+                            </li>
+                        }
+
+                        <li>
+                            <a asp-controller="Analytics" asp-action="Index">
+                                <i class="fa fa-bar-chart"></i> <span>Reports & Analytics</span>
+                                
+                            </a>
                         </li>
+
+                        
                     }
                 </ul>
 
@@ -414,11 +689,10 @@
 
         <footer class="main-footer">
             <div class="pull-right hidden-xs">
-                <b>Version</b> 2.3.0
+                <b>HMS</b> Clinical &amp; Billing Suite
             </div>
-            <strong>Copyright &copy; 2014-2015 <a href="http://almsaeedstudio.com">Almsaeed Studio</a>.</strong> All rights reserved.
+            <strong>Copyright &copy; @DateTime.Now.Year <a asp-controller="Home" asp-action="Index">Hospital Management System</a>.</strong> All rights reserved.
         </footer>
-
 
         
 
@@ -638,7 +912,7 @@
     <!-- AdminLTE for demo purposes -->
     <script src="~/dist/js/demo.js"></script>
     <script src="~/dist/js/adminlte.min.js"></script>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 
 
@@ -666,427 +940,1069 @@
 
     <script>
 
-        // =========================================
-        // GLOBAL SELECT2 INIT FUNCTION
-        // =========================================
-        function initPhoneSelect2() {
+            // =========================================
+            // GLOBAL SELECT2 INIT FUNCTION
+            // =========================================
+            function initPhoneSelect2() {
 
-        let $phone = $('#PhoneNo');
+                let $phone = $('#PhoneNo');
 
-        if ($phone.length === 0) return;
+                if ($phone.length === 0) return;
 
-        if ($phone.data('select2')) {
-        $phone.select2('destroy');
-        }
+                if ($phone.data('select2')) {
+                    $phone.select2('destroy');
+                }
 
-        $phone.select2({
-        placeholder: 'Enter or select phone number',
-        allowClear: true,
-        tags: true,
-        width: '100%',
-        minimumInputLength: 4,
+                $phone.select2({
+                    placeholder: 'Enter or select phone number',
+                    allowClear: true,
+                    tags: true,
+                    width: '100%',
+                    minimumInputLength: 4,
 
-        ajax: {
-        url: '/Patient/GetPhones',
-        dataType: 'json',
-        delay: 250,
+                    ajax: {
+                        url: '/Patient/GetPhones',
+                        dataType: 'json',
+                        delay: 250,
 
-        data: function (params) {
-        return { term: params.term };
-        },
+                        data: function(params) {
+                            return { term: params.term };
+                        },
 
-        processResults: function (data) {
-        return {
-        results: $.map(data, function (item) {
-        return {
-        id: item,
-        text: item
-        };
-        })
-        };
-        }
-        }
+                        processResults: function(data) {
+                            return {
+                                results: $.map(data, function(item) {
+                                    return {
+                                        id: item,
+                                        text: item
+                                    };
+                                })
+                            };
+                        }
+                    }
+                });
+            }
+
+            // =========================================
+            // PAGE LOAD
+            // =========================================
+            $(document).ready(function() {
+
+                initPhoneSelect2();
+
+                $.get("/Specialization/GetSpecializations", function(data) {
+
+                    $("#SpecializationId")
+                        .empty()
+                        .append('<option value="">-- Select Specialization --</option>');
+
+                    $.each(data, function(i, item) {
+                        $("#SpecializationId").append(
+                            '<option value="' + item.id + '">' + item.name + '</option>'
+                        );
+                    });
+                });
+            });
+
+            //old
+
+            // =========================================
+            // ENTER PRESS → OPEN MODAL
+            // =========================================
+            // $(document).on("keyup", ".select2-search__field", function(e) {
+
+            //     if (e.key === "Enter") {
+            //         e.preventDefault();
+
+            //         let phone = $(this).val().trim();
+            //         if (!phone) return;
+
+            //         openPatientModal(phone);
+            //     }
+            // });
+
+            // =========================================
+            // SELECT2 SELECT EVENT
+            // =========================================
+
+            // $(document).on('select2:select', '#PhoneNo', function(e) {
+            //     openPatientModal(e.params.data.id);
+            // });
+
+            //new
+
+            // =========================================
+            // ENTER PRESS → LOAD PARENT TABLE
+            // =========================================
+
+            $(document).on("keyup", ".select2-search__field", function (e) {
+
+                if (e.key === "Enter") {
+
+                    e.preventDefault();
+
+                    let phone = $(this).val().trim();
+
+                    if (!phone) return;
+
+                    loadExistingPatients(phone);
+                }
+            });
+
+
+            // =========================================
+            // SELECT2 SELECT → LOAD PARENT TABLE
+            // =========================================
+
+            $(document).on("select2:select", "#PhoneNo", function (e) {
+
+                let phone = e.params.data.id;
+
+                if (!phone) return;
+
+                loadExistingPatients(phone);
+            });
+
+
+            // =========================================
+            // LOAD EXISTING PATIENTS
+            // =========================================
+
+            function loadExistingPatients(phone) {
+
+                phone = (phone || "").trim();
+
+                if (!phone) return;
+
+                // Previous search request cancel
+                if (window.patientSearchRequest) {
+                    window.patientSearchRequest.abort();
+                }
+
+                window.patientSearchRequest = $.ajax({
+
+                    url: "/Patient/GetPatientsByPhone",
+
+                    type: "GET",
+
+                    data: { phone: phone },
+
+                    success: function (patients) {
+
+                        let container = $("#existingPatientsContainer");
+
+                        container.empty();
+
+                        if (!patients || patients.length === 0) {
+
+                            $("#existingPatientsWrapper").hide();
+
+                            return;
+                        }
+
+                        // Create table
+                        let table = $("<table>", {
+                            class: "table table-bordered table-striped",
+                            id: "existingPatientsTable"
+                        });
+
+                        // Table header
+                        let thead = $("<thead>");
+
+                        let headerRow = $("<tr>");
+
+                        [
+                            "MRN",
+                            "Patient Name",
+                            "Phone No",
+                            "Gender",
+                            "Age",
+                            "Last Visit",
+                            "Action"
+                        ].forEach(function (heading) {
+
+                            headerRow.append(
+                                $("<th>").text(heading)
+                            );
+
+                        });
+
+                        thead.append(headerRow);
+
+                        let tbody = $("<tbody>");
+
+                        // All matching patients
+                        $.each(patients, function (i, patient) {
+
+                            let row = $("<tr>");
+
+                            row.append($("<td>").text(patient.mrn || ""));
+                            row.append($("<td>").text(patient.pName || ""));
+                            row.append($("<td>").text(patient.phoneNo || ""));
+                            row.append($("<td>").text(patient.gender || ""));
+                            row.append($("<td>").text(patient.age ?? ""));
+
+                            let lastVisit = patient.lastVisit
+                                ? new Date(patient.lastVisit).toLocaleDateString()
+                                : "-";
+
+                            row.append($("<td>").text(lastVisit));
+
+                            // Select button
+                            let button = $("<button>", {
+                                type: "button",
+                                class: "btn btn-primary btn-sm parent-select-patient-btn",
+                                text: "Select"
+                            });
+
+                            // Store complete patient record safely
+                            button.data("patient", patient);
+
+                            row.append(
+                                $("<td>").append(button)
+                            );
+
+                            tbody.append(row);
+                        });
+
+                        table.append(thead);
+                        table.append(tbody);
+
+                        container.append(table);
+
+                        // Show parent table
+                        $("#existingPatientsWrapper").show();
+
+                    },
+
+                    error: function (xhr, status) {
+
+                        if (status === "abort") return;
+
+                        console.error(
+                            "PATIENT SEARCH ERROR:",
+                            xhr.responseText
+                        );
+
+                        $("#existingPatientsWrapper").hide();
+
+                    }
+
+                });
+    }
+    //new
+
+            // =========================================
+            // SELECT PATIENT FROM PARENT TABLE
+            // =========================================
+
+            $(document).on(
+                "click",
+                ".parent-select-patient-btn",
+                function () {
+
+                    let patient = $(this).data("patient");
+
+                    if (!patient || !patient.id) {
+                        alert("Invalid Patient Record.");
+                        return;
+                    }
+
+                    let patientId = parseInt(patient.id);
+
+                    if (patientId <= 0) {
+                        alert("Invalid Patient ID.");
+                        return;
+                    }
+
+                    // Store selected patient ID
+                    window.selectedPatientId = patientId;
+
+                    $("#SelectedPatientRecordId").val(patientId);
+                    $("#IsExistingPatient").val("true");
+
+                    // Fill patient information in parent form
+                    $("#MRN").val(patient.mrn || "");
+
+                    let phone = patient.phoneNo || "";
+
+                    if (phone) {
+
+                        let exists = $("#PhoneNo option").filter(function () {
+                            return this.value === phone;
+                        }).length > 0;
+
+                        if (!exists) {
+                            $("#PhoneNo").append(
+                                new Option(phone, phone, true, true)
+                            );
+                        }
+
+                        $("#PhoneNo").val(phone).trigger("change");
+                    }
+
+                    $("#PName").val(patient.pName || "");
+                    $("#CNIC").val(patient.cnic || "");
+                    $("#Age").val(patient.age ?? "");
+                    $("#Gender").val(patient.gender || "");
+                    $("#Address").val(patient.address || "");
+
+                    // Hide existing patients table
+                    $("#existingPatientsWrapper").hide();
+
+                }
+    );
+            // =========================================
+            // OPEN PATIENT MODAL
+            // =========================================
+
+            function openPatientModal(phone) {
+
+                $.get('/Patient/SearchPatient?phone=' + encodeURIComponent(phone), function(data) {
+                    $("#modalContent").html(data);
+                    $("#appModal").modal("show");
+                });
+            }
+
+            // =========================================
+            // OPEN DOCTOR MODAL
+            // =========================================
+            function openDoctorModal() {
+
+                $.get('/Doctor/Create?popup=true', function(data) {
+
+                    $("#modalTitle").text("Doctor Registration");
+                    $("#modalContent").html(data);
+                    $("#appModal").modal("show");
+                });
+            }
+
+            // =========================================
+            // SELECT DOCTOR
+            // =========================================
+            // $(document)
+            //     .off("click", ".selectDoctorBtn")
+            //     .on("click", ".selectDoctorBtn", function() {
+
+            //         let doctorId = $(this).data("doctorid");
+            //         let patientId = window.selectedPatientId;
+            //         let scheduleId = $(this).data("scheduleid");
+
+            //         $("#ScheduleDetailId").val(scheduleId);
+
+            //         window.location.href =
+            //             '/Appointment/Create?doctorId=' + doctorId +
+            //             '&patientId=' + patientId +
+            //             '&scheduleDetailId=' + scheduleId;
+            //     });
+
+            //new
+
+            // =========================================
+            // SELECT DOCTOR
+            // =========================================
+
+            $(document)
+                .off("click", ".selectDoctorBtn")
+                .on("click", ".selectDoctorBtn", function () {
+
+                    let doctorId = $(this).data("doctorid");
+
+                    let patientId = parseInt(
+                        $("#specializationModal #SelectedPatientId").val()
+                    );
+
+                    let scheduleId = $(this).data("scheduleid");
+
+                    if (!patientId || patientId <= 0) {
+                        alert("Please select a patient first.");
+                        return;
+                    }
+
+                    if (!doctorId || !scheduleId) {
+                        alert("Doctor or schedule information is missing.");
+                        return;
+                    }
+
+                    window.location.href =
+                        '/Appointment/Create?doctorId=' + doctorId +
+                        '&patientId=' + patientId +
+                        '&scheduleDetailId=' + scheduleId;
+                });
+
+
+            // =========================================
+            // PATIENT SUBMIT
+            // =========================================
+
+            // $(document).on("submit", "#patientForm", function(e) {
+            //     e.preventDefault();
+            //     let form = $(this);
+
+            //     $.ajax({
+            //         url: form.attr("action"),
+            //         type: "POST",
+            //         data: form.serialize(),
+
+            //         success: function(res) {
+            //             window.selectedPatientId = res.patient.id;
+
+            //             let newOption = new Option(res.patient.phoneNo, res.patient.phoneNo, true, true);
+            //             $("#PhoneNo").append(newOption).trigger('change');
+
+            //             if (res.isExistingPatient) {
+            //                 $("#appModal").modal("hide");
+            //                 $("#SelectedPatientId").val(res.patient.id);
+            //                 $("#specializationModal").modal("show");
+            //             } else {
+            //                 $("#appModal").modal("hide");
+            //                 setTimeout(function() {
+            //                     $.get('/Patient/SearchPatient?phone=' + res.patient.phoneNo, function(data) {
+            //                         $("#modalContent").html(data);
+            //                         $("#appModal").modal("show");
+            //                     });
+            //                 }, 400);
+            //             }
+            //         },
+
+            //         error: function() {
+            //             alert("❌ Failed to save patient");
+            //         }
+            //     });
+            // });
+
+            // $(document).on("submit", "#patientForm", function (e) {
+
+            //     e.preventDefault();
+
+            //     let form = $(this);
+
+            //     let isExistingPatient =
+            //         $("#IsExistingPatient").val() === "true";
+
+            //     let patientId =
+            //         $("#SelectedPatientRecordId").val();
+
+            //     // =====================================
+            //     // EXISTING PATIENT
+            //     // =====================================
+
+            //     if (isExistingPatient && patientId > 0) {
+
+            //         // Patient Create API call nahi hogi
+            //         $("#SelectedPatientId").val(patientId);
+
+            //         $("#appModal").modal("hide");
+
+            //         $("#specializationModal").modal("show");
+
+            //         return;
+            //     }
+
+            //     // =====================================
+            //     // NEW PATIENT
+            //     // =====================================
+
+            //     $.ajax({
+
+            //         url: form.attr("action"),
+
+            //         type: "POST",
+
+            //         data: form.serialize(),
+
+                    // success: function (res) {
+
+                    //     if (!res.patient || !res.patient.id) {
+                    //         alert("Patient ID was not returned.");
+                    //         return;
+                    //     }
+
+                    //     window.selectedPatientId = res.patient.id;
+
+                    //     $("#SelectedPatientRecordId").val(res.patient.id);
+
+                    //     $("#SelectedPatientId").val(res.patient.id);
+
+                    //     $("#PhoneNo").val(res.patient.phoneNo)
+                    //         .trigger("change");
+
+                    //     $("#IsExistingPatient").val("true");
+
+                    //     $("#appModal").modal("hide");
+
+                    //     // Open next workflow
+                    //     $("#specializationModal").modal("show");
+
+                    // },
+
+                    //new
+    //                 success: function (res) {
+
+    //                     if (!res.patient || !res.patient.id) {
+    //                         alert("Patient ID was not returned.");
+    //                         return;
+    //                     }
+
+    //                     let patientId = parseInt(res.patient.id);
+
+    //                     if (!patientId || patientId <= 0) {
+    //                         alert("Invalid Patient ID returned.");
+    //                         return;
+    //                     }
+
+    //                     // Global patient ID
+    //                     window.selectedPatientId = patientId;
+
+    //                     $("#SelectedPatientRecordId").val(patientId);
+
+    //                     // Specialization modal patient ID
+    //                     $("#specializationModal #SelectedPatientId").val(patientId);
+
+    //                     $("#PhoneNo").val(res.patient.phoneNo)
+    //                         .trigger("change");
+
+    //                     $("#IsExistingPatient").val("true");
+
+    //                     $("#appModal").modal("hide");
+
+    //                     $("#specializationModal").modal("show");
+    //                 },
+
+    //                 error: function (xhr, status, error) {
+
+    //                     console.error("PATIENT SAVE ERROR");
+    //                     console.log("HTTP Status:", xhr.status);
+    //                     console.log("Response:", xhr.responseText);
+    //                     console.log("Error:", error);
+
+    //                     let message = "Failed to save patient.";
+
+    //                     if (xhr.responseJSON) {
+
+    //                         message = xhr.responseJSON.message
+    //                             || xhr.responseJSON.title
+    //                             || message;
+
+    //                         if (xhr.responseJSON.errors) {
+    //                             console.error(
+    //                                 "Validation Errors:",
+    //                                 xhr.responseJSON.errors
+    //                             );
+    //                         }
+    //                     }
+
+    //                     alert(message);
+    //         }
+
+    //     });
+
+    // });
+
+    //new
+
+            // =========================================
+            // PATIENT SUBMIT
+            // =========================================
+
+            $(document).on("submit", "#patientForm", function (e) {
+
+                e.preventDefault();
+
+                let form = $(this);
+
+                let isExistingPatient =
+                    $("#IsExistingPatient").val() === "true";
+
+                let patientId =
+                    parseInt($("#SelectedPatientRecordId").val());
+
+                // =====================================
+                // EXISTING PATIENT
+                // =====================================
+
+                if (isExistingPatient && patientId > 0) {
+
+                    window.selectedPatientId = patientId;
+
+                    $("#specializationModal #SelectedPatientId")
+                        .val(patientId);
+
+                    $("#appModal").modal("hide");
+
+                    $("#specializationModal").modal("show");
+
+                    return;
+                }
+
+                // =====================================
+                // NEW PATIENT
+                // =====================================
+
+                $.ajax({
+
+                    url: form.attr("action"),
+
+                    type: "POST",
+
+                    data: form.serialize(),
+
+                    success: function (res) {
+
+                        if (!res.patient || !res.patient.id) {
+                            alert("Patient ID was not returned.");
+                            return;
+                        }
+
+                        let newPatientId = parseInt(res.patient.id);
+
+                        if (!newPatientId || newPatientId <= 0) {
+                            alert("Invalid Patient ID.");
+                            return;
+                        }
+
+                        window.selectedPatientId = newPatientId;
+
+                        $("#SelectedPatientRecordId").val(newPatientId);
+
+                        $("#specializationModal #SelectedPatientId")
+                            .val(newPatientId);
+
+                        $("#PhoneNo").val(res.patient.phoneNo)
+                            .trigger("change");
+
+                        $("#IsExistingPatient").val("true");
+
+                        $("#appModal").modal("hide");
+
+                        $("#specializationModal").modal("show");
+                    },
+
+                    error: function (xhr, status, error) {
+
+                        console.error("PATIENT SAVE ERROR");
+                        console.log("HTTP Status:", xhr.status);
+                        console.log("Response:", xhr.responseText);
+                        console.log("Error:", error);
+
+                        let message = "Failed to save patient.";
+
+                        if (xhr.responseJSON) {
+
+                            message =
+                                xhr.responseJSON.message ||
+                                xhr.responseJSON.title ||
+                                message;
+
+                            if (xhr.responseJSON.errors) {
+                                console.error(
+                                    "Validation Errors:",
+                                    xhr.responseJSON.errors
+                                );
+                            }
+                        }
+
+                        alert(message);
+             }
+
         });
-        }
 
-        // =========================================
-        // PAGE LOAD
-        // =========================================
-        $(document).ready(function () {
+    });
+           
 
-        initPhoneSelect2();
+            // =========================================
+            // DOCTOR SUBMIT
+            // =========================================
+            $(document).on("submit", "#doctorForm", function(e) {
 
-        $.get("/Specialization/GetSpecializations", function (data) {
+                e.preventDefault();
 
-        $("#SpecializationId")
-        .empty()
-        .append('<option value="">-- Select Specialization --</option>');
+                let form = $(this);
 
-        $.each(data, function (i, item) {
-        $("#SpecializationId").append(
-        '<option value="' + item.id + '">' + item.name + '</option>'
-        );
-        });
-        });
-        });
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
 
-        // =========================================
-        // ENTER PRESS → OPEN MODAL
-        // =========================================
-        $(document).on("keyup", ".select2-search__field", function (e) {
+                    success: function() {
+                        $("#appModal").modal("hide");
+                        alert("✅ Doctor created successfully");
+                        window.location.href = '/Doctor/Index';
+                    },
 
-        if (e.key === "Enter") {
-        e.preventDefault();
+                    error: function() {
+                        alert("❌ Failed to save doctor");
+                    }
+                });
+            });
 
-        let phone = $(this).val().trim();
-        if (!phone) return;
+            // =========================================
+            // SPECIALIZATION CHANGE → CLEAN FIX
+            // =========================================
+            $(document).on("change", "#SpecializationId", function() {
 
-        openPatientModal(phone);
-        }
-        });
+                let value = $(this).val();
 
-        // =========================================
-        // SELECT2 SELECT EVENT
-        // =========================================
+                if (!value) return;
 
-        $(document).on('select2:select', '#PhoneNo', function (e)
-        {
-        openPatientModal(e.params.data.id);
-        });
+                let specializationId = parseInt(value);
+                if (isNaN(specializationId)) return;
 
-        // =========================================
-        // OPEN PATIENT MODAL
-        // =========================================
+                let tbody = $("#doctorScheduleTable tbody");
+                tbody.empty();
 
-        function openPatientModal(phone)
-        {
+                $.get("/Doctor/GetBySpecialization/" + specializationId, function(doctors) {
 
-        $.get('/Patient/SearchPatient?phone=' + encodeURIComponent(phone), function (data)
-        {
-        $("#modalContent").html(data);
-        $("#appModal").modal("show");
-        });
-        }
+                    if (!doctors || doctors.length === 0) {
+                        tbody.html(`
+                    <tr>
+                    <td colspan="9" class="text-center text-danger">
+                    No Doctors Available
+                    </td>
+                    </tr>
+                    `);
+                        return;
+                    }
 
-        // =========================================
-        // OPEN DOCTOR MODAL
-        // =========================================
-        function openDoctorModal() {
-
-        $.get('/Doctor/Create?popup=true', function (data) {
-
-        $("#modalTitle").text("Doctor Registration");
-        $("#modalContent").html(data);
-        $("#appModal").modal("show");
-        });
-        }
-
-        // =========================================
-        // SELECT DOCTOR
-        // =========================================
-        $(document)
-        .off("click", ".selectDoctorBtn")
-        .on("click", ".selectDoctorBtn", function () {
-
-        let doctorId = $(this).data("doctorid");
-        let patientId = window.selectedPatientId;
-        let scheduleId = $(this).data("scheduleid");
-
-        $("#ScheduleDetailId").val(scheduleId);
-
-        window.location.href =
-        '/Appointment/Create?doctorId=' + doctorId +
-        '&patientId=' + patientId +
-        '&scheduleDetailId=' + scheduleId;
-        });
+                    //new
 
 
-        // =========================================
-        // PATIENT SUBMIT
-        // =========================================
+                    $.each(doctors, function(i, doctor) {
 
-        $(document).on("submit", "#patientForm", function (e) {
-        e.preventDefault();
-        let form = $(this);
+                        let slot = doctor.nearestSlot;
 
-        $.ajax({
-        url: form.attr("action"),
-        type: "POST",
-        data: form.serialize(),
+                        //console log
 
-        success: function (res) {
-        window.selectedPatientId = res.patient.id;
-
-        let newOption = new Option(res.patient.phoneNo, res.patient.phoneNo, true, true);
-        $("#PhoneNo").append(newOption).trigger('change');
-
-        if (res.isExistingPatient) {
-        $("#appModal").modal("hide");
-        $("#SelectedPatientId").val(res.patient.id);
-        $("#specializationModal").modal("show");
-        } else {
-        $("#appModal").modal("hide");
-        setTimeout(function () {
-        $.get('/Patient/SearchPatient?phone=' + res.patient.phoneNo, function (data) {
-        $("#modalContent").html(data);
-        $("#appModal").modal("show");
-        });
-        }, 400);
-        }
-        },
-
-        error: function () {
-        alert("❌ Failed to save patient");
-        }
-        });
-        });
-
-        // =========================================
-        // DOCTOR SUBMIT
-        // =========================================
-        $(document).on("submit", "#doctorForm", function (e) {
-
-        e.preventDefault();
-
-        let form = $(this);
-
-        $.ajax({
-        url: form.attr("action"),
-        type: "POST",
-        data: form.serialize(),
-
-        success: function () {
-        $("#appModal").modal("hide");
-        alert("✅ Doctor created successfully");
-        window.location.href = '/Doctor/Index';
-        },
-
-        error: function () {
-        alert("❌ Failed to save doctor");
-        }
-        });
-        });
-
-        // =========================================
-        // SPECIALIZATION CHANGE → CLEAN FIX
-        // =========================================
-        $(document).on("change", "#SpecializationId", function () {
-
-        let value = $(this).val();
-
-        if (!value) return;
-
-        let specializationId = parseInt(value);
-        if (isNaN(specializationId)) return;
-
-        let tbody = $("#doctorScheduleTable tbody");
-        tbody.empty();
-
-        $.get("/Doctor/GetBySpecialization/" + specializationId, function (doctors) {
-
-        if (!doctors || doctors.length === 0) {
-        tbody.html(`
-        <tr>
-        <td colspan="9" class="text-center text-danger">
-        No Doctors Available
-        </td>
-        </tr>
-        `);
-        return;
-        }
-
-        //new
-
-
-        $.each(doctors, function (i, doctor) {
-
-        let slot = doctor.nearestSlot;
-
-        //console log
-
-        console.log(doctor);
-        console.log(slot);
-        console.log(slot.scheduleType);
+                        console.log(doctor);
+                        console.log(slot);
+                        console.log(slot.scheduleType);
 
 
 
-        if (!slot) {
-        return;
-        }
+                        if (!slot) {
+                            return;
+                        }
 
      
-        // =========================
-        // TIME
-        // =========================
+                        // =========================
+                        // TIME
+                        // =========================
 
-        let startTime = slot.displayStartTime ?? "-";
-        let endTime = slot.displayEndTime ?? "-";
+                        let startTime = slot.displayStartTime ?? "-";
+                        let endTime = slot.displayEndTime ?? "-";
 
-        // =========================
-        // AVAILABILITY BADGE                       (D)
-        // =========================
+                        // =========================
+                        // AVAILABILITY BADGE                       (D)
+                        // =========================
 
-        let nextAvailableDate = doctor.nextAvailableDate
-        ? new Date(doctor.nextAvailableDate).toLocaleDateString()
-        : (slot.customDate
-        ? new Date(slot.customDate).toLocaleDateString()
-        : "No Schedule");
+                        let nextAvailableDate = doctor.nextAvailableDate
+                            ? new Date(doctor.nextAvailableDate).toLocaleDateString()
+                            : (slot.customDate
+                                ? new Date(slot.customDate).toLocaleDateString()
+                                : "No Schedule");
 
-        let availability = doctor.isAvailableToday
-        ? `<span class="badge bg-success">
-        Available Today
-        </span>`
+                        let availability = doctor.isAvailableToday
+                            ? `<span class="badge bg-success">
+                    Available Today
+                    </span>`
 
-        : `<span class="badge bg-warning">
-        Next Available: ${nextAvailableDate}
-        </span>`;
+                            : `<span class="badge bg-warning">
+                    Next Available: ${nextAvailableDate}
+                    </span>`;
 
-        // =========================
-        // DATE LINE (RED MESSAGE)
-        // =========================
+                        // =========================
+                        // DATE LINE (RED MESSAGE)
+                        // =========================
 
-        let dateLine = doctor.isAvailableToday
-        ? new Date(slot.customDate).toLocaleDateString()
-        : `<span style="color:red;font-weight:bold">
-        Doctor not available today
-        </span>`;
+                        let dateLine = doctor.isAvailableToday
+                            ? new Date(slot.customDate).toLocaleDateString()
+                            : `<span style="color:red;font-weight:bold">
+                    Doctor not available today
+                    </span>`;
 
-        // =========================
-        // APPEND ROW
-        // =========================
-        tbody.append(`
-        <tr>
+                        // =========================
+                        // APPEND ROW
+                        // =========================
+                        tbody.append(`
+                    <tr>
 
-        <td>${doctor.doctorName}</td>
+                    <td>${doctor.doctorName}</td>
 
-        <td>
-        ${doctor.isAvailableToday
+                    <td>
+                    ${doctor.isAvailableToday
 
-        ? slot.displayDate
-        : `<span style="color:red;font-weight:bold">
-        Doctor not available today
-        </span>`
-        }
-        </td>
+                                ? slot.displayDate
+                                : `<span style="color:red;font-weight:bold">
+                    Doctor not available today
+                    </span>`
+                            }
+                    </td>
 
-        <td>${startTime}</td>
+                    <td>${startTime}</td>
 
-        <td>${endTime}</td>
+                    <td>${endTime}</td>
 
-        <td>${slot.slotDurationMinutes}</td>
+                    <td>${slot.slotDurationMinutes}</td>
 
-        <td>${slot.maxPatientsPerSlot}</td>
+                    <td>${slot.maxPatientsPerSlot}</td>
 
-        <td>${availability}</td>
+                    <td>${availability}</td>
 
-        <td>
-        <span class="badge bg-info">
-        ${doctor.nearestSlot.scheduleType}
-        </span>
-        </td>
+                    <td>
+                    <span class="badge bg-info">
+                    ${doctor.nearestSlot.scheduleType}
+                    </span>
+                    </td>
 
-        <td>
-        <button class="btn btn-primary btn-sm selectDoctorBtn"
-        data-doctorid="${doctor.doctorId}"
-        data-scheduleid="${slot.id}">
-        Select
-        </button>
-        </td>
+                    <td>
+                    <button class="btn btn-primary btn-sm selectDoctorBtn"
+                    data-doctorid="${doctor.doctorId}"
+                    data-scheduleid="${slot.id}">
+                    Select
+                    </button>
+                    </td>
 
-        </tr>
-        `);
-        });
+                    </tr>
+                    `);
+                    });
 
 
-        if (tbody.children().length === 0) {
-        tbody.html(`
-        <tr>
-        <td colspan="9" class="text-center text-danger">
-        No Active Schedule Available
-        </td>
-        </tr>
-        `);
-        }
-        });
-        });
+                    if (tbody.children().length === 0) {
+                        tbody.html(`
+                    <tr>
+                    <td colspan="9" class="text-center text-danger">
+                    No Active Schedule Available
+                    </td>
+                    </tr>
+                    `);
+                    }
+                });
+            });
 
-        // =========================================
-        // DELETE APPOINTMENT MODAL
-        // =========================================
+            // =========================================
+            // DELETE APPOINTMENT MODAL
+            // =========================================
+            function deleteAppointment(id) {
+                $.ajax({
+                    url: `/Appointment/Delete/${id}`,
+                    type: "POST",
+                    success: function() {
+                        $("#appModal").modal("hide");
+                        location.reload();
+                    },
+                    error: function() {
+                        alert("❌ Delete failed.");
+                    }
+                });
+            }
+
+       
+
+            // =========================================
+            // STAFF DELETE CONFIRMATION
+            // =========================================
+
+            function deleteStaff(id, name) {
+                $("#modalTitle").text("Delete Staff");
+
+                $("#modalContent").html(`
+                    <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+
+                    Are you sure you want to delete
+
+                    <strong>${name}</strong> ?
+
+                    <hr/>
+
+                    <small>
+                    Staff linked with a Doctor profile or assigned as
+                    Department Head cannot be deleted.
+                    </small>
+                    </div>
+
+                    <div class="text-right">
+
+                    <button class="btn btn-danger"onclick="doDelete(${id})">
 
         
-        function doDelete(id) {
-        $.ajax({
-        url: `/Appointment/Delete/${id}`,
-        type: "POST",
-        success: function () {
-        $("#appModal").modal("hide");
-        location.reload();
-        },
-        error: function () {
-        alert("❌ Delete failed.");
-        }
-        });
-        }
+                    <i class="fa fa-trash"></i>
 
-        // =========================================
-        // DELETE Staff MODAL
-        // =========================================
+                    Confirm Delete
 
-        function doDelete(id) {
-        $.ajax({
-        url: `/Staff/Delete/${id}`,
-        type: "POST",
-        success: function () {
-        $("#appModal").modal("hide");
-        location.reload();
-        },
-        error: function () {
-        alert("❌ Delete failed.");
-        }
-        });
-        }
+                    </button>
+
+                    <button class="btn btn-default"
+                    data-dismiss="modal">
+
+                    Cancel
+
+                    </button>
+
+                    </div>
+                    `);
+
+                $("#appModal").modal("show");
+            }
 
 
-        // =========================================
-        // Staff open MODAL
-        // =========================================
 
-        function openModal(title, url, formId)
-        {
-        $.get(url, function (data)
-        {
-        $("#modalContent").html(data);       // form inject
-        $(".modal-title").text(title);       // title set dynamically
-        $("#appModal").modal("show");        // modal show
-        bindSave(formId);                    // save button bind
-        });
-        }
+            // =========================================
+            // STAFF SOFT DELETE
+            // =========================================
+
+            function doDelete(id) {
+
+                $.ajax({
+
+                    url: "/Staff/Delete/" + id,
+                    type: "POST",
+
+                    success: function(response) {
+
+                        $("#appModal").modal("hide");
+
+                        alert(response.message);
+
+                        location.reload();
+                    },
+
+                    error: function(xhr) {
+
+                        if (xhr.responseJSON &&
+                            xhr.responseJSON.message) {
+                            alert(xhr.responseJSON.message);
+                        }
+                        else {
+                            alert("Unable to delete staff.");
+                        }
+
+                    }
+
+                });
+
+            }
 
 
-        function bindSave(formId)
-        {
-        $("#saveBtn").off("click").on("click", function ()
-        {
-        var form = $("#" + formId);
-        $.ajax({
-        url: form.attr("action"),
-        type: form.attr("method"),
-        data: form.serialize(),
-        success: function ()
-        {
-        $("#appModal").modal("hide");
-        location.reload();
-        },
-        error: function (xhr)
-        {
-        alert("Error: " + xhr.responseText);
-        }
-        });
-        });
-        }
+            // =========================================
+            // Staff open MODAL
+            // =========================================
 
-      
+            function openModal(title, url, formId) {
+                $.get(url, function(data) {
+                    $("#modalContent").html(data);       // form inject
+                    $(".modal-title").text(title);       // title set dynamically
+                    $("#appModal").modal("show");        // modal show
+                    bindSave(formId);                    // save button bind
+                });
+            }
+
+
+            function bindSave(formId) {
+                $("#saveBtn").off("click").on("click", function() {
+                    var form = $("#" + formId);
+                    $.ajax({
+                        url: form.attr("action"),
+                        type: form.attr("method"),
+                        data: form.serialize(),
+                        success: function() {
+                            $("#appModal").modal("hide");
+                            location.reload();
+                        },
+                        error: function(xhr) {
+                            alert("Error: " + xhr.responseText);
+                        }
+                    });
+                });
+            }
+
+            // =========================================
+            // DOCTOR DELETE CONFIRMATION
+            // =========================================
+
+            function deleteDoctor(id, name) {
+                $("#modalTitle").text("Delete Doctor");
+
+                $("#modalContent").html(`
+                    <div class="alert alert-danger">
+
+                    <i class="fa fa-warning"></i>
+
+                    Are you sure you want to delete
+
+                    <strong>${name}</strong> ?
+
+                    <hr/>
+
+                    <small>
+
+                    Doctor cannot be deleted if appointments,
+                    schedules or other linked records still exist.
+
+                    </small>
+
+                    </div>
+
+                    <div class="text-right">
+
+                    <button class="btn btn-danger"
+                    onclick="doDeleteDoctor(${id})">
+
+                    <i class="fa fa-trash"></i>
+
+                    Confirm Delete
+
+                    </button>
+
+                    <button class="btn btn-default"
+                    data-dismiss="modal">
+
+                    Cancel
+
+                    </button>
+
+                    </div>
+                    `);
+
+                $("#appModal").modal("show");
+            }
+
+            // =========================================
+            // DOCTOR SOFT DELETE
+            // =========================================
+
+            function doDeleteDoctor(id) {
+                $.ajax({
+
+                    url: "/Doctor/Delete/" + id,
+
+                    type: "POST",
+
+                    success: function(response) {
+                        $("#appModal").modal("hide");
+
+                        if (response.message) {
+                            alert(response.message);
+                        }
+
+                        location.reload();
+                    },
+
+                    error: function(xhr) {
+                        $("#appModal").modal("hide");
+
+                        if (xhr.responseJSON &&
+                            xhr.responseJSON.message) {
+                            alert(xhr.responseJSON.message);
+                        }
+                        else {
+                            alert("Unable to delete doctor.");
+                        }
+                    }
+
+                });
+            }
+
     </script>
 
 
@@ -1097,6 +2013,9 @@
  
     @RenderSection("Scripts", required: false)
 
+
+    @* ✅ Prescription Footer Placeholder *@
+    @await RenderSectionAsync("StickyFooter", required: false)
 
 </body>
 </html>

@@ -62,25 +62,28 @@ public class UserController : Controller
             Password = vm.Password,
             ConfirmPassword = vm.Password,
             Role = vm.Role,
-            StaffId = vm.StaffId,
-            DoctorId = vm.DoctorId
+            //StaffId = vm.StaffId,
+            //DoctorId = vm.DoctorId
+
+            StaffId = vm.Role == "Doctor" ? null : vm.StaffId,
+            DoctorId = vm.Role == "Doctor" ? vm.DoctorId : null
         };
 
         var response = await client.PostAsJsonAsync("Auth/register", register);
         if (!response.IsSuccessStatusCode)
         {
             var error = await response.Content.ReadAsStringAsync();
-            ModelState.AddModelError("", error);
+            ModelState.AddModelError("", $"API Registration Failed: {error}");
 
-            // Reload dropdowns
+            // 🟢 FIX: Teeno dropdown lists reload karein
             var doctorsResponse = await client.GetAsync("Doctor/get");
-            ViewBag.Doctors = await doctorsResponse.Content
-                .ReadFromJsonAsync<List<Doctor>>() ?? new();
+            ViewBag.Doctors = await doctorsResponse.Content.ReadFromJsonAsync<List<Doctor>>() ?? new();
 
             var staffResponse = await client.GetAsync("Staff/get");
-            ViewBag.Staff = await staffResponse.Content
-                .ReadFromJsonAsync<List<StaffMember>>() ?? new();
+            ViewBag.Staff = await staffResponse.Content.ReadFromJsonAsync<List<StaffMember>>() ?? new();
 
+            var rolesResponse = await client.GetAsync("Role/get");
+            ViewBag.Roles = await rolesResponse.Content.ReadFromJsonAsync<List<Role>>() ?? new();
             return View(vm);
         }
 

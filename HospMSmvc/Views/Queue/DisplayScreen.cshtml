@@ -1,0 +1,119 @@
+﻿@{
+    Layout = null; // Fullscreen mode for Waiting Room LED
+    int doctorId = ViewBag.DoctorId;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OPD Token Display Screen</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+    <style>
+            body {
+                background-color: #0d1b2a;
+                color: #fff;
+                font-family: 'Arial', sans-serif;
+            }
+
+            .calling-box {
+                background: #1b263b;
+                border-radius: 15px;
+                padding: 30px;
+                text-align: center;
+                border: 3px solid #00b4d8;
+            }
+
+            .token-num {
+                font-size: 110px;
+                font-weight: bold;
+                color: #72efdd;
+            }
+
+            .room-num {
+                font-size: 45px;
+                color: #ffb703;
+            }
+
+            .queue-table {
+                font-size: 24px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container-fluid" style="padding: 40px;">
+        <div class="row">
+            <!-- CURRENT CALLING TOKEN -->
+            <div class="col-md-7">
+                <div class="calling-box">
+                    <h2>NOW CONSULTING / IN-ROOM</h2>
+                    <div class="token-num" id="currentCallToken">--</div>
+                    <div class="room-num" id="roomDisplay">ROOM #--</div>
+                </div>
+            </div>
+            <!-- UPCOMING QUEUE -->
+            <div class="col-md-5">
+                <div class="panel panel-primary" style="background:#1b263b; border:none;">
+                    <div class="panel-heading" style="font-size:28px;">Waiting Tokens</div>
+                    <div class="panel-body">
+                        <ul class="list-group" id="waitingList" style="color:#000; font-size:26px;">
+                            <!-- Dynamic rendering -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SignalR Client -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+            var doctorId = @doctorId;
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl("https://localhost:7001/hubs/queue") // Your API URL
+                .build();
+
+            connection.start().then(function() {
+                connection.invoke("JoinDoctorQueueGroup", doctorId);
+                loadQueue();
+            });
+
+            connection.on("QueueUpdated", function() {
+                loadQueue();
+            });
+
+            function loadQueue() {
+                $.get('/Queue/GetDoctorQueueLive?doctorId=' + doctorId, function(data) {
+                    var inConsultation = data.find(x => x.status === 2); // InConsultation
+                    var waiting = data.filter(x => x.status === 1); // Waiting
+
+                    if (inConsultation) {
+                        var oldToken = $('#currentCallToken').text();
+                        var newToken = "#" + inConsultation.tokenNumber;
+
+                        $('#currentCallToken').text(newToken);
+                        $('#roomDisplay').text("ROOM #" + (inConsultation.roomNo || "1"));
+
+                        if (oldToken !== newToken) {
+                            speakToken(inConsultation.tokenNumber); // Audio Announcement
+                        }
+                    } else {
+                        $('#currentCallToken').text("--");
+                    }
+
+                    $('#waitingList').empty();
+                    waiting.forEach(function(item) {
+                        $('#waitingList').append('<li class="list-group-item">Token #' + item.tokenNumber + '</li>');
+                    });
+                });
+            }
+
+            // Voice Announcement (Browser Text-To-Speech)
+            function speakToken(num) {
+                var msg = new SpeechSynthesisUtterance("Token number " + num + ", please proceed to doctor room.");
+                msg.rate = 0.9;
+                window.speechSynthesis.speak(msg);
+            }
+    </script>
+</body>
+</html>

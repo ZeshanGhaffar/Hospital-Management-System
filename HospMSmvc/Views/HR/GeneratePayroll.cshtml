@@ -1,0 +1,79 @@
+﻿@{
+    ViewData["Title"] = "Generate Payroll";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-money"></i> Staff Payroll & Salary Generation</h1>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Monthly Salary Calculation Form</h3>
+                </div>
+                <form asp-action="GeneratePayroll" method="post">
+                    <div class="box-body">
+                        @if (TempData["Success"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+                                <h4><i class="icon fa fa-check"></i> Success!</h4>
+                                @TempData["Success"]
+                            </div>
+                        }
+
+                        <!-- 🟢 Staff ID Dropdown (Replaced manual number input) -->
+                        <div class="form-group">
+                            <label>Select Staff / Doctor <span class="text-danger">*</span></label>
+                            <select name="staffId" class="form-control" required>
+                                <option value="">-- Choose Staff Member --</option>
+                                @if (ViewBag.StaffList != null)
+                                {
+                                    foreach (var staff in ViewBag.StaffList)
+                                    {
+                                        <option value="@staff.Value">@staff.Text (ID: @staff.Value)</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Month (1-12)</label>
+                                    <input type="number" name="month" class="form-control" min="1" max="12" value="@DateTime.Now.Month" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Year</label>
+                                    <input type="number" name="year" class="form-control" value="@DateTime.Now.Year" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Basic Salary (PKR)</label>
+                            <input type="number" step="0.01" name="basicSalary" id="basicSalary" class="form-control" placeholder="0.00" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Allowances (Medical, Transport, Bonus)</label>
+                            <input type="number" step="0.01" name="allowances" id="allowances" class="form-control" value="0" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Deductions (Tax, Advance, Late Fine)</label>
+                            <input type="number" step="0.01" name="deductions" id="deductions" class="form-control" value="0" />
+                        </div>
+                    </div>
+                    <div class="box-footer">
+                        <button type="submit" class="btn btn-success btn-lg btn-block"><i class="fa fa-calculator"></i> Calculate & Generate Payroll Slip</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

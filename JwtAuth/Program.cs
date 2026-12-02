@@ -1,3 +1,5 @@
+using API.Hubs;
+using HospMSapi.Services;
 using JwtAuth.Data;
 using JwtAuth.Services.Implementations;
 using JwtAuth.Services.Interfaces;
@@ -32,6 +34,26 @@ builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<INurseService, NurseService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IBillingService, BillingService>();
+builder.Services.AddScoped<IChargeCaptureService, ChargeCaptureService>();
+builder.Services.AddScoped<IVisitService, VisitService>();
+builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+builder.Services.AddScoped<IPharmacyService, PharmacyService>();
+builder.Services.AddScoped<ILabRepository, LabRepository>();
+builder.Services.AddScoped<IDesignationService, DesignationService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IRoomService, RoomService>();
+builder.Services.AddScoped<IEquipmentService, EquipmentService>();
+builder.Services.AddScoped<IIPDService, IPDService>();
+builder.Services.AddScoped<ISCMService, SCMService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IHRService, HRService>();
+builder.Services.AddScoped<IRadiologyService, RadiologyService>();
+builder.Services.AddScoped<IOTService, OTService>();
+builder.Services.AddScoped<IEmergencyService, EmergencyService>();
+builder.Services.AddScoped<IBloodBankService, BloodBankService>();
+builder.Services.AddScoped<IInsuranceTpaService, InsuranceTpaService>();
 
 // =====================
 // JWT AUTHENTICATION
@@ -76,6 +98,7 @@ builder.Services
         options.JsonSerializerOptions.ReferenceHandler =
             System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
+builder.Services.AddSignalR();
 
 // =====================
 // AUTHORIZATION
@@ -118,6 +141,7 @@ app.UseAuthorization();
 // =====================
 
 app.MapControllers();
+app.MapHub<QueueHub>("/hubs/queue");
 
 app.MapControllerRoute(
     name: "default",

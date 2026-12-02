@@ -1,0 +1,82 @@
+﻿@model IEnumerable<Hospital.Shared.ViewModels.Radiology.RadiologyQueueVM>
+
+@{
+    ViewData["Title"] = "Radiology Test Queue";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-film text-blue"></i> Radiology & Imaging Desk
+        <small>Diagnostic Scans & Reporting Queue</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Radiology Queue</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-list"></i> Pending Imaging Orders</h3>
+        </div>
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr style="background-color: #f4f4f4;">
+                        <th>Order ID</th>
+                        <th>Patient Name / MRN</th>
+                        <th>Referring Doctor</th>
+                        <th>Order Date</th>
+                        <th>Tests / Modality</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.RadiologyOrderId</strong></td>
+                                data-val
+                                <td>
+                                    <i class="fa fa-user text-muted"></i> <strong>@order.PatientName</strong>
+                                    @if (!string.IsNullOrEmpty(order.MRN))
+                                    {
+                                        <br /><small class="text-muted">MRN: @order.MRN</small>
+                                    }
+                                </td>
+                                <td><i class="fa fa-user-md text-info"></i> @order.DoctorName</td>
+                                <td><i class="fa fa-calendar text-muted"></i> @order.OrderDate.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                                <td>
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <span class="label label-info" style="margin-right:3px;">@item.TestName (@item.Modality)</span>
+                                    }
+                                </td>
+                                <td><span class="label label-warning">@order.OrderStatus</span></td>
+                                <td class="text-center">
+                                    <a asp-action="ProcessOrder" asp-route-id="@order.RadiologyOrderId" class="btn btn-success btn-xs">
+                                        <i class="fa fa-stethoscope"></i> Upload Report & Scan
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted" style="padding: 20px;">
+                                <i class="fa fa-check-circle fa-2x text-green"></i><br />
+                                No pending radiology orders in the queue.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

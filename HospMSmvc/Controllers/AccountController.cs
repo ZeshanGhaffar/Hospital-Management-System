@@ -70,11 +70,12 @@ public class AccountController : Controller
 
         if (!response.IsSuccessStatusCode)
         {
-            ModelState.AddModelError("", "Invalid username or password");
+            var errBody = await response.Content.ReadAsStringAsync();
+            ModelState.AddModelError("", $"API {(int)response.StatusCode}: {errBody}");
             return View(login);
         }
 
-       var result = await response.Content.ReadFromJsonAsync<TokenResponse>(
+        var result = await response.Content.ReadFromJsonAsync<TokenResponse>(
     new System.Text.Json.JsonSerializerOptions
     {
         PropertyNameCaseInsensitive = true   
@@ -83,44 +84,101 @@ public class AccountController : Controller
 
         if (result == null || string.IsNullOrEmpty(result.Token))
         {
-            ModelState.AddModelError("", "Login failed");
+            ModelState.AddModelError("", "Token missing in API response.");
             return View(login);
         }
 
 
+        // ✅ Session mein save kar
+        //    HttpContext.Session.SetString("JWToken", result.Token);
+        //    HttpContext.Session.SetInt32("StaffId", result.StaffId);
+        //    HttpContext.Session.SetString("Role", result.Role);
+        //    HttpContext.Session.SetString("Designation", result.Designation);  
+        //    HttpContext.Session.SetString("JWToken", result.Token);
+        //    HttpContext.Session.SetInt32("DoctorId", result.DoctorId);
+        //    HttpContext.Session.SetInt32("UserId", result.Id);
+
+        //    // 🟢 Agar user Patient hai toh PatientId session mein set karein
+        //    if (result.PatientId.HasValue)
+        //    {
+        //        HttpContext.Session.SetInt32("PatientId", result.PatientId.Value);
+        //    }
+
+        //    var claims = new List<Claim>
+        //{
+        //    new Claim(ClaimTypes.Name, login.UserLoginName),
+        //    new Claim(ClaimTypes.Role, result.Role),
+        //    new Claim("Designation", result.Designation),  // ✅
+        //    new Claim("StaffId", result.StaffId.ToString())
+        //};
+
+        //    var identity = new ClaimsIdentity(claims, "Cookies");
+        //    var principal = new ClaimsPrincipal(identity);
+
+        //    var authProperties = new AuthenticationProperties
+        //    {
+        //        IsPersistent = true,
+        //        ExpiresUtc = DateTime.UtcNow.AddHours(2)
+        //    };
+
+        //    await HttpContext.SignInAsync("Cookies", principal, authProperties);  //new add  authProperties
+
+
+
+        //    //new
+        //    //redirect aur authorization Role se
+
+        //    return result.Role switch
+        //    {
+        //        "Admin" => RedirectToAction("Index", "Home"),
+        //        "Doctor" => RedirectToAction("Dashboard", "Doctor"),
+        //        "Nurse" => RedirectToAction("Index", "Nurse"),
+        //        "Receptionist" => RedirectToAction("Index", "Appointment"),
+        //        _ => RedirectToAction("Index", "Home")
+        //    };
+
+
         // ✅ Session mein save karo
         HttpContext.Session.SetString("JWToken", result.Token);
-        HttpContext.Session.SetInt32("StaffId", result.StaffId);
-        HttpContext.Session.SetString("Role", result.Role);
-        HttpContext.Session.SetString("Designation", result.Designation);  // ✅
-        HttpContext.Session.SetString("JWToken", result.Token);
+        HttpContext.Session.SetInt32("StaffId", result.StaffId );
+        HttpContext.Session.SetString("Role", result.Role ?? "");
+        HttpContext.Session.SetString("Designation", result.Designation ?? "");
         HttpContext.Session.SetInt32("DoctorId", result.DoctorId);
         HttpContext.Session.SetInt32("UserId", result.Id);
 
+        //  Agar user Patient hai toh PatientId session mein set karein
+        if (result.PatientId.HasValue)
+        {
+            HttpContext.Session.SetInt32("PatientId", result.PatientId.Value);
+        }
+
         var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.Name, login.UserLoginName),
-        new Claim(ClaimTypes.Role, result.Role),
-        new Claim("Designation", result.Designation),  // ✅
-        new Claim("StaffId", result.StaffId.ToString())
-    };
+{
+    new Claim(ClaimTypes.Name, login.UserLoginName),
+    new Claim(ClaimTypes.Role, result.Role),
+    new Claim("Designation", result.Designation ?? ""),
+    new Claim("StaffId", result.StaffId.ToString() ?? "")
+};
+
+        // Agar PatientId hai toh claim mein bhi daal sakte hain
+        if (result.PatientId.HasValue)
+        {
+            claims.Add(new Claim("PatientId", result.PatientId.Value.ToString()));
+        }
 
         var identity = new ClaimsIdentity(claims, "Cookies");
         var principal = new ClaimsPrincipal(identity);
 
-        var authProperties = new AuthenticationProperties
-        {
-            IsPersistent = true,
-            ExpiresUtc = DateTime.UtcNow.AddHours(2)
-        };
+        await HttpContext.SignInAsync("Cookies", principal, new AuthenticationProperties { IsPersistent = true });
 
-        await HttpContext.SignInAsync("Cookies", principal, authProperties);  //new add  authProperties
-
-        // ✅ Designation se redirect karo
-        return result.Designation switch
+        // Role-based redirection
+        return result.Role switch
         {
-            "Nurse" => RedirectToAction("Index", "Nurse"),
+            "Admin" => RedirectToAction("Index", "Home"),
             "Doctor" => RedirectToAction("Dashboard", "Doctor"),
+            "Nurse" => RedirectToAction("Index", "Nurse"),
+            "Receptionist" => RedirectToAction("Index", "Appointment"),
+            "Patient" => RedirectToAction("Dashboard", "PatientPortal"), //  Patient ke liye direct portal redirection
             _ => RedirectToAction("Index", "Home")
         };
     }

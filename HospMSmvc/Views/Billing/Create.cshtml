@@ -1,0 +1,243 @@
+﻿@model Hospital.Shared.DTO.CreateInvoiceDTO
+@{
+    ViewData["Title"] = "Create Invoice";
+}
+
+<div class="box box-success">
+    <div class="box-header with-border">
+        <h3 class="box-title"><i class="fa fa-calculator"></i> Generate Patient Invoice</h3>
+    </div>
+    <form asp-controller="Billing" asp-action="Create" method="post" id="billingForm">
+
+        <div class="box-body">
+            <!-- Validation Summary -->
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <!-- ROW 1: Patient, Visit Type, Doctor & Payment Mode -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Select Patient (Name / MRN / Phone) *</label>
+                        <select asp-for="PatientId" id="PatientId" asp-items="ViewBag.Patients" class="form-control select2" required style="width: 100%;">
+                            <option value="">-- Search Patient --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 1. Patient Category / Visit Type Added -->
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Visit Category *</label>
+                        <select asp-for="PatientType" class="form-control" required>
+                            <option value="OPD">OPD (Outpatient)</option>
+                            <option value="IPD">IPD (Inpatient)</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="WalkIn">Walk-in</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 2. Doctor Selection Made Mandatory (*) -->
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Select Doctor *</label>
+                        <select asp-for="DoctorId" id="DoctorId" asp-items="ViewBag.Doctors" class="form-control select2" required style="width: 100%;">
+                            <option value="">-- Select Doctor --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Payment Mode *</label>
+                        <select asp-for="PaymentMode" id="PaymentMode" class="form-control" required>
+                            <option value="Cash">Cash</option>
+                            <option value="Card">Credit/Debit Card</option>
+                            <option value="Online">Online Transfer</option>
+                            <option value="Panel">Panel / Insurance</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: Conditional Transaction / Ref Field -->
+            <div class="row" id="txnRefContainer" style="display: none;">
+                <div class="col-md-6 col-md-offset-6">
+                    <div class="form-group">
+                        <label id="txnRefLabel">Transaction / Card Approval Ref # *</label>
+                        <input asp-for="TransactionReference" id="TransactionReference" class="form-control" placeholder="e.g. Card Approval Code or Slip #" />
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+            <h4>Fees & Discounts</h4>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Consultation Fee</label>
+                        <input asp-for="ConsultationFee" id="consultationFee" class="form-control calc billing-calc" type="number" step="0.01" value="@Model?.ConsultationFee" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Registration Fee</label>
+                        <input asp-for="RegistrationFee" id="registrationFee" value="0" class="form-control calc billing-calc" type="number" step="0.01" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Discount Amount</label>
+                        <input asp-for="DiscountAmount" id="discountAmount" value="0" class="form-control calc billing-calc" type="number" step="0.01" />
+                    </div>
+                </div>
+
+                <!-- 3. Discount Reason Added -->
+                <div class="col-md-3" id="discountRemarksContainer">
+                    <div class="form-group">
+                        <label>Discount Reason</label>
+                        <select asp-for="DiscountRemarks" class="form-control">
+                            <option value="">-- Select Reason --</option>
+                            <option value="Staff / Employee">Staff / Employee</option>
+                            <option value="Doctor Reference">Doctor Reference</option>
+                            <option value="Welfare / Needy">Welfare / Needy</option>
+                            <option value="Senior Citizen">Senior Citizen</option>
+                            <option value="Management Approval">Management Approval</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+            <div class="row">
+                <div class="col-md-12">
+                    <h5><strong>Extra Procedures / Services</strong></h5>
+                    <table class="table table-bordered" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th>Service / Item Name</th>
+                                <th width="120">Qty</th>
+                                <th width="180">Unit Price</th>
+                                <th width="180">Total Price</th>
+                                <th width="60"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                            <!-- Dynamic Rows Added Here -->
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn btn-sm btn-info" onclick="addItemRow()"><i class="fa fa-plus"></i> Add Extra Item</button>
+                </div>
+            </div>
+
+            <hr />
+            <div class="row">
+                <div class="col-md-6 col-md-offset-6 text-right">
+                    <h3><strong>Net Payable: Rs. <span id="netPayableText">0.00</span></strong></h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="box-footer text-right">
+            <a asp-action="Index" class="btn btn-default">Cancel</a>
+            <button type="submit" class="btn btn-success btn-lg"><i class="fa fa-check-circle"></i> Save & Print Receipt</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let itemIndex = 0;
+
+        $(document).ready(function() {
+            // Select2 initialization
+            $('.select2').select2({
+                placeholder: "-- Select Option --",
+                allowClear: true
+            });
+
+            // 1. Doctor Fee Auto-Fetch Event
+            $('#DoctorId').on('change', function() {
+                let doctorId = $(this).val();
+                if (doctorId) {
+                    $.ajax({
+                        url: `/Doctor/GetFee/${doctorId}`, // API/Controller Endpoint for Fee
+                        type: 'GET',
+                        success: function(fee) {
+                            if (fee !== undefined && fee !== null) {
+                                $('#consultationFee').val(fee);
+                                calculateBillingTotals();
+                            }
+                        },
+                        error: function() {
+                            console.log("Could not auto-fetch doctor fee.");
+                        }
+                    });
+                }
+            });
+
+            // 2. Dynamic Payment Mode / Ref No Field Handler
+            $('#PaymentMode').on('change', function() {
+                let mode = $(this).val();
+                if (mode === 'Card' || mode === 'Online' || mode === 'Panel') {
+                    $('#txnRefContainer').slideDown();
+                    $('#TransactionReference').prop('required', true);
+                    $('#txnRefLabel').text(mode + ' Reference / Approval Code *');
+                } else {
+                    $('#txnRefContainer').slideUp();
+                    $('#TransactionReference').prop('required', false).val('');
+                }
+            });
+
+            calculateBillingTotals();
+        });
+
+        function addItemRow() {
+            let row = `
+                        <tr id="row_${itemIndex}">
+                            <td><input name="Items[${itemIndex}].ItemName" class="form-control" required placeholder="e.g. ECG, Dressing, Injection" /></td>
+                            <td><input type="number" name="Items[${itemIndex}].Quantity" value="1" min="1" class="form-control billing-calc qty" /></td>
+                            <td><input type="number" name="Items[${itemIndex}].UnitPrice" value="0" step="0.01" class="form-control billing-calc price" /></td>
+                            <td><input type="number" class="form-control row-total" readonly value="0.00" /></td>
+                            <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${itemIndex})"><i class="fa fa-trash"></i></button></td>
+                        </tr>`;
+            $('#itemsBody').append(row);
+            itemIndex++;
+            calculateBillingTotals();
+        }
+
+        function removeRow(idx) {
+            let targetRow = $('#row_' + idx);
+            if (targetRow.length > 0) {
+                targetRow.remove();
+            }
+            calculateBillingTotals();
+        }
+
+        $(document).on('input change', '.billing-calc', function() {
+            calculateBillingTotals();
+        });
+
+        function calculateBillingTotals() {
+            let consult = parseFloat($('#consultationFee').val()) || 0;
+            let reg = parseFloat($('#registrationFee').val()) || 0;
+            let discount = parseFloat($('#discountAmount').val()) || 0;
+
+            let itemsTotal = 0;
+
+            $('#itemsBody tr').each(function() {
+                let qty = parseFloat($(this).find('.qty').val()) || 0;
+                let price = parseFloat($(this).find('.price').val()) || 0;
+
+                let rowTotal = qty * price;
+                $(this).find('.row-total').val(rowTotal.toFixed(2));
+                itemsTotal += rowTotal;
+            });
+
+            let netPayable = (consult + reg + itemsTotal) - discount;
+            if (netPayable < 0) netPayable = 0;
+
+            $('#netPayableText').text(netPayable.toFixed(2));
+        }
+    </script>
+}

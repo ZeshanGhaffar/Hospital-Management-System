@@ -1,70 +1,278 @@
-﻿@model StaffMember
+﻿@model Hospital.Shared.Models.StaffMember
+
 @{
-    Layout = null; // popup
+    ViewData["Title"] = "Staff Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<section class="content-header" style="margin-top:0; padding-top:0px;">
+<section class="content-header">
+    <h1>
+        Staff Details
+        <small>Complete Staff Profile</small>
+    </h1>
+
+    <ol class="breadcrumb">
+        <li><a asp-controller="Home" asp-action="Index"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a asp-controller="Staff" asp-action="Index">Staff</a></li>
+        <li class="active">Details</li>
+    </ol>
+</section>
+
+<section class="content">
+
+    <!-- Profile -->
     <div class="row">
+
         <div class="col-md-12">
-            <div class="box box-primary box-solid">
-               @*  <div class="box-header with-border">
-                    <h3 class="box-title">Staff Details</h3>
-                </div> *@
-                <div class="box-body" style="background-color:whitesmoke;">
-                
-                     
-                    <!-- Nav tabs -->
-                    <ul class="nav nav-tabs" role="tablist">
-                        <li class="active">
-                            <a href="#basic" data-toggle="tab">Basic Info</a>
-                        </li>
-                        <li>
-                            <a href="#professional" data-toggle="tab">Professional Info</a>
-                        </li>
-                        <li>
-                            <a href="#contact" data-toggle="tab">Contact Info</a>
-                        </li>
-                    </ul>
 
-                    <!-- Tab panes -->
-                    <div class="tab-content" style="padding-top:15px;">
-                        <!-- Basic Info -->
-                        <div class="tab-pane active" id="basic">
-                            <p><b>Name:</b> @Model.Name</p>
-                            <p><b>CNIC:</b> @Model.CNIC</p>
-                            <p><b>Gender:</b> @Model.Gender</p>
-                            <p><b>Age:</b> @Model.Age</p>
-                            <button class="btn btn-warning"
-                                    onclick="openModal('Edit Basic Info', '/Staff/EditBasic/@Model.Id', 'StaffForm')">
-                                Edit
-                            </button>
-                        </div>
+            <div class="box box-primary">
 
-                        <!-- Professional Info -->
-                        <div class="tab-pane" id="professional">
-                            <p><b>Designation:</b> @Model.Designation</p>
-                            <p><b>Qualification:</b> @Model.Qualification</p>
-                            <p><b>Joining Date:</b> @Model.JoiningDate?.ToString("dd MMM yyyy")</p>
-                            <button class="btn btn-warning"
-                                    onclick="openModal('Edit Professional Info', '/Staff/EditProfessional/@Model.Id', 'StaffForm')">
-                                Edit
-                            </button>
-                        </div>
+                <div class="box-header with-border">
 
-                        <!-- Contact Info -->
-                        <div class="tab-pane" id="contact">
-                            <p><b>Phone:</b> @Model.PhoneNo</p>
-                            <p><b>Email:</b> @Model.Email</p>
-                            <p><b>Address:</b> @Model.Address</p>
-                            <button class="btn btn-warning"
-                                    onclick="openModal('Edit Contact Info', '/Staff/EditContact/@Model.Id', 'StaffForm')">
-                                Edit
-                            </button>
-                        </div>
-                        </div>
-                    </div>
+                    <h3 class="box-title">
+                        <i class="fa fa-user"></i>
+                        Staff Profile
+                    </h3>
+
                 </div>
+
+                <div class="box-body">
+
+                    <div class="row">
+
+                        <div class="col-md-2 text-center">
+
+                            <img src="~/dist/img/avatar5.png"
+                                 class="img-circle img-responsive"
+                                 style="width:130px;height:130px;margin:auto;" />
+
+                        </div>
+
+                        <div class="col-md-10">
+
+                            <h2 style="margin-top:0">
+                                @Model.Name
+                            </h2>
+
+                            <p>
+
+                                <span class="label label-primary">
+                                    @Model.Designation
+                                </span>
+
+                                @if (Model.IsActive)
+                                {
+                                    <span class="label label-success">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">
+                                        Inactive
+                                    </span>
+                                }
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
+
         </div>
-    
+
+    </div>
+
+
+    <!-- Basic Information -->
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <div class="box box-info">
+
+                <div class="box-header with-border">
+
+                    <h3 class="box-title">
+                        <i class="fa fa-id-card"></i>
+                        Basic Information
+                    </h3>
+
+                </div>
+
+                <div class="box-body no-padding">
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th width="35%">Name</th>
+                            <td>@Model.Name</td>
+                        </tr>
+
+                        <tr>
+                            <th>Gender</th>
+                            <td>@Model.Gender</td>
+                        </tr>
+
+                        <tr>
+                            <th>Age</th>
+                            <td>@Model.Age</td>
+                        </tr>
+
+                        <tr>
+                            <th>CNIC</th>
+                            <td>@Model.CNIC</td>
+                        </tr>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Professional -->
+
+        <div class="col-md-6">
+
+            <div class="box box-success">
+
+                <div class="box-header with-border">
+
+                    <h3 class="box-title">
+                        <i class="fa fa-stethoscope"></i>
+                        Professional Information
+                    </h3>
+
+                </div>
+
+                <div class="box-body no-padding">
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th width="35%">Designation</th>
+                            <td>@Model.Designation</td>
+                        </tr>
+
+                        <tr>
+                            <th>Qualification</th>
+                            <td>@Model.Qualification</td>
+                        </tr>
+
+                        <tr>
+                            <th>Joining Date</th>
+                            <td>@Model.JoiningDate?.ToString("dd MMM yyyy")</td>
+                        </tr>
+
+                        <tr>
+                            <th>Status</th>
+
+                            <td>
+
+                                @if (Model.IsActive)
+                                {
+                                    <span class="label label-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="label label-danger">Inactive</span>
+                                }
+
+                            </td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Contact -->
+
+    <div class="row">
+
+        <div class="col-md-12">
+
+            <div class="box box-warning">
+
+                <div class="box-header with-border">
+
+                    <h3 class="box-title">
+
+                        <i class="fa fa-phone"></i>
+
+                        Contact Information
+
+                    </h3>
+
+                </div>
+
+                <div class="box-body no-padding">
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th width="20%">Phone</th>
+                            <td>@Model.PhoneNo</td>
+                        </tr>
+
+                        <tr>
+                            <th>Email</th>
+                            <td>@Model.Email</td>
+                        </tr>
+
+                        <tr>
+                            <th>Address</th>
+                            <td>@Model.Address</td>
+                        </tr>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Buttons -->
+
+    <div class="row">
+
+        <div class="col-md-12 text-right">
+
+            <a href="javascript:void(0);" class="btn btn-primary btn btn-primary"
+               onclick="openModal('Edit Staff', '/Staff/Edit/@Model.Id', 'StaffForm')">
+                <i class="fa fa-pencil"></i> Edit
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-default">
+
+                <i class="fa fa-arrow-left"></i>
+
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
 </section>

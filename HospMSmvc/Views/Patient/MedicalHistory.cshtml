@@ -1,0 +1,74 @@
+﻿@model IEnumerable<Hospital.Shared.ViewModels.Doctor.PatientHistoryVM>
+@{
+    ViewData["Title"] = "Patient Medical History";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-history text-primary"></i> Patient Clinical & Medical History</h1>
+    <ol class="breadcrumb">
+        <li><a asp-action="Index"><i class="fa fa-users"></i> Patient Directory</a></li>
+        <li class="active">Medical History</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Prescriptions & Visit Logs</h3>
+            <div class="box-tools">
+                <a asp-action="Index" class="btn btn-default btn-sm"><i class="fa fa-arrow-left"></i> Back to Directory</a>
+            </div>
+        </div>
+        <div class="box-body">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading bg-gray">
+                            <strong>Visit Date:</strong> @item.VisitDate.ToString("dd-MMM-yyyy HH:mm") | 
+                            <strong>Doctor:</strong> @item.DoctorName | 
+                            <strong>Diagnosis:</strong> @item.Diagnosis
+                        </div>
+                        <div class="panel-body">
+                            <p><strong>Chief Complaint:</strong> @item.ChiefComplaint</p>
+                            <h5><strong>Prescribed Medicines:</strong></h5>
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine Name</th>
+                                        <th>Dosage Form</th>
+                                        <th>Strength</th>
+                                        <th>Frequency</th>
+                                        <th>Duration</th>
+                                        <th>Instructions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var med in item.Medicines)
+                                    {
+                                        <tr>
+                                            <td>@med.MedicineName (@med.GenericName)</td>
+                                            <td>@med.DosageForm</td>
+                                            <td>@med.Strength</td>
+                                            <td>@med.Frequency</td>
+                                            <td>@med.Duration</td>
+                                            <td>@med.Instructions</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center text-muted py-4">
+                    <i class="fa fa-folder-open-o fa-2x"></i><br />
+                    No medical history or prescriptions found for this patient.
+                </div>
+            }
+        </div>
+    </div>
+</section>

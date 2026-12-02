@@ -27,6 +27,7 @@
                                 <th>Phone</th>
                                 <th>Doctor</th>
                                 <th>Specialization</th>
+                                <th>Consultation Fee</th>
                                 <th>Appointment Date</th>
                                 <th>Slot Start</th>
                                 <th>Slot End</th>
@@ -47,6 +48,9 @@
                                         <td>@appt.Patient?.PhoneNo</td>
                                         <td>@appt.Doctor?.Name</td>
                                         <td>@appt.Doctor?.Specialization?.Name</td>
+                                        <td>
+                                            Rs. @(Convert.ToDecimal(appt.Doctor?.ConsultationFee ?? 0).ToString("N2"))
+                                        </td>
                                         <td>@appt.AppointmentDate.ToString("dd MMM yyyy")</td>
                                         <td>@appt.SlotStartTime.ToString("hh:mm tt")</td>
                                         <td>@appt.SlotEndTime.ToString("hh:mm tt")</td>
@@ -73,8 +77,7 @@
                                             <a asp-action="Edit" asp-route-id="@appt.Id" class="btn btn-primary btn-xs">
                                                 <i class="fa fa-pencil"></i>
                                             </a>
-                                            <button type="button" class="btn btn-danger btn-xs"
-                                                    onclick="openDeleteModal(
+                                            <button type="button" class="btn btn-danger btn-xs" onclick="openDeleteModal(
                                                 @appt.Id,
                                                 '@appt.TokenNumber',
                                                 '@appt.Patient?.PName',
@@ -123,7 +126,7 @@
                     <tr><th>Slot</th><td>${slot}</td></tr>
                 </table>
                 <div style="display:flex; gap:10px; margin-top:10px;">
-                    <button class="btn btn-danger" onclick="doDelete(${id})">
+                    <button class="btn btn-danger" onclick="deleteAppointment(${id})">
                         <i class="fa fa-trash"></i> Confirm Delete
                     </button>
                     <button class="btn btn-default" data-dismiss="modal">

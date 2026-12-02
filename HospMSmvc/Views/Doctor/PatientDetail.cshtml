@@ -1,111 +1,302 @@
 ﻿@model Hospital.Shared.ViewModels.Doctor.PatientDetailVM
+
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    // int doctorId = ViewBag.DoctorId;
+    ViewData["Title"] = "Patient Consultation";
 }
 
+
+
+
 <section class="content-header">
-    <h3>Patient Detail & Prescription</h3>
+    <h1>
+        Patient Consultation
+        <small>Doctor EMR / Prescription Module</small>
+    </h1>
+
+    <ol class="breadcrumb">
+        <li>
+            <a asp-action="Dashboard">
+                <i class="fa fa-dashboard"></i> Dashboard
+            </a>
+        </li>
+
+        <li class="active">
+            Patient Consultation
+        </li>
+    </ol>
 </section>
 
 <section class="content">
-    <div class="row">
-        <div class="col-md-10 col-md-offset-1">
 
-            <!-- Patient Info -->
+    <div class="row">
+
+        <!-- LEFT SIDE -->
+        <div class="col-md-8">
+
+            <!-- Patient Information -->
             <div class="box box-primary">
                 <div class="box-header with-border">
                     <h3 class="box-title">
-                        <i class="fa fa-user"></i>
-                        @Model.PatientName — Token: @Model.TokenNumber
+                        <i class="fa fa-user-circle"></i>
+                        Patient Information
                     </h3>
                 </div>
                 <div class="box-body">
                     <div class="row">
-                        <div class="col-md-6">
-                            <table class="table table-bordered">
-                                <tr><th>MRN</th><td>@Model.MRN</td></tr>
-                                <tr><th>Age</th><td>@Model.Age years</td></tr>
-                                <tr><th>Gender</th><td>@Model.Gender</td></tr>
-                                <tr><th>Phone</th><td>@Model.Phone</td></tr>
-                                <tr><th>Slot</th><td>@Model.SlotTime</td></tr>
-                            </table>
+                        <div class="col-md-3 text-center">
+                            <img src="~/dist/img/avatar5.png" class="img-circle" style="width: 100px; height: 100px; border: 1px solid #ddd;" alt="User Image" />
+                            <br />
+                            <h4 style="margin-top:15px;">
+                                @Model.PatientName
+                            </h4>
+                            <span class="label label-success">
+                                Active Patient
+                            </span>
                         </div>
-                        <div class="col-md-6">
-                            <table class="table table-bordered">
-                                <tr>
-                                    <th>Symptoms</th>
-                                    <td>@(Model.Symptoms ?? "Not entered")</td>
-                                </tr>
+
+                        <div class="col-md-9">
+                            <table class="table table-bordered table-striped">
+                                <tbody>
+                                    <tr>
+                                        <th style="width:180px;">MRN</th>
+                                        <td>@Model.MRN</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Patient Name</th>
+                                        <td>@Model.PatientName</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Age</th>
+                                        <td>@Model.Age Years</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Gender</th>
+                                        <td>@Model.Gender</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Phone</th>
+                                        <td>@Model.Phone</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Symptoms</th>
+                                        <td>
+                                            @(string.IsNullOrWhiteSpace(Model.Symptoms)
+                                                ? "Not Entered"
+                                                : Model.Symptoms)
+                                        </td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </div>
 
-            @* <!-- Vitals -->
-            <div class="box box-info">
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="col-md-4">
+
+            <!-- 🟢 NEW: Patient Medical History Access Button -->
+            <div class="box box-warning">
                 <div class="box-header with-border">
                     <h3 class="box-title">
-                        <i class="fa fa-heartbeat"></i> Vitals
+                        <i class="fa fa-history"></i> Patient EMR Records
+                    </h3>
+                </div>
+                <div class="box-body text-center">
+                    <button type="button" class="btn btn-warning btn-block btn-lg" data-toggle="modal" data-target="#historyModal">
+                        <i class="fa fa-clock-o"></i> View Past Medical History
+                    </button>
+                    <small class="help-block text-muted">View past prescriptions, lab reports & diagnosis timeline.</small>
+                </div>
+            </div>
+
+            <!-- Existing Quick Summary Box -->
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-info-circle"></i>
+                        Quick Summary
                     </h3>
                 </div>
                 <div class="box-body">
-                    <div class="row text-center">
-                        <div class="col-md-2">
+                    <table class="table table-condensed">
+                        <tr>
+                            <th>Appointment ID</th>
+                            <td>@Model.AppointmentId</td>
+                        </tr>
+                        <tr>
+                            <th>Visit ID</th>
+                            <td>@(Model.VisitId ?? 0)</td>
+                        </tr>
+                        <tr>
+                            <th>Vital ID</th>
+                            <td>@(Model.VitalId ?? 0)</td>
+                        </tr>
+                        <tr>
+                            <th>Doctor ID</th>
+                            <td>@Model.DoctorId</td>
+                        </tr>
+                    </table>
+
+                    <!-- Hidden Inputs for JS -->
+                    <input type="hidden" id="AppointmentId" value="@Model.AppointmentId" />
+                    <input type="hidden" id="VisitId" value="@(Model.VisitId ?? 0)" />
+                    <input type="hidden" id="DoctorId" value="@Model.DoctorId" />
+                    <input type="hidden" id="VitalId" value="@(Model.VitalId ?? 0)" />
+                    <input type="hidden" id="PatientId" value="@Model.PatientId" />
+                    <input type="hidden" id="PrescriptionId" value="0" />
+                    <input type="hidden" id="EncounterStatus" value="In Consultation" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- APPOINTMENT INFORMATION (FULL WIDTH)  -->
+    <!-- ===================================== -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-calendar-check-o"></i>
+                        Appointment Information
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <!-- Token Number -->
+                        <div class="col-xs-12 col-sm-4 col-md-4">
+                            <div class="small-box bg-aqua" style="overflow: hidden; min-height: 110px;">
+                                <div class="inner">
+                                    <h3 style="font-size: 20px; font-weight: bold; word-break: break-all; white-space: normal; line-height: 1.2; margin-bottom: 5px;">
+                                        @Model.TokenNumber
+                                    </h3>
+                                    <p style="margin-bottom: 0;">Token Number</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-ticket"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Consultation Date -->
+                        <div class="col-xs-12 col-sm-4 col-md-4">
+                            <div class="small-box bg-green" style="overflow: hidden; min-height: 110px;">
+                                <div class="inner">
+                                    <h3 style="font-size: 22px; font-weight: bold; white-space: nowrap; margin-bottom: 5px;">
+                                        Today
+                                    </h3>
+                                    <p style="margin-bottom: 0;">Consultation Date</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Appointment Slot -->
+                        <div class="col-xs-12 col-sm-4 col-md-4">
+                            <div class="small-box bg-yellow" style="overflow: hidden; min-height: 110px;">
+                                <div class="inner">
+                                    <h3 style="font-size: 16px; font-weight: bold; white-space: nowrap; line-height: 1.4; margin-bottom: 5px;">
+                                        @Model.SlotTime
+                                    </h3>
+                                    <p style="margin-bottom: 0;">Appointment Slot</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="fa fa-clock-o"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- VITALS DASHBOARD                       -->
+    <!-- ===================================== -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-danger">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-heartbeat"></i>
+                        Patient Vital Signs
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <!-- Temperature -->
+                        <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="info-box">
                                 <span class="info-box-icon bg-red">
-                                    <i class="fa fa-thermometer"></i>
+                                    <i class="fa fa-thermometer-half"></i>
                                 </span>
                                 <div class="info-box-content">
-                                    <span class="info-box-text">Temp</span>
+                                    <span class="info-box-text">Temperature</span>
                                     <span class="info-box-number">
-                                        @(Model.Temperature?.ToString("F1") ?? "-") °F
+                                        @(Model.Temperature?.ToString("0.0") ?? "-")
+                                        <small>°F</small>
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+
+                        <!-- Pulse -->
+                        <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="info-box">
                                 <span class="info-box-icon bg-pink">
-                                    <i class="fa fa-heartbeat"></i>
+                                    <i class="fa fa-heart"></i>
                                 </span>
                                 <div class="info-box-content">
                                     <span class="info-box-text">Pulse</span>
                                     <span class="info-box-number">
-                                        @(Model.Pulse?.ToString() ?? "-") bpm
+                                        @(Model.Pulse ?? 0)
+                                        <small>bpm</small>
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+
+                        <!-- Blood Pressure -->
+                        <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="info-box">
                                 <span class="info-box-icon bg-blue">
-                                    <i class="fa fa-tachometer"></i>
+                                    <i class="fa fa-stethoscope"></i>
                                 </span>
                                 <div class="info-box-content">
-                                    <span class="info-box-text">BP</span>
+                                    <span class="info-box-text">Blood Pressure</span>
                                     <span class="info-box-number">
-                                        @(Model.SystolicBP?.ToString() ?? "-") /
-                                        @(Model.DiastolicBP?.ToString() ?? "-")
+                                        @(Model.SystolicBP ?? 0) / @(Model.DiastolicBP ?? 0)
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+
+                        <!-- Sugar -->
+                        <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="info-box">
                                 <span class="info-box-icon bg-green">
-                                    <i class="fa fa-flask"></i>
+                                    <i class="fa fa-tint"></i>
                                 </span>
                                 <div class="info-box-content">
                                     <span class="info-box-text">Sugar</span>
                                     <span class="info-box-number">
-                                        @(Model.SugarLevel?.ToString() ?? "-") mg/dL
+                                        @(Model.SugarLevel ?? 0)
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+
+                        <!-- Weight -->
+                        <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="info-box">
                                 <span class="info-box-icon bg-yellow">
                                     <i class="fa fa-balance-scale"></i>
@@ -113,126 +304,80 @@
                                 <div class="info-box-content">
                                     <span class="info-box-text">Weight</span>
                                     <span class="info-box-number">
-                                        @(Model.Weight?.ToString() ?? "-") kg
+                                        @(Model.Weight ?? 0) kg
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+
+                        <!-- Respiratory -->
+                        <div class="col-lg-2 col-md-4 col-sm-6">
                             <div class="info-box">
                                 <span class="info-box-icon bg-purple">
-                                    <i class="fa fa-wind"></i>
+                                    <i class="fa fa-medkit"></i>
                                 </span>
                                 <div class="info-box-content">
                                     <span class="info-box-text">Respiratory</span>
                                     <span class="info-box-number">
-                                        @(Model.Respiratory?.ToString() ?? "-") /min
+                                        @(Model.Respiratory ?? 0)
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div> *@
-
-
-            <!-- Vitals -->
-            <div class="box box-info">
-                <div class="box-header with-border">
-                    <h3 class="box-title">
-                        <i class="fa fa-heartbeat"></i> Vitals
-                    </h3>
-                </div>
-                <div class="box-body">
-                    <div class="row">
-
-                        <div class="col-md-2">
-                            <div class="small-box bg-red" style="padding:10px; text-align:center;">
-                                <div style="font-size:13px; font-weight:bold;">Temperature</div>
-                                <div style="font-size:20px; font-weight:bold;">
-                                    @(Model.Temperature?.ToString("F1") ?? "-") °F
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2">
-                            <div class="small-box bg-gray" style="padding:10px; text-align:center;">
-                                <div style="font-size:13px; font-weight:bold;">Pulse</div>
-                                <div style="font-size:20px; font-weight:bold;">
-                                    @(Model.Pulse?.ToString() ?? "-") bpm
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2">
-                            <div class="small-box bg-blue" style="padding:10px; text-align:center;">
-                                <div style="font-size:13px; font-weight:bold;">Blood Pressure</div>
-                                <div style="font-size:20px; font-weight:bold;">
-                                    @(Model.SystolicBP?.ToString() ?? "-") /
-                                    @(Model.DiastolicBP?.ToString() ?? "-")
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2">
-                            <div class="small-box bg-green" style="padding:10px; text-align:center;">
-                                <div style="font-size:13px; font-weight:bold;">Sugar Level</div>
-                                <div style="font-size:20px; font-weight:bold;">
-                                    @(Model.SugarLevel?.ToString() ?? "-") mg/dL
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2">
-                            <div class="small-box bg-yellow" style="padding:10px; text-align:center;">
-                                <div style="font-size:13px; font-weight:bold;">Weight</div>
-                                <div style="font-size:20px; font-weight:bold;">
-                                    @(Model.Weight?.ToString() ?? "-") kg
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-2">
-                            <div class="small-box bg-purple" style="padding:10px; text-align:center;">
-                                <div style="font-size:13px; font-weight:bold;">Respiratory</div>
-                                <div style="font-size:20px; font-weight:bold;">
-                                    @(Model.Respiratory?.ToString() ?? "-") /min
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
             </div>
+        </div>
+    </div>
 
-           @*  new *@
+    <!-- ========================================================= -->
+    <!--                  DIAGNOSIS SECTION                        -->
+    <!-- ========================================================= -->
 
-            <!-- ✅ DIAGNOSIS SECTION — Prescription se pehle -->
-
+    <div class="row">
+        <div class="col-md-12">
             <div class="box box-warning">
                 <div class="box-header with-border">
                     <h3 class="box-title">
-                        <i class="fa fa-search"></i> Diagnosis
+                        <i class="fa fa-stethoscope"></i> Clinical Diagnosis
                     </h3>
                 </div>
                 <div class="box-body">
                     <div class="row">
+                        <!-- Chief Complaint -->
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>Reason / Chief Complaint</label>
-                                <input type="text" id="diagReason" class="form-control"
-                                       placeholder="e.g. Fever and headache"
+                                <label>
+                                    Chief Complaint <span class="text-danger">*</span>
+                                </label>
+                                <input id="diagReason"
+                                       type="text"
+                                       class="form-control"
+                                       placeholder="Chief Complaint (e.g. Fever, Stomachache)"
                                        value="@(Model.Symptoms ?? "")" />
                             </div>
                         </div>
+
+                        <!-- Diagnosis (ICD-10 / Standard Dropdown) -->
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label>Diagnosis Type</label>
-                                <input type="text" id="diagType" class="form-control"
-                                       placeholder="e.g. Viral Infection" />
+                                <label>Diagnosis (ICD-10 Standard)</label>
+                                <select id="diagType" class="form-control select2" style="width: 100%;">
+                                    <option value="">-- Select or Search Diagnosis --</option>
+                                    <option value="A09 - Infectious Gastroenteritis">A09 - Infectious Gastroenteritis</option>
+                                    <option value="K29.7 - Gastritis, Unspecified">K29.7 - Gastritis, Unspecified</option>
+                                    <option value="R50.9 - Fever, Unspecified">R50.9 - Fever, Unspecified</option>
+                                    <option value="J06.9 - Acute Upper Respiratory Infection">J06.9 - Acute Upper Respiratory Infection</option>
+                                    <option value="I10 - Essential Hypertension">I10 - Essential Hypertension</option>
+                                    <option value="E11 - Type 2 Diabetes Mellitus">E11 - Type 2 Diabetes Mellitus</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                    </div>
+
+                    <div class="row">
+                        <!-- Severity -->
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label>Severity</label>
                                 <select id="diagSeverity" class="form-control">
@@ -242,179 +387,1480 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- Optional: Provisional / Final Diagnosis Type -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Diagnosis Type</label>
+                                <select id="diagCategory" class="form-control">
+                                    <option value="Provisional">Provisional Diagnosis</option>
+                                    <option value="Final">Final Diagnosis</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">
-                                <label>Detailed Notes</label>
-                                <textarea id="diagDetails" class="form-control" rows="3"
-                                          placeholder="Doctor's detailed observation..."></textarea>
+                                <label>Clinical Notes</label>
+                                <textarea id="diagDetails"
+                                          class="form-control"
+                                          rows="4"
+                                          placeholder="Write complete examination findings, clinical impression, disease progression, recommendations..."></textarea>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- Prescription -->
+
+    <!-- ========================================================= -->
+    <!--             PROFESSIONAL MEDICINE GRID /PRESCRIPTION                    
+    <!--           Part 1-C starts from here                       -->
+    <!-- ========================================================= -->
+   
+
+    <div class="row">
+
+        <div class="col-md-12">
             <div class="box box-success">
                 <div class="box-header with-border">
                     <h3 class="box-title">
-                        <i class="fa fa-file-medical"></i> Prescription
+                        <i class="fa fa-medkit"></i> Prescription Medicines (Rx)
                     </h3>
                     <div class="box-tools pull-right">
-                        <button type="button"
-                                class="btn btn-success btn-sm"
-                                onclick="addMedicineRow()">
+                        <button type="button" class="btn btn-success btn-sm" id="btnAddMedicine">
                             <i class="fa fa-plus"></i> Add Medicine
                         </button>
                     </div>
                 </div>
-                <div class="box-body">
-                    <table class="table table-bordered" id="medicineTable">
-                        <thead>
+
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover" id="medicineTable">
+                        <thead class="bg-green">
                             <tr>
-                                <th>Med Type</th>
-                                <th>Medicine Name</th>
+                                <th style="width:220px;">Medicine Name</th>
+                                <th style="width:140px;">Generic</th>
+                                <th style="width:90px;">Strength</th>
+                                <th style="width:110px;">Form</th>
+                                <th style="width:90px;">Route</th>
+                                <th style="width:110px;">Frequency</th>
+                                <th style="width:100px;">Duration</th>
+                                <th style="width:80px;">Qty</th> <!-- 🟢 NEW: Pharmacy Dispensing Qty -->
                                 <th>Instructions</th>
-                                <th>Action</th>
+                                <th style="width:50px;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="medicineBody">
-                            <!-- Rows yahan add hongi -->
+                            <!-- Initial Row loaded directly via JS template -->
                         </tbody>
                     </table>
                 </div>
-                <div class="box-footer">
-                    <button type="button"
-                            class="btn btn-primary"
-                            onclick="savePrescription()">
-                        <i class="fa fa-save"></i> Save Prescription
-                    </button>
-                    <a asp-action="Dashboard" class="btn btn-default">
-                        <i class="fa fa-arrow-left"></i> Back
-                    </a>
-                </div>
             </div>
 
+            <!-- ========================================================= -->
+            <!-- Hidden Template (Standardized Layout) -->
+            <!-- ========================================================= -->
+            <table style="display:none;">
+                <tbody>
+                    <tr id="medicineTemplate">
+                        <!-- Medicine Name (Searchable Select2 dropdown connected to Pharmacy DB) -->
+                        <td>
+                            <input type="text" class="form-control med-name" placeholder="Search Medicine..." />
+                        </td>
+
+                        <!-- Generic Name (Auto-populated from DB) -->
+                        <td>
+                            <input type="text" class="form-control generic-name" placeholder="Generic" readonly style="background-color: #f9f9f9;" />
+                        </td>
+
+                        <!-- Strength -->
+                        <td>
+                            <input type="text" class="form-control med-strength" placeholder="500 mg" />
+                        </td>
+
+                        <!-- Dosage Form -->
+                        <td>
+                            <select class="form-control dosage-form">
+                                <option value="">Form</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Capsule">Capsule</option>
+                                <option value="Syrup">Syrup</option>
+                                <option value="Injection">Injection</option>
+                                <option value="Drop">Drop</option>
+                                <option value="Cream">Cream</option>
+                                <option value="Inhaler">Inhaler</option>
+                            </select>
+                        </td>
+
+                        <!-- Route -->
+                        <td>
+                            <select class="form-control med-route">
+                                <option value="Oral">Oral</option>
+                                <option value="IV">IV</option>
+                                <option value="IM">IM</option>
+                                <option value="SC">SC</option>
+                                <option value="Topical">Topical</option>
+                                <option value="Inhalation">Inhalation</option>
+                                <option value="Eye/Ear">Eye/Ear</option>
+                            </select>
+                        </td>
+
+                        <!-- Frequency (Standard Medical Codes) -->
+                        <td>
+                            <select class="form-control dosage-frequency">
+                                <option value="OD">OD (Once Daily)</option>
+                                <option value="BD">BD (Twice Daily)</option>
+                                <option value="TDS">TDS (Thrice Daily)</option>
+                                <option value="QID">QID (4 Times Daily)</option>
+                                <option value="SOS">SOS (As Needed)</option>
+                                <option value="HS">HS (At Bedtime)</option>
+                                <option value="STAT">STAT (Immediately)</option>
+                            </select>
+                        </td>
+
+                        <!-- Duration -->
+                        <td>
+                            <input type="text" class="form-control med-duration" placeholder="e.g. 5 Days" />
+                        </td>
+
+                        <!-- 🟢 NEW: Total Quantity to Dispense -->
+                        <td>
+                            <input type="number" class="form-control med-qty" placeholder="Qty" min="1" />
+                        </td>
+
+                        <!-- Instructions -->
+                        <td>
+                            <input type="text" class="form-control med-instruction" placeholder="e.g. After meals" />
+                        </td>
+
+                        <!-- Action -->
+                        <td class="text-center">
+                            <button type="button" class="btn btn-danger btn-sm btnRemoveMedicine">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+
+            <!-- ========================================================= -->
+            <!-- Investigation Grid                                        -->
+            <!-- ========================================================= -->
+
+            <div class="row">
+
+                <div class="col-md-12">
+
+                    <div class="box box-primary">
+
+                        <div class="box-header with-border">
+
+                            <h3 class="box-title">
+
+                                <i class="fa fa-flask"></i>
+
+                                Recommended Investigations
+
+                            </h3>
+
+                            <div class="box-tools pull-right">
+
+                                <button type="button"
+                                        class="btn btn-primary btn-sm"
+                                        id="btnAddInvestigation">
+
+                                    <i class="fa fa-plus"></i>
+
+                                    Add Investigation
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="box-body table-responsive">
+
+                            <table class="table table-bordered table-striped table-hover"
+                                   id="investigationTable">
+
+                                <thead class="bg-light-blue">
+
+                                    <tr>
+
+                                        <th style="width:45%;">
+
+                                            Investigation
+
+                                        </th>
+
+                                        <th>
+
+                                            Clinical Notes
+
+                                        </th>
+
+                                        <th style="width:70px;">
+
+                                            Action
+
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="investigationBody">
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- Hidden Investigation Template                             -->
+            <!-- ========================================================= -->
+
+            <table style="display:none;">
+
+                <tbody>
+
+                    <tr id="investigationTemplate">
+
+                        <td>
+
+                            <select class="form-control investigation-name">
+
+                                <option value="">Select Investigation</option>
+
+                                <option value="CBC">CBC</option>
+
+                                <option value="ESR">ESR</option>
+
+                                <option value="CRP">CRP</option>
+
+                                <option value="LFT">LFT</option>
+
+                                <option value="RFT">RFT</option>
+
+                                <option value="Blood sugar fasting">Blood Sugar Fasting</option>
+
+                                <option value="Blood sugar Random">Blood Sugar Random</option>
+
+                                <option value="HbA1c">HbA1c</option>
+
+                                <option value="Lipid Profile">Lipid Profile</option>
+
+                                <option value="Urine R/E">Urine R/E</option>
+
+                                <option value="Urine Culture">Urine Culture</option>
+
+                                <option value="Blood Culture">Blood Culture</option>
+
+                                <option value="Chest X-Ray">Chest X-Ray</option>
+
+                                <option value="X-Ray Knee">X-Ray Knee</option>
+
+                                <option value="X-Ray Spine">X-Ray Spine</option>
+
+                                <option value="Ultrasound Abdomen">Ultrasound Abdomen</option>
+
+                                <option value="Ultrasound Pelvis">Ultrasound Pelvis</option>
+
+                                <option value="CT Scan Brain">CT Scan Brain</option>
+
+                                <option value="CT Scan Chest">CT Scan Chest</option>
+
+                                <option value="MRI Brain">MRI Brain</option>
+
+                                <option value="MRI Spine">MRI Spine</option>
+
+                                <option value="ECG">ECG</option>
+
+                                <option value="ECHO">ECHO</option>
+
+                                <option value="Troponin-I">Troponin-I</option>
+
+                                <option value="Vitamin D">Vitamin D</option>
+
+                                <option value="Vitamin B12">Vitamin B12</option>
+
+                                <option value="Thyroid Profile">Thyroid Profile</option>
+
+                                <option value="Dengue NS1">Dengue NS1</option>
+
+                                <option value="Malaria Parasite">Malaria Parasite</option>
+
+                                <option value="COVID PCR">COVID PCR</option>
+
+                                <option value="Hepatitis Profile">Hepatitis Profile</option>
+
+                                <option value="Serum Electrolytes">Serum Electrolytes</option>
+
+                                <option value="PT / INR">PT / INR</option>
+
+                                <option value="Serum Uric Acid">Serum Uric Acid</option>
+
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </td>
+
+                        <td>
+
+                            <input type="text"
+                                   class="form-control investigation-notes"
+                                   placeholder="Clinical indication / reason for investigation" />
+
+                        </td>
+
+                        <td class="text-center">
+
+                            <button type="button"
+                                    class="btn btn-danger btn-sm btnRemoveInvestigation">
+
+                                <i class="fa fa-trash"></i>
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <!-- ========================================================= -->
+            <!-- Doctor Advice Grid                                        -->
+            <!-- ========================================================= -->
+
+            <div class="row">
+
+                <div class="col-md-12">
+
+                    <div class="box box-warning">
+
+                        <div class="box-header with-border">
+
+                            <h3 class="box-title">
+
+                                <i class="fa fa-stethoscope"></i>
+
+                                Doctor Advice
+
+                            </h3>
+
+                            <div class="box-tools pull-right">
+
+                                <button type="button"
+                                        class="btn btn-warning btn-sm"
+                                        id="btnAddAdvice">
+
+                                    <i class="fa fa-plus"></i>
+
+                                    Add Advice
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="box-body table-responsive">
+
+                            <table class="table table-bordered table-hover"
+                                   id="adviceTable">
+
+                                <thead class="bg-yellow">
+
+                                    <tr>
+
+                                        <th>
+
+                                            Doctor Advice
+
+                                        </th>
+
+                                        <th style="width:70px;">
+
+                                            Action
+
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="adviceBody">
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- Hidden Advice Template                                    -->
+            <!-- ========================================================= -->
+            <table style="display:none;">
+                <tbody>
+                    <tr id="adviceTemplate">
+                        <td>
+                            <select class="form-control advice-text">
+                                <option value="">Select Advice</option>
+                                <option value="Take complete bed rest">Take complete bed rest</option>
+                                <option value="Drink plenty of water">Drink plenty of water</option>
+                                <option value="Increase oral fluids">Increase oral fluids</option>
+                                <option value="Soft diet">Soft diet</option>
+                                <option value="High protein diet">High protein diet</option>
+                                <option value="Low salt diet">Low salt diet</option>
+                                <option value="Low fat diet">Low fat diet</option>
+                                <option value="Diabetic diet">Diabetic diet</option>
+                                <option value="Avoid spicy food">Avoid spicy food</option>
+                                <option value="Avoid oily food">Avoid oily food</option>
+                                <option value="Avoid cold drinks">Avoid cold drinks</option>
+                                <option value="Avoid smoking">Avoid smoking</option>
+                                <option value="Avoid alcohol">Avoid alcohol</option>
+                                <option value="Regular exercise">Regular exercise</option>
+                                <option value="Daily walking for 30 minutes">Daily walking for 30 minutes</option>
+                                <option value="Monitor blood pressure daily">Monitor blood pressure daily</option>
+                                <option value="Monitor blood sugar regularly">Monitor blood sugar regularly</option>
+                                <option value="Complete full course of medicines">Complete full course of medicines</option>
+                                <option value="Take medicines after meals">Take medicines after meals</option>
+                                <option value="Take medicines before meals">Take medicines before meals</option>
+                                <option value="Return immediately if symptoms worsen">Return immediately if symptoms worsen</option>
+                                <option value="Emergency visit if chest pain develops">Emergency visit if chest pain develops</option>
+                                <option value="Maintain personal hygiene">Maintain personal hygiene</option>
+                                <option value="Isolation for 5 days">Isolation for 5 days</option>
+                                <option value="Wear face mask">Wear face mask</option>
+                                <option value="Follow infection control precautions">Follow infection control precautions</option>
+                                <option value="Review investigation reports">Review investigation reports</option>
+                                <option value="Follow-up as advised">Follow-up as advised</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-danger btn-sm btnRemoveAdvice">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- ========================================================= -->
+            <!-- 1. FOLLOW-UP SECTION                                      -->
+            <!-- ========================================================= -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <h3 class="box-title">
+                                <i class="fa fa-calendar-check-o me-2"></i> Follow-Up Details
+                            </h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="row">
+                                <!-- 1. Follow-Up Date & Quick Days -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fw-bold">Follow-Up Date</label>
+                                        <input type="date" id="followUpDate" class="form-control mb-2" />
+
+                                        <!-- Quick Days Buttons -->
+                                        <div class="btn-group btn-group-sm w-100" role="group">
+                                            <button type="button" class="btn btn-default btn-quick-date" data-days="3">+3 Days</button>
+                                            <button type="button" class="btn btn-default btn-quick-date" data-days="5">+5 Days</button>
+                                            <button type="button" class="btn btn-default btn-quick-date" data-days="7">+1 Week</button>
+                                            <button type="button" class="btn btn-default btn-quick-date" data-days="15">+15 Days</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Follow-Up Reason & Medication Advice Dropdowns -->
+                                <div class="col-md-4">
+                                    <div class="form-group mb-2">
+                                        <label class="fw-bold">Follow-Up Reason</label>
+                                        <select id="followUpReason" class="form-control">
+                                            <option value="">Select Primary Reason</option>
+                                            <option value="Review Test Reports">Review Test Reports</option>
+                                            <option value="Routine Checkup">Routine Checkup</option>
+                                            <option value="Medication Response Evaluation">Medication Response Evaluation</option>
+                                            <option value="Symptom Re-assessment">Symptom Re-assessment</option>
+                                            <option value="SOS / If Symptoms Worsen">SOS / Only If Needed</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="fw-bold">Medication Advice</label>
+                                        <select id="medicationInstruction" class="form-control">
+                                            <option value="Continue Current Medicines">Continue Current Medicines</option>
+                                            <option value="Stop Current Medicines">Stop Current Medicines</option>
+                                            <option value="Adjust Dosage as Advised">Adjust Dosage as Advised</option>
+                                            <option value="Complete the Course">Complete the Course</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Required Action Items (Checkboxes) -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="fw-bold">Required Actions / Reports</label>
+                                        <div class="well well-sm" style="padding: 10px; background-color: #f9f9f9; border: 1px solid #e3e3e3; border-radius: 4px;">
+                                            <div class="checkbox mt-0 mb-1">
+                                                <label>
+                                                    <input class="follow-check" type="checkbox" value="Review Lab Reports" id="chkLabReports"> Review Lab / Blood Reports
+                                                </label>
+                                            </div>
+                                            <div class="checkbox mb-1">
+                                                <label>
+                                                    <input class="follow-check" type="checkbox" value="Review Imaging / Radiology (X-Ray/Ultrasound/MRI)" id="chkImaging"> Review Imaging (X-Ray/MRI/USG)
+                                                </label>
+                                            </div>
+                                            <div class="checkbox mb-1">
+                                                <label>
+                                                    <input class="follow-check" type="checkbox" value="Bring Previous Prescriptions" id="chkOldRecords"> Bring Previous Records
+                                                </label>
+                                            </div>
+                                            <div class="checkbox mb-0">
+                                                <label>
+                                                    <input class="follow-check" type="checkbox" value="Fasting Sample Required" id="chkFasting"> Fasting Sample Required
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 4. Additional Notes -->
+                                <div class="col-md-12">
+                                    <div class="form-group mb-0">
+                                        <label class="fw-bold">Additional Notes / Special Instructions</label>
+                                        <textarea id="followUpNotes" class="form-control" rows="2" placeholder="e.g. Come with empty stomach, contact immediately if pain persists..."></textarea>
+                                    </div>
+                                </div>
+
+                            </div> <!-- /.row -->
+                        </div> <!-- /.box-body -->
+                    </div> <!-- /.box -->
+                </div> <!-- /.col-md-12 -->
+            </div> <!-- /.row -->
+
+
+            <!-- ========================================================= -->
+            <!--                Footer Section                             -->
+            <!-- ========================================================= -->
+
+           
+            <div class="sticky-prescription-footer">
+
+                <div style="display:flex;
+                    justify-content:space-between;
+                    align-items:center;">
+
+                    <!-- ================================================= -->
+                    <!-- LEFT SIDE : BACK                                  -->
+                    <!-- ================================================= -->
+
+                    <div>
+
+                        <a asp-action="Dashboard"
+                           class="btn btn-default btn-lg"
+                           id="btnBack">
+
+                            <i class="fa fa-arrow-left"></i>
+                            Back
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- ================================================= -->
+                    <!-- RIGHT SIDE : ENTERPRISE ACTIONS                   -->
+                    <!-- ================================================= -->
+
+                    <div>
+
+                        <!-- SAVE DRAFT -->
+
+                        <button type="button"
+                                class="btn btn-primary btn-lg"
+                                id="btnSaveDraft">
+
+                            <i class="fa fa-save"></i>
+                            Save Draft
+
+                        </button>
+
+
+                        <!-- SIGN & COMPLETE ENCOUNTER -->
+
+                        <button type="button"
+                                class="btn btn-success btn-lg"
+                                id="btnSignCompleteEncounter">
+
+                            <i class="fa fa-check-circle"></i>
+                            Sign & Complete Encounter
+
+                        </button>
+
+
+                        <!-- PRINT FINAL PRESCRIPTION -->
+
+                        <button type="button"
+                                class="btn btn-info btn-lg"
+                                id="btnPrintPrescription"
+                                style="display:none;">
+
+                            <i class="fa fa-print"></i>
+                            Print Prescription
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!--                 PAGE END                                  -->
+            <!-- ========================================================= -->
+        </div> 
+    </div> 
+</section>
+
+
+
+<!-- 🟢 NEW: History Modal Popup -->
+<div class="modal fade" id="historyModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document" style="width: 80%;">
+        <div class="modal-content">
+            <div class="modal-header bg-yellow">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">
+                    <i class="fa fa-history"></i> Medical History Timeline — <strong>@Model.PatientName</strong> (@Model.MRN)
+                </h4>
+            </div>
+            <div class="modal-body" id="historyModalBody" style="min-height: 250px;">
+                <div class="text-center style="padding-top: 50px;">
+                    <i class="fa fa-spinner fa-spin fa-3x text-orange"></i>
+                    <p style="margin-top: 10px;">Loading patient medical history timeline...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-toggle="modal" data-target="#historyModal">Close</button>
+            </div>
         </div>
     </div>
-</section>
+</div>
+
+
+
 
 @section Scripts
 {
-    <script>
+  <script>
 
-        var appointmentId = @Model.AppointmentId;
-        var visitId = @(Model.VisitId ?? 0);
-        var vitalId = @(Model.VitalId ?? 0);
-        
-        var doctorId = @Model.DoctorId;
+    $(document).ready(function () {
 
-        // ✅ Pehli row already add karo
-        $(document).ready(function () 
-        {
-            addMedicineRow();
-        });
+        /* =========================================================
+           INITIAL STATE
+           ========================================================= */
 
-        function addMedicineRow() 
-        {
-            var row = `
-                <tr>
-                    <td>
-                        <select class="form-control med-type">
-                            <option value="Tablet">Tablet</option>
-                            <option value="Syrup">Syrup</option>
-                            <option value="Injection">Injection</option>
-                            <option value="Capsule">Capsule</option>
-                            <option value="Drop">Drop</option>
-                            <option value="Cream">Cream</option>
-                        </select>
-                    </td>
-                    <td>
-                        <input type="text"
-                               class="form-control med-name"
-                               placeholder="e.g. Paracetamol 500mg" />
-                    </td>
-                    <td>
-                        <input type="text"
-                               class="form-control med-instructions"
-                               placeholder="e.g. 1 tab 3 times daily" />
-                    </td>
-                    <td>
-                        <button type="button"
-                                class="btn btn-danger btn-xs"
-                                onclick="removeRow(this)">
-                            <i class="fa fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>`;
-            $("#medicineBody").append(row);
-        }
+        $("#btnPrintPrescription").hide();
 
-        function removeRow(btn) {
-            $(btn).closest("tr").remove();
-        }
 
-                function savePrescription() {
-            var medicines = [];
+        /* =========================================================
+           QUICK FOLLOW-UP DATE
+           ========================================================= */
 
-            $("#medicineBody tr").each(function () {
-                var name = $(this).find(".med-name").val().trim();
-                if (name) {
-                    medicines.push({
-                        medType: $(this).find(".med-type").val(),
-                        medicineName: name,
-                        instructions: $(this).find(".med-instructions").val()
-                    });
-                }
-            });
+        $(document).on("click", ".btn-quick-date", function (e) {
 
-            if (medicines.length === 0) {
-                alert("❌ Kam az kam ek medicine add karo!");
+            e.preventDefault();
+
+            var days = parseInt($(this).data("days"));
+
+            if (isNaN(days)) {
                 return;
             }
 
-            // ✅ Step 1 — Diagnosis save karo pehle
-            var diagnosisData = {
-                appointmentId: appointmentId,
-                reason: $("#diagReason").val(),
-                diagnosisType: $("#diagType").val(),
-                severity: $("#diagSeverity").val(),
-                details: $("#diagDetails").val()
-            };
+            var targetDate = new Date();
+
+            targetDate.setDate(
+                targetDate.getDate() + days
+            );
+
+            var day =
+                ("0" + targetDate.getDate()).slice(-2);
+
+            var month =
+                ("0" + (targetDate.getMonth() + 1)).slice(-2);
+
+            var formattedDate =
+                targetDate.getFullYear()
+                + "-"
+                + month
+                + "-"
+                + day;
+
+            $("#followUpDate").val(formattedDate);
+
+        });
+
+
+        /* =========================================================
+           ADD MEDICINE
+           ========================================================= */
+
+        $("#btnAddMedicine").click(function () {
+
+            var newRow =
+                $("#medicineTemplate")
+                    .clone()
+                    .removeAttr("id");
+
+            $("#medicineBody")
+                .append(newRow.hide().fadeIn(200));
+
+        });
+
+
+        /* =========================================================
+           ADD INVESTIGATION
+           ========================================================= */
+
+        $("#btnAddInvestigation").click(function () {
+
+            var newRow =
+                $("#investigationTemplate")
+                    .clone()
+                    .removeAttr("id");
+
+            $("#investigationBody")
+                .append(newRow.hide().fadeIn(200));
+
+        });
+
+
+        /* =========================================================
+           ADD ADVICE
+           ========================================================= */
+
+        $("#btnAddAdvice").click(function () {
+
+            var newRow =
+                $("#adviceTemplate")
+                    .clone()
+                    .removeAttr("id");
+
+            $("#adviceBody")
+                .append(newRow.hide().fadeIn(200));
+
+        });
+
+
+        /* =========================================================
+           REMOVE MEDICINE
+           ========================================================= */
+
+        $(document).on(
+            "click",
+            ".btnRemoveMedicine",
+            function () {
+
+                $(this)
+                    .closest("tr")
+                    .fadeOut(200, function () {
+
+                        $(this).remove();
+
+                    });
+
+            }
+        );
+
+
+        /* =========================================================
+           REMOVE INVESTIGATION
+           ========================================================= */
+
+        $(document).on(
+            "click",
+            ".btnRemoveInvestigation",
+            function () {
+
+                $(this)
+                    .closest("tr")
+                    .fadeOut(200, function () {
+
+                        $(this).remove();
+
+                    });
+
+            }
+        );
+
+
+        /* =========================================================
+           REMOVE ADVICE
+           ========================================================= */
+
+        $(document).on(
+            "click",
+            ".btnRemoveAdvice",
+            function () {
+
+                $(this)
+                    .closest("tr")
+                    .fadeOut(200, function () {
+
+                        $(this).remove();
+
+                    });
+
+            }
+        );
+
+
+        /* =========================================================
+           SAVE DRAFT BUTTON
+           ========================================================= */
+
+        $("#btnSaveDraft").on("click", function () {
+
+            saveEncounter("Draft");
+
+        });
+
+
+        /* =========================================================
+           SIGN & COMPLETE ENCOUNTER
+           ========================================================= */
+
+        $("#btnSignCompleteEncounter").on("click", function () {
+
+            var isValid =
+                validateEncounterBeforeCompletion();
+
+            if (!isValid) {
+                return;
+            }
+
+
+            if (!confirm(
+                "Are you sure you want to sign and complete this encounter?\n\n" +
+                "After completion, the clinical encounter will be finalized."
+            )) {
+                return;
+            }
+
+
+            saveEncounter("Completed");
+
+        });
+
+
+        /* =========================================================
+           PRINT PRESCRIPTION
+           ========================================================= */
+
+        $("#btnPrintPrescription").on("click", function () {
+
+            var prescriptionId =
+                parseInt(
+                    $("#PrescriptionId").val()
+                ) || 0;
+
+
+            if (prescriptionId <= 0) {
+
+                toastr.warning(
+                    "No saved prescription is available for printing."
+                );
+
+                return;
+            }
+
+
+            window.open(
+                '/Doctor/PrintPrescription/' + prescriptionId,
+                '_blank'
+            );
+
+        });
+
+
+        /* =========================================================
+           MAIN SAVE FUNCTION
+           
+           status:
+           Draft
+           Completed
+           ========================================================= */
+
+        function saveEncounter(status) {
+
+            var dataToSend =
+                collectCompleteEncounterData(status);
+
+
+            if (!dataToSend) {
+                return;
+            }
+
+
+            var saveButton;
+
+            if (status === "Draft") {
+
+                saveButton =
+                    $("#btnSaveDraft");
+
+            } else {
+
+                saveButton =
+                    $("#btnSignCompleteEncounter");
+
+            }
+
+
+            var originalHtml =
+                saveButton.html();
+
+
+            /* Disable button */
+
+            saveButton
+                .prop("disabled", true)
+                .html(
+                    '<i class="fa fa-spinner fa-spin"></i> Saving...'
+                );
+
+
+            /* AJAX */
 
             $.ajax({
-                url: '/Doctor/SaveDiagnosis',
+
+                url: '/Doctor/SavePrescription',
+
                 type: 'POST',
+
                 contentType: 'application/json',
-                data: JSON.stringify(diagnosisData),
-                success: function () {
 
-                    // ✅ Step 2 — Phir Prescription save karo
-                    var data = {
-                        appointmentId: appointmentId,
-                        visitId: visitId,
-                        doctorId: doctorId,
-                        vitalId: vitalId,
-                        medicines: medicines
-                    };
+                data:
+                    JSON.stringify(dataToSend),
 
-                    $.ajax({
-                        url: '/Doctor/SavePrescription',
-                        type: 'POST',
-                        contentType: 'application/json',
-                        data: JSON.stringify(data),
-                        success: function (prescriptionId) {
-                            // alert("✅ Diagnosis & Prescription saved successfully!");
-                            window.location.href = '/Doctor/PrintPrescription?prescriptionId=' + prescriptionId;
-                        },
-                        error: function () {
-                            alert("❌ Prescription save failed.");
-                        }
-                    });
+
+                success: function (response) {
+
+
+                    var isSuccess =
+                        response.success ||
+                        response.Success;
+
+
+                    var prescriptionId =
+                        response.prescriptionId ||
+                        response.PrescriptionId;
+
+
+                    if (!isSuccess) {
+
+                        toastr.error(
+                            response.message ||
+                            response.Message ||
+                            "Unable to save encounter."
+                        );
+
+                        return;
+                    }
+
+
+                    /* =============================================
+                       SAVE PRESCRIPTION ID
+                       ============================================= */
+
+                    if (prescriptionId) {
+
+                        $("#PrescriptionId")
+                            .val(prescriptionId);
+
+                    }
+
+
+                    /* =============================================
+                       DRAFT SUCCESS
+                       ============================================= */
+
+                    if (status === "Draft") {
+
+                        $("#EncounterStatus")
+                            .val("Draft");
+
+
+                        toastr.success(
+                            "Encounter saved successfully as Draft."
+                        );
+
+                    }
+
+
+                    /* =============================================
+                       COMPLETED SUCCESS
+                       ============================================= */
+
+                    if (status === "Completed") {
+
+                        $("#EncounterStatus")
+                            .val("Completed");
+
+
+                        toastr.success(
+                            "Encounter signed and completed successfully."
+                        );
+
+
+                        /* Show print button */
+
+                        $("#btnPrintPrescription")
+                            .show();
+
+
+                        /*
+                         * IMPORTANT:
+                         * Doctor clinical work ends here.
+                         *
+                         * Billing Charge Capture / Billing
+                         * will be handled by backend workflow.
+                         */
+
+                    }
+
+
                 },
-                error: function () {
-                    alert("❌ Diagnosis save failed.");
+
+
+                error: function (xhr) {
+
+                    console.error(xhr);
+
+
+                    var errorMessage =
+                        "An error occurred while saving the encounter.";
+
+
+                    if (
+                        xhr.responseJSON &&
+                        (
+                            xhr.responseJSON.message ||
+                            xhr.responseJSON.Message
+                        )
+                    ) {
+
+                        errorMessage =
+                            xhr.responseJSON.message ||
+                            xhr.responseJSON.Message;
+
+                    }
+
+
+                    toastr.error(errorMessage);
+
+                },
+
+
+                complete: function () {
+
+                    saveButton
+                        .prop("disabled", false)
+                        .html(originalHtml);
+
                 }
+
             });
+
         }
-    </script>
+
+
+        /* =========================================================
+           COLLECT COMPLETE ENCOUNTER DATA
+           ========================================================= */
+
+        function collectCompleteEncounterData(status) {
+
+
+            /* =====================================================
+               MEDICINES
+               ===================================================== */
+
+            var medicines = [];
+
+
+            $("#medicineBody tr").each(function () {
+
+
+                var medName =
+                    $(this)
+                        .find(".med-name")
+                        .val();
+
+
+                if (
+                    medName &&
+                    medName.trim() !== ""
+                ) {
+
+                    medicines.push({
+
+                        MedicineName:
+                            medName.trim(),
+
+                        GenericName:
+                            $(this)
+                                .find(".generic-name")
+                                .val() || "",
+
+                        Strength:
+                            $(this)
+                                .find(".med-strength")
+                                .val() || "",
+
+                        DosageForm:
+                            $(this)
+                                .find(".dosage-form")
+                                .val() || "",
+
+                        Route:
+                            $(this)
+                                .find(".med-route")
+                                .val() || "",
+
+                        Frequency:
+                            $(this)
+                                .find(".dosage-frequency")
+                                .val() || "",
+
+                        Duration:
+                            $(this)
+                                .find(".med-duration")
+                                .val() || "",
+
+                        Quantity:
+                            parseInt(
+                                $(this)
+                                    .find(".med-qty")
+                                    .val()
+                            ) || 0,
+
+                        Instructions:
+                            $(this)
+                                .find(".med-instruction")
+                                .val() || ""
+
+                    });
+
+                }
+
+            });
+
+
+            /* =====================================================
+               INVESTIGATIONS
+               ===================================================== */
+
+            var investigations = [];
+
+
+            $("#investigationBody tr").each(function () {
+
+
+                var investigationName =
+                    $(this)
+                        .find(".investigation-name")
+                        .val();
+
+
+                if (
+                    investigationName &&
+                    investigationName.trim() !== ""
+                ) {
+
+                    investigations.push({
+
+                        InvestigationName:
+                            investigationName,
+
+                        Notes:
+                            $(this)
+                                .find(".investigation-notes")
+                                .val() || ""
+
+                    });
+
+                }
+
+            });
+
+
+            /* =====================================================
+               DOCTOR ADVICE
+               ===================================================== */
+
+            var advices = [];
+
+
+            $("#adviceBody tr").each(function () {
+
+
+                var adviceText =
+                    $(this)
+                        .find(".advice-text")
+                        .val();
+
+
+                if (
+                    adviceText &&
+                    adviceText.trim() !== ""
+                ) {
+
+                    advices.push({
+
+                        AdviceText:
+                            adviceText
+
+                    });
+
+                }
+
+            });
+
+
+            /* =====================================================
+               FOLLOW-UP ACTIONS
+               ===================================================== */
+
+            var selectedActions = [];
+
+
+            $(".follow-check:checked").each(function () {
+
+                selectedActions.push(
+                    $(this).val()
+                );
+
+            });
+
+
+            /* =====================================================
+               FOLLOW-UP DATA
+               ===================================================== */
+
+            var followUpData = {
+
+                FollowUpDate:
+                    $("#followUpDate").val() || null,
+
+
+                FollowUpReason:
+                    $("#followUpReason").val() || "",
+
+
+                FollowUpMedicationAdvice:
+                    $("#medicationInstruction").val() || "",
+
+
+                FollowUpActionItems:
+                    selectedActions.join(", "),
+
+
+                FollowUpNotes:
+                    $("#followUpNotes").val() || ""
+
+            };
+
+
+            /* =====================================================
+               DIAGNOSIS DATA
+               ===================================================== */
+
+            var diagnosisData = {
+
+                Reason:
+                    $("#diagReason").val() || "",
+
+
+                DiagnosisType:
+                    $("#diagType").val() || "",
+
+
+                Severity:
+                    $("#diagSeverity").val() || "",
+
+
+                Category:
+                    $("#diagCategory").val() || "",
+
+
+                ClinicalNotes:
+                    $("#diagDetails").val() || ""
+
+            };
+
+
+            /* =====================================================
+               COMPLETE REQUEST OBJECT
+               ===================================================== */
+
+            var dataToSend = {
+    AppointmentId: parseInt($("#AppointmentId").val()) || 0,
+    VisitId: parseInt($("#VisitId").val()) || 0,
+    DoctorId: parseInt($("#DoctorId").val()) || 0,
+    VitalId: parseInt($("#VitalId").val()) || 0,
+
+    // false = Draft
+    // true = Signed / Completed
+    IsFinalSign: status === "Completed",
+
+    Medicines: medicines,
+    Investigations: investigations,
+    Advice: advices,
+    FollowUp: followUpData
+};
+
+
+            return dataToSend;
+
+        }
+
+
+        /* =========================================================
+           FINAL VALIDATION
+           
+           Only runs when:
+           Sign & Complete Encounter
+           ========================================================= */
+
+        function validateEncounterBeforeCompletion() {
+
+
+            /* =====================================================
+               REQUIRED IDENTIFIERS
+               ===================================================== */
+
+            var appointmentId =
+                parseInt(
+                    $("#AppointmentId").val()
+                ) || 0;
+
+
+            var visitId =
+                parseInt(
+                    $("#VisitId").val()
+                ) || 0;
+
+
+            var doctorId =
+                parseInt(
+                    $("#DoctorId").val()
+                ) || 0;
+
+
+            if (appointmentId <= 0) {
+
+                toastr.error(
+                    "Invalid Appointment ID."
+                );
+
+                return false;
+
+            }
+
+
+            if (doctorId <= 0) {
+
+                toastr.error(
+                    "Invalid Doctor ID."
+                );
+
+                return false;
+
+            }
+
+
+            /* =====================================================
+               CHIEF COMPLAINT
+               ===================================================== */
+
+            var chiefComplaint =
+                $("#diagReason")
+                    .val()
+                    .trim();
+
+
+            if (chiefComplaint === "") {
+
+                toastr.warning(
+                    "Chief Complaint is required before completing the encounter."
+                );
+
+
+                $("#diagReason").focus();
+
+                return false;
+
+            }
+
+
+            /* =====================================================
+               DIAGNOSIS
+               ===================================================== */
+
+            var diagnosis =
+                $("#diagType")
+                    .val();
+
+
+            if (!diagnosis) {
+
+                toastr.warning(
+                    "Please select a diagnosis before completing the encounter."
+                );
+
+
+                $("#diagType").focus();
+
+                return false;
+
+            }
+
+
+            return true;
+
+        }
+
+
+    });
+
+</script>
 }

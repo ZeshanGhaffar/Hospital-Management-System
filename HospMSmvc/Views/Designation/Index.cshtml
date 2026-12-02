@@ -1,0 +1,134 @@
+﻿@model List<Hospital.Shared.Models.Designation>
+
+@{
+    ViewData["Title"] = "Designation Management";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-briefcase text-primary"></i> Designation Management
+        <small>Control dynamic staff titles & designations</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">Hospital Setup</a></li>
+        <li class="active">Designations</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title">Designations Master List</h3>
+            <div class="box-tools pull-right">
+                <button type="button" class="btn btn-success btn-sm" onclick="openCreateModal()">
+                    <i class="fa fa-plus"></i> Add New Designation
+                </button>
+            </div>
+        </div>
+
+        <div class="box-body table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead style="background-color: #3c8dbc; color: white;">
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th>Title / Designation</th>
+                        <th>Description</th>
+                        <th style="text-align: center; width: 100px;">Status</th>
+                        <th style="text-align: center; width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int i = 1;
+                        foreach (var d in Model)
+                        {
+                            <tr>
+                                <td>@i</td>
+                                <td><strong>@d.Title</strong></td>
+                                <td>@(string.IsNullOrEmpty(d.Description) ? "-" : d.Description)</td>
+                                <td style="text-align: center;">
+                                    @if (d.IsActive)
+                                    {
+                                        <span class="label label-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">Inactive</span>
+                                    }
+                                </td>
+                                <td style="text-align: center;">
+                                    <button class="btn btn-warning btn-xs" onclick="openEditModal(@d.Id)">
+                                        <i class="fa fa-pencil"></i> Edit
+                                    </button>
+                                    <button class="btn btn-danger btn-xs" onclick="deleteDesignation(@d.Id, '@d.Title')">
+                                        <i class="fa fa-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted" style="padding: 30px;">
+                                No designations found. Click <strong>Add New Designation</strong> to create one.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Dynamic Bootstrap Modal -->
+<div class="modal fade" id="designationModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title" id="modalTitle">Designation Form</h4>
+            </div>
+            <div class="modal-body" id="modalContainer">
+                <!-- Partial View content load hoga -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        function openCreateModal() {
+            $('#modalTitle').text("Add New Designation");
+            $.get('/Designation/Create', function (html) {
+                $('#modalContainer').html(html);
+                $('#designationModal').modal('show');
+            });
+        }
+
+        function openEditModal(id) {
+            $('#modalTitle').text("Edit Designation");
+            $.get('/Designation/Edit/' + id, function (html) {
+                $('#modalContainer').html(html);
+                $('#designationModal').modal('show');
+            });
+        }
+
+        async function deleteDesignation(id, title) {
+            if (!confirm(`Are you sure you want to delete designation "${title}"?`)) return;
+
+            const response = await fetch('/Designation/Delete/' + id, { method: 'POST' });
+            const res = await response.json();
+
+            if (res.success) {
+                alert(res.message);
+                location.reload();
+            } else {
+                alert("Error: " + res.message);
+            }
+        }
+    </script>
+}

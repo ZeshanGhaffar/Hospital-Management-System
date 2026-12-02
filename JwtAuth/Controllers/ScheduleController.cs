@@ -33,14 +33,6 @@ public class ScheduleController : ControllerBase
     [HttpGet("get")]
     public async Task<IActionResult> GetSchedules() 
     {
-
-        //old
-
-        //var schedules = await _context.schedule.Include(s => s.Doctor)
-        //    .Include(s => s.ScheduleDetails).OrderBy(s => s.CreatedAt)
-        //    .ToListAsync();
-
-        //new
         var schedules = await _context.schedule
     .Include(s => s.Doctor)
     .Include(s => s.ScheduleDetails)
@@ -82,8 +74,7 @@ public class ScheduleController : ControllerBase
     [HttpGet("schedule-detail/{id}")]
     public async Task<IActionResult> GetScheduleDetail(int id)
     {
-        var data = await _context.scheduleDetail
-            .FirstOrDefaultAsync(x => x.Id == id);
+        var data = await _context.scheduleDetail.FirstOrDefaultAsync(x => x.Id == id);
 
         if (data == null)
             return NotFound();
@@ -133,36 +124,6 @@ public class ScheduleController : ControllerBase
         return Ok(schedule);
     }
 
-    //old
-
-    //[HttpPut("{id}")]
-    //public async Task<IActionResult> Update(int id, DoctorScheduleVM model)
-    //{
-    //    if (id != model.Id)
-    //        return BadRequest("Id mismatch");
-
-    //    var existing = await _context.schedule
-    //        .Include(s => s.ScheduleDetails)
-    //        .FirstOrDefaultAsync(s => s.Id == id);
-
-    //    if (existing == null)
-    //        return NotFound("Schedule not found");
-
-    //    existing.Name = model.Name;
-    //    existing.ScheduleType = model.ScheduleType;
-    //    existing.IsActive = model.IsActive;
-
-    //    await _context.SaveChangesAsync();
-
-    //    return Ok(new
-    //    {
-    //        message = "Updated Successfully"
-    //    });
-    //}
-
-    //new
-
-
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, DoctorScheduleVM model)
@@ -172,7 +133,7 @@ public class ScheduleController : ControllerBase
 
         try
         {
-            // ✅ Service ko call karo
+            //  Service call 
             var updatedSchedule = await _scheduleService.UpdateScheduleAsync(id, model);
 
             return Ok(new
@@ -189,12 +150,10 @@ public class ScheduleController : ControllerBase
     }
 
 
-
-
     [HttpGet("history/{doctorId}")]
     public async Task<IActionResult> GetPastSchedules(int doctorId)
     {
-        // Step 1: Doctor ke saare schedules fetch karo
+        // Step 1: Doctor ke saare schedules fetch 
         var schedules = await _context.schedule
             .Include(s => s.Doctor)
             .Include(s => s.ScheduleDetails)
@@ -203,7 +162,7 @@ public class ScheduleController : ControllerBase
             .OrderBy(s => s.CreatedAt)
             .ToListAsync();
 
-        // Step 2: Sirf past slots filter karo
+        // Step 2: Sirf past slots filter 
        
         var pastSchedules = _scheduleService.GetPastSchedules(schedules);
 

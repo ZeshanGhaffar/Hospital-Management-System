@@ -1,0 +1,141 @@
+﻿@model List<Hospital.Shared.ViewModels.Department.DepartmentListVM>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h3>Department Management</h3>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Departments</h3>
+                    <div class="box-tools pull-right">
+                        <a asp-action="Create" class="btn btn-success btn-sm">
+                            <i class="fa fa-plus"></i> Add Department
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Department Name</th>
+                                <th>Description</th>
+                                <th>Head Department</th>
+                                <th>Doctors</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var d in Model)
+                                {
+                                    <tr>
+                                        <td>@i</td>
+                                        <td><strong>@d.Name</strong></td>
+                                        <td>@(d.Description ?? "-")</td>
+                                        <td>
+                                            @if (d.HeadDoctorName != null)
+                                            {
+                                                <span class="label label-primary">
+                                                    <i class="fa fa-user-md"></i> @d.HeadDoctorName
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Not Assigned</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-blue">@d.DoctorCount</span>
+                                        </td>
+                                        <td>
+                                            @if (d.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Details" asp-route-id="@d.Id"
+                                               class="btn btn-info btn-xs">
+                                                <i class="fa fa-eye"></i> Details
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@d.Id"
+                                               class="btn btn-primary btn-xs">
+                                                <i class="fa fa-pencil"></i> Edit
+                                            </a>
+                                            <button onclick="deleteDept(@d.Id, '@d.Name')"
+                                                    class="btn btn-danger btn-xs">
+                                                <i class="fa fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">
+                                        No departments found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function deleteDept(id, name) {
+            $("#modalTitle").text("Delete Department");
+            $("#modalContent").html(`
+                <div class="alert alert-danger">
+                    <i class="fa fa-warning"></i>
+                    Kya aap <strong>${name}</strong> department delete karna chahte hain?
+                </div>
+                <p class="text-muted">
+                    <i class="fa fa-info-circle"></i>
+                    Agar is department mein doctors assigned hain toh delete nahi hoga.
+                </p>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn btn-danger" onclick="doDeleteDept(${id})">
+                        <i class="fa fa-trash"></i> Confirm Delete
+                    </button>
+                    <button class="btn btn-default" data-dismiss="modal">Cancel</button>
+                </div>
+            `);
+            $("#appModal").modal("show");
+        }
+
+        function doDeleteDept(id) {
+            $.ajax({
+                url: `/Department/Delete/${id}`,
+                type: "POST",
+                success: function () {
+                    $("#appModal").modal("hide");
+                    location.reload();
+                },
+                error: function (xhr) {
+                    alert("❌ " + xhr.responseText);
+                }
+            });
+        }
+    </script>
+}

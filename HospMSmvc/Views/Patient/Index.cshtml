@@ -1,0 +1,80 @@
+﻿@model IEnumerable<Hospital.Shared.Models.Patient>
+@{
+    ViewData["Title"] = "Patient Directory";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-users text-primary"></i> Patient Directory & Management</h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Patient Directory</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Registered Patients Database</h3>
+                    <div class="box-tools">
+                        <a asp-action="Create" class="btn btn-success btn-sm">
+                            <i class="fa fa-user-plus"></i> Register New Patient
+                        </a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <table class="table table-bordered table-striped table-hover mt-3">
+                        <thead>
+                            <tr>
+                                <th>#MRN</th>
+                                <th>Patient Name</th>
+                                <th>Age / Gender</th>
+                                <th>Phone Number</th>
+                                <th>Address</th>
+                                <th>Actions / Profile</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var patient in Model)
+                                {
+                                    <tr>
+                                        <td><strong>@patient.MRN</strong></td>
+                                        <td>
+                                            <i class="fa fa-user-circle text-info"></i> <strong>@patient.PName</strong>
+                                        </td>
+                                        <td>@patient.Age yrs / <span class="label label-default">@patient.Gender</span></td>
+                                        <td><i class="fa fa-phone text-success"></i> @patient.PhoneNo</td>
+                                        <td>@patient.Address</td>
+                                        <td>
+                                            <a asp-action="MedicalHistory" asp-route-id="@patient.Id" class="btn btn-info btn-xs" title="View Medical History">
+                                                <i class="fa fa-history"></i> History
+                                            </a>
+                                            <a asp-action="Portal" asp-route-id="@patient.Id" class="btn btn-primary btn-xs" title="Patient Portal">
+                                                <i class="fa fa-dashboard"></i> Portal
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@patient.Id" class="btn btn-warning btn-xs" title="Edit Details">
+                                                <i class="fa fa-edit"></i> Edit
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="fa fa-folder-open-o fa-2x"></i><br />
+                                        No registered patients found in the system directory.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

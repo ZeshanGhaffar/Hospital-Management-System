@@ -1,15 +1,17 @@
-﻿using Hospital.Shared.Models;
+﻿
+using Hospital.Shared.Models;
+using Hospital.Shared.ViewModels;
 using JwtAuth.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace JwtAuth.Controllers;
 
-
-[Authorize(Roles = "Admin")]
 [Route("api/[controller]")]
 [ApiController]
+[Authorize(Roles = "Admin")]
 public class StaffController : ControllerBase
 {
     private readonly IStaffService _service;
@@ -22,8 +24,8 @@ public class StaffController : ControllerBase
     [HttpGet("get")]
     public async Task<IActionResult> GetAll()
     {
-        var staff = await _service.GetAllAsync();
-        return Ok(staff);
+        var result = await _service.GetAllAsync();
+        return Ok(result);
     }
 
     [HttpGet("details/{id}")]
@@ -34,30 +36,80 @@ public class StaffController : ControllerBase
         return Ok(staff);
     }
 
-    [HttpPost("create")]
-    public async Task<IActionResult> Create(StaffMember staff)
-    {
-        var staffIdHeader = Request.Headers["StaffId"].FirstOrDefault();
-        var userId = string.IsNullOrEmpty(staffIdHeader) ? 0 : int.Parse(staffIdHeader);
 
-        var created = await _service.CreateAsync(staff, userId);
-        return Ok(created);
+
+    [HttpGet("doctor-staff")]
+    public async Task<IActionResult> GetDoctorStaff()
+    {
+        var result = await _service.GetDoctorStaffAsync();
+
+        return Ok(result);
+    }
+
+    [HttpPost("create")]
+    public async Task<IActionResult> Create([FromBody] StaffMember staff)
+    {
+        var userIdHeader = Request.Headers["UserId"].FirstOrDefault();
+        var userId = string.IsNullOrEmpty(userIdHeader) ? 1 : int.Parse(userIdHeader);
+
+        var result = await _service.CreateAsync(staff, userId);
+        return Ok(result);
     }
 
     [HttpPut("update/{id}")]
-    public async Task<IActionResult> Update(int id, StaffMember staff)
+    public async Task<IActionResult> Update(int id, [FromBody] StaffMember staff)
     {
-        var userId = int.Parse(User.FindFirst("UserId").Value);
-        var updated = await _service.UpdateAsync(id, staff, userId);
-        if (updated == null) return NotFound();
-        return Ok(updated);
+        var userIdHeader = Request.Headers["UserId"].FirstOrDefault();
+        var userId = string.IsNullOrEmpty(userIdHeader) ? 1 : int.Parse(userIdHeader);
+
+        var result = await _service.UpdateAsync(id, staff, userId);
+        if (result == null) return NotFound();
+        return Ok(result);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("delete/{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _service.DeleteAsync(id);
-        if (!deleted) return NotFound();
-        return Ok();
+        try
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userIdClaim))
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "User is not authenticated."
+                });
+            }
+
+            int userId = int.Parse(userIdClaim);
+
+            var result = await _service.DeleteAsync(id, userId);
+
+            if (!result)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Staff not found."
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                message = "Staff deleted successfully."
+            });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = ex.Message
+            });
+        }
     }
 }

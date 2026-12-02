@@ -1,0 +1,158 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model?.Doctor;
+    var staff = doctor?.StaffMember;
+}
+
+<div class="tab-pane fade" id="hospital">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-hospital-o"></i>
+                        Hospital & Administrative Information
+                    </h3>
+                </div>
+
+                <div class="box-body">
+
+                    <!-- ====================================== -->
+                    <!-- 1. Employment Information -->
+                    <!-- ====================================== -->
+                    <h4 class="text-primary"><i class="fa fa-id-badge"></i> Employment Information</h4>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Employee Code</label>
+                                <input class="form-control" readonly value="@(staff?.EmployeeCode ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Staff ID</label>
+                                <input class="form-control" readonly value="@(doctor?.StaffId?.ToString() ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Employment Type</label>
+                                <input class="form-control" readonly value="@(staff?.EmploymentType ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Employment Status</label>
+                                <input class="form-control" readonly value="@(staff?.EmploymentStatus ?? "N/A")" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 2. Department & Location Assignment -->
+                    <!-- ====================================== -->
+                    <h4 class="text-primary"><i class="fa fa-building"></i> Department & Location Assignment</h4>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Department</label>
+                                <input class="form-control" readonly value="@(staff?.Department?.Name ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Designation</label>
+                                <input class="form-control" readonly value="@(staff?.Designation ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Branch / Campus</label>
+                                <input class="form-control" readonly value="Main Campus - OPD Building" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 3. Duty & Allocation -->
+                    <!-- ====================================== -->
+                    <h4 class="text-primary"><i class="fa fa-calendar-check-o"></i> Duty & OPD Allocation</h4>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Room / Chamber No.</label>
+                                <input class="form-control" readonly value="@(doctor?.RoomNo ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Duty Shift</label>
+                                <input class="form-control" readonly value="@(doctor?.Shift ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Intercom / Ext No.</label>
+                                <input class="form-control" readonly value="Ext - 402" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>On-Call Emergency Duty</label>
+                                <br />
+                                <span class="label label-info" style="font-size:12px;padding:6px 12px;">YES (Approved)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 4. Employment Timeline -->
+                    <!-- ====================================== -->
+                    <h4 class="text-primary"><i class="fa fa-clock-o"></i> Employment Timeline</h4>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Joining Date</label>
+                                <input class="form-control" readonly value="@(staff?.JoiningDate?.ToString("dd MMM yyyy") ?? "N/A")" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Resignation / End Date</label>
+                                <input class="form-control" readonly value="@(staff?.ResignationDate?.ToString("dd MMM yyyy") ?? "Currently Active")" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Salary Grade</label>
+                                <input class="form-control" readonly value="@(staff?.SalaryGrade ?? "N/A")" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 5. Operational Summary -->
+                    <!-- ====================================== -->
+                    <hr />
+                    <div class="callout callout-warning">
+                        <h4><i class="fa fa-info-circle"></i> Operational Summary</h4>
+                        <p style="font-size:14px; line-height:26px;">
+                            <strong>@(doctor?.Name ?? "Doctor")</strong> is serving as
+                            <strong>@(staff?.Designation ?? "N/A")</strong> in
+                            <strong>@(staff?.Department?.Name ?? "N/A")</strong>.
+                            Employee Code: <strong>@(staff?.EmployeeCode ?? "N/A")</strong> |
+                            Shift: <strong>@(doctor?.Shift ?? "N/A")</strong> |
+                            Room No: <strong>@(doctor?.RoomNo ?? "N/A")</strong>.
+                        </p>
+                    </div>
+
+                </div> <!-- box-body -->
+            </div> <!-- box -->
+        </div>
+    </div>
+</div>

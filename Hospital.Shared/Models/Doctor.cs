@@ -6,49 +6,69 @@ using System.Text;
 
 namespace Hospital.Shared.Models;
 
+
 public class Doctor
 {
     [Key]
     public int Id { get; set; }
 
+    //==================================================
+    // Staff Link
+    //==================================================
+
+    [ForeignKey(nameof(StaffMember))]
+    public int? StaffId { get; set; }
+
+    public virtual StaffMember? StaffMember { get; set; }
+
+    public string? SignaturePath { get; set; }
+
+    public string? StampPath { get; set; }
+
+    //==================================================
+    // Basic Information
+    //==================================================
+
     [Required]
     [StringLength(100)]
-    public string Name { get; set; } = null!;
+    public string Name { get; set; } = string.Empty;
 
-    [Required]
-    [ForeignKey("Specialization")]
-    public int SpecializationId { get; set; }
+    [ForeignKey(nameof(Specialization))]
+    [NotMapped]
+    public int? SpecializationId { get; set; }
+    [NotMapped]
+    public virtual Specialization? Specialization { get; set; }
 
+    [ForeignKey(nameof(Department))]
+    public int? DepartmentId { get; set; }
+
+    
+
+    //==================================================
+    // Contact
+    //==================================================
 
     [StringLength(50)]
     public string? PhoneN { get; set; }
 
     [StringLength(100)]
-    [EmailAddress]
     public string? Email { get; set; }
 
     [Required]
     [StringLength(10)]
-    public string Gender { get; set; } = null!;
+    public string Gender { get; set; } = "";
 
-    [Required]
     public int Age { get; set; }
 
     [StringLength(200)]
     public string? Address { get; set; }
 
-    public bool? IsActive { get; set; }
-
-    public DateTime? CreatedAt { get; set; }
-
-    public DateTime? UpdatedAt { get; set; }
-
-    public int? CreatedBy { get; set; }
-
-    public int? UpdatedBy { get; set; }
-
     [StringLength(50)]
     public string? CNIC { get; set; }
+
+    //==================================================
+    // Professional
+    //==================================================
 
     [StringLength(20)]
     public string? PMDCNo { get; set; }
@@ -69,10 +89,40 @@ public class Doctor
 
     public bool? IsAvailable { get; set; }
 
+    //==================================================
+    // PMDC
+    //==================================================
+
+    public DateTime? PMDCVerificationDate { get; set; }
+
+    public DateTime? PMDCRenewalDate { get; set; }
+
+    public DateTime? PMDCExpiryDate { get; set; }
+
+    [StringLength(200)]
+    public string? PMDCStatus { get; set; }
+
+    //==================================================
+    // Audit
+    //==================================================
+
+    public bool IsActive { get; set; }
+
+    public bool IsDeleted { get; set; } 
+
+    public DateTime? CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public int? CreatedBy { get; set; }
+
+    public int? UpdatedBy { get; set; }
+
+    //==================================================
     // Navigation
-
-    public Specialization? Specialization { get; set; }
-    //[ValidateNever]
+    //==================================================
+    public virtual Department? Department { get; set; }
+    
     public virtual ICollection<Schedule> Schedules { get; set; } = new List<Schedule>();
-
+    public virtual ICollection<DoctorSpecialization> DoctorSpecializations { get; set; } = new List<DoctorSpecialization>();
 }

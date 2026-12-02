@@ -13,7 +13,7 @@
     <div style="display:flex; justify-content:flex-end;">
 
         <button type="button" class="btn btn-primary" onclick="openDoctorModal()">
-            ➕ Add Doctor
+            <i class="fa fa-plus"></i>➕ Add Doctor
         </button>
 
     </div>
@@ -47,7 +47,7 @@
                     <select id="specializationFilter" class="form-control">
 
                         <option value=""> All Specializations </option>
-                           
+
                         @foreach (var item in ViewBag.Specializations)
                         {
                             <option value="@item.Text"> @item.Text</option>
@@ -118,61 +118,133 @@
                 <thead>
 
                     <tr>
-
-                        <th>ID</th>
+                        <th>#</th>
                         <th>Doctor</th>
+                        <th>Department</th>
                         <th>Specialization</th>
-                        <th>Phone</th>
                         <th>Shift</th>
+                        <th>Fee</th>
                         <th>Status</th>
-                        <th width="250">Actions</th>
+                        <th width="260">Actions</th>
 
                     </tr>
 
                 </thead>
+                @if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">
+        <strong>Debug:</strong> Model is null or empty. (API returned 0 records)
+    </div>
+}
+               <tbody>
+    @{
+        int i = 1;
+    }
 
-                <tbody>
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var doc in Model)
+{
+    // Build Specialization string safely from Many-to-Many collection
+    var specNamesList = doc.DoctorSpecializations?
+        .Where(ds => ds.Specialization != null && !string.IsNullOrEmpty(ds.Specialization.Name))
+        .Select(ds => ds.Specialization.Name)
+        .ToList() ?? new List<string>();
 
-                    @foreach (var doc in Model)
-                    {
-                        <tr data-specialization="@doc.Specialization?.Name"
-                            data-shift="@doc.Shift"
-                            data-status="@(doc.IsActive == true ? "active" : "inactive")">
+    var specNames = specNamesList.Any() 
+        ? string.Join(", ", specNamesList) 
+        : "";
 
-                            <td>@doc.Id</td>
-                            <td>@doc.Name</td>
-                            <td>@doc.Specialization?.Name</td>
-                            <td>@doc.PhoneN</td>
-                            <td>@doc.Shift</td>
+    <tr data-specialization="@specNames" 
+        data-shift="@(doc.Shift ?? "")"
+        data-status="@(doc.IsActive == true ? "active" : "inactive")">
+                
+        <td>@(i++)</td>
+        <td>
+            <strong>@doc.Name</strong>
+            <br />
+            <small class="text-muted">@(string.IsNullOrEmpty(doc.PhoneN) ? "-" : doc.PhoneN)</small>
+        </td>
+        <td>
+            @if (doc.Department != null)
+            {
+                <span class="label label-primary">@doc.Department.Name</span>
+            }
+            else if (doc.StaffMember?.Department != null)
+            {
+                <span class="label label-primary">@doc.StaffMember.Department.Name</span>
+            }
+            else
+            {
+                <span class="text-muted">-</span>
+            }
+        </td>
+        <td>
+            @if (!string.IsNullOrWhiteSpace(specNames))
+            {
+                <span class="label label-info">@specNames</span>
+            }
+            else
+            {
+                <span class="text-muted">-</span>
+            }
+        </td>
+        <td>
+            @if (string.Equals(doc.Shift, "Morning", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="label label-success">Morning</span>
+            }
+            else if (string.Equals(doc.Shift, "Evening", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="label label-warning">Evening</span>
+            }
+            else if (string.Equals(doc.Shift, "Night", StringComparison.OrdinalIgnoreCase))
+            {
+                <span class="label label-primary">Night</span>
+            }
+            else
+            {
+                <span class="label label-default">
+                    @(string.IsNullOrWhiteSpace(doc.Shift) ? "Not Assigned" : doc.Shift)
+                </span>
+            }
+        </td>
+        <td>Rs. @(doc.ConsultationFee?.ToString("N0") ?? "0")</td>
+        <td>
+            @if (doc.IsActive == true)
+            {
+                <span class="label label-success">Active</span>
+            }
+            else
+            {
+                <span class="label label-danger">Inactive</span>
+            }
+        </td>
+        <td>
+            <a asp-controller="Doctor" asp-action="Details" asp-route-id="@doc.Id" class="btn btn-info btn-xs">
+                <i class="fa fa-eye"></i> Details
+            </a>
+            <a asp-controller="Schedule" asp-action="Details" asp-route-doctorId="@doc.Id" class="btn btn-success btn-xs">
+                <i class="fa fa-calendar"></i> Availability
+            </a>
+            <button type="button" class="btn btn-danger btn-xs" onclick="deleteDoctor(@doc.Id, '@doc.Name')">
+                <i class="fa fa-trash"></i> Delete
+            </button>
+        </td>
+    </tr>
+}
+    }
 
-                            <td>
-                                @if (doc.IsActive == true)
-                                {
-                                    <span class="label label-success">Active</span>
-                                }
-                                else
-                                {
-                                    <span class="label label-danger">Inactive</span>
-                                }
-                            </td>
-
-                            <td>
-                                <a asp-controller="Doctor" asp-action="Details" asp-route-id="@doc.Id" class="btn btn-info btn-sm">
-                                    Details
-                                </a>
-
-                                <a asp-controller="Schedule"
-                                   asp-action="Details"
-                                   asp-route-doctorId="@doc.Id"
-                                   class="btn btn-success btn-sm">
-                                    Availability
-                                </a>
-                            </td>
-
-                        </tr>
-                    }
-
-                </tbody>
+    <tr id="emptyRow" style="@(Model != null && Model.Any() ? "display:none" : "")">
+        <td colspan="8" class="text-center">
+            <br>
+            <i class="fa fa-user-md fa-3x text-muted"></i>
+            <h4>No doctors found.</h4>
+            <p class="text-muted">Try changing the search filters.</p>
+            <br>
+        </td>
+    </tr>
+</tbody>
 
             </table>
 
@@ -187,41 +259,114 @@
 {
     <script>
         $(document).ready(function () {
-
+            
             function applyFilters() {
+                var search = ($("#searchBox").val() || "").toLowerCase().trim();
+                var specialization = ($("#specializationFilter").val() || "").toLowerCase().trim();
+                var status = ($("#statusFilter").val() || "").toLowerCase().trim();
+                var shift = ($("#shiftFilter").val() || "").toLowerCase().trim();
 
-                var search = $("#searchBox").val().toLowerCase();
-                var specialization = $("#specializationFilter").val().toLowerCase();
-                var status = $("#statusFilter").val().toLowerCase();
-                var shift = $("#shiftFilter").val().toLowerCase();
+                var visibleCount = 0;
 
-                $("#doctorTable tbody tr").each(function () {
-
+                // Loop through table rows except empty message row
+                $("#doctorTable tbody tr").not("#emptyRow").each(function () {
                     var row = $(this);
 
-                    // ✅ NOW USE DATA ATTRIBUTES
-                    var spec = row.data("specialization")?.toLowerCase() || "";
-                    var shiftVal = row.data("shift")?.toLowerCase() || "";
-                    var statusVal = row.data("status")?.toLowerCase() || "";
-
+                    var spec = (row.attr("data-specialization") || "").toLowerCase();
+                    var shiftVal = (row.attr("data-shift") || "").toLowerCase();
+                    var statusVal = (row.attr("data-status") || "").toLowerCase();
                     var doctorName = row.find("td:eq(1)").text().toLowerCase();
 
-                    var show =
-                        doctorName.includes(search) &&
-                        (specialization === "" || spec.includes(specialization)) &&
-                        (status === "" || statusVal.includes(status)) &&
-                        (shift === "" || shiftVal.includes(shift));
+                    var matchesSearch = search === "" || doctorName.includes(search);
+                    var matchesSpec = specialization === "" || spec.includes(specialization);
+                    var matchesStatus = status === "" || statusVal === status;
+                    var matchesShift = shift === "" || shiftVal === shift;
 
-                    row.toggle(show);
+                    if (matchesSearch && matchesSpec && matchesStatus && matchesShift) {
+                        row.show();
+                        visibleCount++;
+                    } else {
+                        row.hide();
+                    }
                 });
+
+                // Handle Empty Row Display
+                if (visibleCount === 0) {
+                    $("#emptyRow").show();
+                } else {
+                    $("#emptyRow").hide();
+                }
             }
+
+            //Events (Initial Load par applyFilters Automatic Call Nahi Hoga)
+           //Event Listeners jo filter function ko chalate hain
 
             $("#searchBox").on("keyup", applyFilters);
             $("#specializationFilter").on("change", applyFilters);
             $("#statusFilter").on("change", applyFilters);
             $("#shiftFilter").on("change", applyFilters);
             $("#filterBtn").on("click", applyFilters);
-
+            
+            $("#filterBtn").on("click", function (e) {
+                e.preventDefault();
+                applyFilters();
+            });
         });
     </script>
 }
+
+
+
+       @*  //-------------------------------
+        // $(document).ready(function ()
+        // {
+        //     function applyFilters()
+        //     {
+        //         var search = $("#searchBox").val().toLowerCase();
+        //         var specialization = $("#specializationFilter").val().toLowerCase();
+        //         var status = $("#statusFilter").val().toLowerCase();
+        //         var shift = $("#shiftFilter").val().toLowerCase();
+
+        //         // 1. Pehle saare doctor rows ko filter karein (emptyRow ko chorr kar)
+        //         $("#doctorTable tbody tr").not("#emptyRow").each(function ()
+        //         {
+        //             var row = $(this);
+
+        //             var spec = row.data("specialization")?.toLowerCase() || "";
+        //             var shiftVal = row.data("shift")?.toLowerCase() || "";
+        //             var statusVal = row.data("status")?.toLowerCase() || "";
+
+        //             var doctorName = row.find("td:eq(1)").text().toLowerCase();
+
+        //             var show =
+        //                 doctorName.includes(search) &&
+        //                 (specialization === "" || spec.includes(specialization)) &&
+        //                 (status === "" || statusVal.includes(status)) &&
+        //                 (shift === "" || shiftVal.includes(shift));
+
+        //             row.toggle(show);
+        //         });
+
+        //         // 2. Ab check karein ke kitne doctors dikh rahe hain
+        //         var visibleRows = $("#doctorTable tbody tr:visible").not("#emptyRow").length;
+
+        //         // 3. Agar koi doctor nahi bacha to "No doctors found" dikhayein
+        //         if (visibleRows === 0)
+        //         {
+        //             $("#emptyRow").show();
+        //         }
+        //         else
+        //         {
+        //             $("#emptyRow").hide();
+        //         }
+        //     }
+
+        //     // Event Listeners jo filter function ko chalate hain
+        //     $("#searchBox").on("keyup", applyFilters);
+        //     $("#specializationFilter").on("change", applyFilters);
+        //     $("#statusFilter").on("change", applyFilters);
+        //     $("#shiftFilter").on("change", applyFilters);
+        //     $("#filterBtn").on("click", applyFilters);
+        // });
+   
+ *@

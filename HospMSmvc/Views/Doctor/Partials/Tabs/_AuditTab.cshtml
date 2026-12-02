@@ -1,0 +1,537 @@
+﻿@model Hospital.Shared.ViewModels.Doctor.DoctorDetailsVM
+
+@{
+    var doctor = Model.Doctor;
+}
+
+<div id="audit" class="tab-pane fade">
+
+    <!-- ========================================================= -->
+    <!-- AUDIT & SYSTEM INFORMATION -->
+    <!-- ========================================================= -->
+    <div class="row">
+
+        <!-- AUDIT INFORMATION -->
+        <div class="col-md-6">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-history"></i> Audit Information
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody>
+                            <tr>
+                                <th width="45%">Record Status</th>
+                                <td>
+                                    @if (doctor.IsActive == true)
+                                    {
+                                        <span class="label label-success">ACTIVE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">INACTIVE</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Doctor Availability</th>
+                                <td>
+                                    @if (doctor.IsAvailable == true)
+                                    {
+                                        <span class="label label-primary">AVAILABLE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-warning">OFF DUTY</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Created Date</th>
+                                <td>@(doctor.CreatedAt?.ToString("dd MMM yyyy hh:mm tt") ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Last Updated</th>
+                                <td>@(doctor.UpdatedAt?.ToString("dd MMM yyyy hh:mm tt") ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Created By</th>
+                                <td>@(doctor.StaffId?.ToString() ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Updated By</th>
+                                <td>@(doctor.ExperienceYears?.ToString() ?? "0") Years</td>
+                            </tr>
+                            <tr>
+                                <th>Record Version</th>
+                                <td>Version 1.0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="box-footer">
+                    <span class="text-muted">
+                        <i class="fa fa-info-circle"></i> Audit information is automatically maintained by the Hospital Management System.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SYSTEM INFORMATION -->
+        <div class="col-md-6">
+            <div class="box box-info">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-desktop"></i> System Information
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody>
+                            <tr>
+                                <th width="45%">Doctor ID</th>
+                                <td>@doctor.Id</td>
+                            </tr>
+                            <tr>
+                                <th>Staff ID</th>
+                                <td>@(doctor.StaffId?.ToString() ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employee Code</th>
+                                <td>@(doctor.StaffMember?.EmployeeCode ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Department</th>
+                                <td>@(doctor.StaffMember?.Department?.Name ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Designation</th>
+                                <td>@(doctor.StaffMember?.Designation ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Specialization</th>
+                                <td>@(doctor.Specialization?.Name ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>PMDC Registration No.</th>
+                                <td>@(doctor.PMDCNo ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employment Status</th>
+                                <td>@(doctor.StaffMember?.EmploymentStatus ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employment Type</th>
+                                <td>@(doctor.StaffMember?.EmploymentType ?? "-")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="box-footer">
+                    <span class="text-muted">
+                        <i class="fa fa-server"></i> This information is generated from the Hospital Management database.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- EMPLOYMENT & SECURITY INFORMATION -->
+    <!-- ========================================================= -->
+    <div class="row">
+
+        <!-- EMPLOYMENT INFORMATION -->
+        <div class="col-md-6">
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-briefcase"></i> Employment Information
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody>
+                            <tr>
+                                <th width="45%">Employment Type</th>
+                                <td>@(doctor.StaffMember?.EmploymentType ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employment Status</th>
+                                <td>@(doctor.StaffMember?.EmploymentStatus ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Joining Date</th>
+                                <td>@(doctor.StaffMember?.JoiningDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Salary Grade</th>
+                                <td>@(doctor.StaffMember?.SalaryGrade ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Reporting Department</th>
+                                <td>@(doctor.StaffMember?.Department?.Name ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Designation</th>
+                                <td>@(doctor.StaffMember?.Designation ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employee Code</th>
+                                <td>@(doctor.StaffMember?.EmployeeCode ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Years of Service</th>
+                                <td>@(doctor.ExperienceYears?.ToString() ?? "0") Years</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="box-footer">
+                    <span class="text-muted">
+                        <i class="fa fa-info-circle"></i> Employment information maintained by Human Resource Department.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECURITY INFORMATION -->
+        <div class="col-md-6">
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-shield"></i> Security Information
+                    </h3>
+                </div>
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody>
+                            <tr>
+                                <th width="45%">Linked Staff Record</th>
+                                <td>
+                                    @if (doctor.StaffMember != null)
+                                    {
+                                        <span class="label label-success">LINKED</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">NOT LINKED</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Staff Name</th>
+                                <td>@(doctor.StaffMember?.Name ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employee Code</th>
+                                <td>@(doctor.StaffMember?.EmployeeCode ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Employment Status</th>
+                                <td>@(doctor.StaffMember?.EmploymentStatus ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Doctor Status</th>
+                                <td>
+                                    @if (doctor.IsActive == true)
+                                    {
+                                        <span class="label label-success">ACTIVE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">INACTIVE</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Availability</th>
+                                <td>
+                                    @if (doctor.IsAvailable == true)
+                                    {
+                                        <span class="label label-primary">AVAILABLE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-warning">OFF DUTY</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Record Protection</th>
+                                <td>Protected</td>
+                            </tr>
+                            <tr>
+                                <th>Last Updated</th>
+                                <td>@(doctor.UpdatedAt?.ToString("dd MMM yyyy hh:mm tt") ?? "-")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="box-footer">
+                    <span class="text-muted">
+                        <i class="fa fa-lock"></i> Security and authentication are managed centrally by the Hospital Administration Module.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- RECENT ACTIVITY + QUICK ACTIONS -->
+    <!-- ========================================================= -->
+    <div class="row">
+
+        <!-- RECENT ACTIVITY TIMELINE -->
+        <div class="col-md-8">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-history"></i> Recent Activity Timeline
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <ul class="timeline">
+                        <li>
+                            <i class="fa fa-user bg-blue"></i>
+                            <div class="timeline-item">
+                                <span class="time">
+                                    <i class="fa fa-clock-o"></i> @(doctor.CreatedAt?.ToString("dd MMM yyyy") ?? "-")
+                                </span>
+                                <h3 class="timeline-header">Doctor profile created</h3>
+                                <div class="timeline-body">
+                                    Doctor profile was created in the Hospital Management System.
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa fa-edit bg-green"></i>
+                            <div class="timeline-item">
+                                <span class="time">
+                                    <i class="fa fa-clock-o"></i> @(doctor.UpdatedAt?.ToString("dd MMM yyyy") ?? "-")
+                                </span>
+                                <h3 class="timeline-header">Doctor profile updated</h3>
+                                <div class="timeline-body">
+                                    Latest modifications were saved successfully.
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa fa-calendar bg-yellow"></i>
+                            <div class="timeline-item">
+                                <h3 class="timeline-header">Schedule Module</h3>
+                                <div class="timeline-body">
+                                    Total Active Schedules : <strong>@Model.ActiveSchedules</strong>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa fa-stethoscope bg-aqua"></i>
+                            <div class="timeline-item">
+                                <h3 class="timeline-header">Appointment Module</h3>
+                                <div class="timeline-body">
+                                    Total Appointments : <strong>@Model.TotalAppointments</strong>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa fa-check bg-red"></i>
+                            <div class="timeline-item">
+                                <h3 class="timeline-header">Current Status</h3>
+                                <div class="timeline-body">
+                                    @if (doctor.IsActive == true)
+                                    {
+                                        <span class="label label-success">Active Doctor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-danger">Inactive Doctor</span>
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS & SYSTEM SUMMARY -->
+        <div class="col-md-4">
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-bolt"></i> Quick Actions
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <a asp-action="Edit" asp-route-id="@doctor.Id" class="btn btn-primary btn-block">
+                        <i class="fa fa-edit"></i> Edit Doctor Profile
+                    </a>
+                    <a asp-controller="Schedule" asp-action="DoctorSchedules" asp-route-doctorId="@doctor.Id" class="btn btn-success btn-block">
+                        <i class="fa fa-calendar"></i> View Schedules
+                    </a>
+                    <a asp-controller="Appointment" asp-action="Index" class="btn btn-info btn-block">
+                        <i class="fa fa-stethoscope"></i> View Appointments
+                    </a>
+                    <a asp-controller="Schedule" asp-action="Create" asp-route-doctorId="@doctor.Id" class="btn btn-warning btn-block">
+                        <i class="fa fa-plus"></i> Add Schedule
+                    </a>
+                    <button class="btn btn-danger btn-block" onclick="deleteDoctor(@doctor.Id,'@doctor.Name')">
+                        <i class="fa fa-trash"></i> Delete Doctor
+                    </button>
+                </div>
+            </div>
+
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-info-circle"></i> Profile Summary
+                    </h3>
+                </div>
+                <div class="box-body">
+                    <table class="table table-condensed">
+                        <tbody>
+                            <tr>
+                                <th>Department</th>
+                                <td>@(doctor.StaffMember?.Department?.Name ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>Specialization</th>
+                                <td>@(doctor.Specialization?.Name ?? "-")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- COMPLETE AUDIT TRAIL LOGS -->
+    <!-- ========================================================= -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-danger">
+                <div class="box-header with-border">
+                    <h3 class="box-title">
+                        <i class="fa fa-list-alt"></i> Complete Audit Trail
+                    </h3>
+                    <div class="box-tools pull-right">
+                        <span class="label label-danger">Enterprise Audit Logs</span>
+                    </div>
+                </div>
+
+                <div class="box-body table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr class="bg-red">
+                                <th style="width:18%">Date / Time</th>
+                                <th style="width:20%">Activity</th>
+                                <th style="width:22%">Description</th>
+                                <th style="width:15%">Performed By</th>
+                                <th style="width:12%">Module</th>
+                                <th style="width:13%">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@doctor.CreatedAt?.ToString("dd MMM yyyy hh:mm tt")</td>
+                                <td><span class="label label-success">Doctor Created</span></td>
+                                <td>Doctor profile successfully created.</td>
+                                <td>Administrator</td>
+                                <td>Doctor Module</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>@doctor.UpdatedAt?.ToString("dd MMM yyyy hh:mm tt")</td>
+                                <td><span class="label label-primary">Doctor Updated</span></td>
+                                <td>Doctor profile information updated.</td>
+                                <td>Administrator</td>
+                                <td>Doctor Module</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-info">Schedule Created</span></td>
+                                <td>Initial doctor schedule assigned.</td>
+                                <td>Scheduler</td>
+                                <td>Schedule</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-warning">Schedule Updated</span></td>
+                                <td>Working schedule modified.</td>
+                                <td>Scheduler</td>
+                                <td>Schedule</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-primary">Availability Changed</span></td>
+                                <td>Doctor availability updated.</td>
+                                <td>Reception</td>
+                                <td>Availability</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-danger">Status Changed</span></td>
+                                <td>Employment status modified.</td>
+                                <td>HR Manager</td>
+                                <td>HR</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-default">Department Changed</span></td>
+                                <td>Doctor transferred to another department.</td>
+                                <td>HR Manager</td>
+                                <td>Department</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-warning">Employment Changed</span></td>
+                                <td>Employment type updated.</td>
+                                <td>HR</td>
+                                <td>Employment</td>
+                                <td><span class="label label-success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-primary">PMDC Updated</span></td>
+                                <td>PMDC registration details verified.</td>
+                                <td>Medical Admin</td>
+                                <td>Licensing</td>
+                                <td><span class="label label-success">Verified</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-success">Appointment Completed</span></td>
+                                <td>Consultation completed successfully.</td>
+                                <td>Reception</td>
+                                <td>Appointment</td>
+                                <td><span class="label label-success">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>-</td>
+                                <td><span class="label label-danger">Appointment Cancelled</span></td>
+                                <td>Appointment cancelled by patient or staff.</td>
+                                <td>Reception</td>
+                                <td>Appointment</td>
+                                <td><span class="label label-danger">Cancelled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,63 @@
+﻿@model Hospital.Shared.DTO.PrescriptionDTO
+
+<div class="container mt-4">
+    <h2>Doctor Consultation View</h2>
+    <hr />
+
+    <form id="consultationForm">
+        <input type="hidden" id="patientId" value="@ViewBag.PatientId" />
+        <input type="hidden" id="doctorId" value="@ViewBag.DoctorId" />
+        <input type="hidden" id="appointmentId" value="@ViewBag.AppointmentId" />
+
+        <!-- Lab Tests Selection -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">Select Lab Investigations</div>
+            <div class="card-body">
+                <div class="form-check">
+                    <input class="form-check-input lab-check" type="checkbox" value="1" id="test1">
+                    <label class="form-check-label" for="test1">CBC (Complete Blood Count)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input lab-check" type="checkbox" value="2" id="test2">
+                    <label class="form-check-label" for="test2">LFT (Liver Function Test)</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-success" onclick="submitConsultation()">
+            Save & Send to OPD Billing / Pharmacy
+        </button>
+    </form>
+</div>
+
+<script>
+    function submitConsultation() {
+        let selectedLabs = [];
+        document.querySelectorAll('.lab-check:checked').forEach(cb => {
+            selectedLabs.push(parseInt(cb.value));
+        });
+
+        let payload = {
+            patientId: parseInt(document.getElementById('patientId').value),
+            doctorId: parseInt(document.getElementById('doctorId').value),
+            appointmentId: document.getElementById('appointmentId').value ? parseInt(document.getElementById('appointmentId').value) : null,
+            investigationIds: selectedLabs,
+            medicines: [] // UI table se medicine array map karein
+        };
+
+        fetch('/Doctor/SaveConsultation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Consultation saved! Lab items linked to OPD Billing.");
+                    window.location.href = data.redirectUrl;
+                } else {
+                    alert("Error: " + data.message);
+                }
+            });
+    }
+</script>

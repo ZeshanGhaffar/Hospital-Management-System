@@ -17,6 +17,6 @@ public interface INurseService
     Task<Nurse?> GetByIdAsync(int id);
     Task<Nurse> CreateAsync(Nurse nurse, int userId); // not used
     Task<Nurse?> UpdateAsync(int id, Nurse nurse, int userId);
-    Task<bool> DeleteAsync(int id); 
-
+    Task<bool> DeleteAsync(int id);
+    Task<List<Visit>> GetActiveVisitsAsync();
 }

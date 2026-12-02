@@ -1,0 +1,230 @@
+﻿@model Hospital.Shared.DTO.InvoicePrintDTO
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+        <meta charset="utf-8" />
+        <title>Print Receipt - @Model.InvoiceNo</title>
+    <style>
+            body {
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 11px;
+                color: #000;
+                background-color: #fff;
+                margin: 0;
+                padding: 10px;
+            }
+
+            .receipt-card {
+                max-width: 80mm;
+                margin: 0 auto;
+                padding: 2px;
+            }
+
+            .text-center {
+                text-align: center;
+            }
+
+            .text-right {
+                text-align: right;
+            }
+
+            .text-left {
+                text-align: left;
+            }
+
+            .bold {
+                font-weight: bold;
+            }
+
+            .divider {
+                border-top: 1px dashed #000;
+                margin: 6px 0;
+            }
+
+            .meta-table, .items-table, .totals-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+                .meta-table td {
+                    padding: 2px 0;
+                    vertical-align: top;
+                    font-size: 11px;
+                }
+
+                .items-table th {
+                    border-top: 1px dashed #000;
+                    border-bottom: 1px dashed #000;
+                    padding: 4px 0;
+                    font-size: 11px;
+                }
+
+                .items-table td {
+                    padding: 3px 0;
+                    font-size: 11px;
+                }
+
+                .totals-table td {
+                    padding: 2px 0;
+                    font-size: 11px;
+                }
+
+            .footer-note {
+                font-size: 10px;
+                margin-top: 6px;
+            }
+
+            /* PRINT STYLING FIXES FOR EDGE PRINT ENGINE */
+            @@page {
+                size: 80mm 297mm; /* Exact size standard thermal rolls ke liye define karein */
+                margin: 0mm !important;
+            }
+
+            @@media print {
+                html, body {
+                    width: 80mm;
+                    height: auto !important;
+                    overflow: visible !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+
+                .no-print {
+                    display: none !important;
+                }
+
+                .receipt-card {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    padding: 2mm !important;
+                    box-sizing: border-box;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="text-center no-print" style="margin-bottom: 15px;">
+        <button onclick="window.print()" style="padding: 8px 16px; cursor: pointer; font-weight: bold;">
+            🖨️ Print Receipt
+        </button>
+    </div>
+
+    <div class="receipt-card">
+        <!-- HEADER -->
+        <div class="text-center">
+            <h3 style="margin: 0; text-transform: uppercase; font-size: 14px;">
+                @(string.IsNullOrEmpty(Model.HospitalName) ? "CITY CARE HOSPITAL" : Model.HospitalName)
+            </h3>
+            <p style="margin: 2px 0;">
+                @(string.IsNullOrEmpty(Model.BranchAddress) ? "Main Boulevard, Phase 5, Lahore" : Model.BranchAddress)
+            </p>
+            <p style="margin: 2px 0;">
+                UAN: @(string.IsNullOrEmpty(Model.ContactNumber) ? "+92 42 111 222 333" : Model.ContactNumber)
+            </p>
+            <strong style="display:block; margin-top: 4px; font-size: 12px;">OPD & CONSULTATION RECEIPT</strong>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- METADATA -->
+        <table class="meta-table">
+            <tr>
+                <td><strong>Inv #:</strong> @Model.InvoiceNo</td>
+                <td class="text-right">@Model.InvoiceDate.ToString("dd-MMM-yyyy hh:mm tt")</td>
+            </tr>
+            <tr>
+                <td><strong>Patient:</strong> @Model.PatientName</td>
+                <td class="text-right"><strong>MRN:</strong> @Model.MRN</td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <strong>Doctor:</strong>
+                    @(string.IsNullOrWhiteSpace(Model.DoctorName)
+                        ? "N/A"
+                        : (Model.DoctorName.Trim().StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)
+                            ? Model.DoctorName
+                            : $"Dr. {Model.DoctorName}"))
+                </td>
+            </tr>
+        </table>
+
+        <!-- ITEMS -->
+        <table class="items-table" style="margin-top: 6px;">
+            <thead>
+                <tr>
+                    <th class="text-left" style="width: 40%;">Item</th>
+                    <th class="text-center" style="width: 15%;">Qty</th>
+                    <th class="text-right" style="width: 20%;">Price</th>
+                    <th class="text-right" style="width: 25%;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="text-left">@item.ItemName</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-right">@item.UnitPrice.ToString("N0")</td>
+                        <td class="text-right">@((item.Quantity * item.UnitPrice).ToString("N0"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="divider"></div>
+
+        <!-- TOTALS -->
+        <table class="totals-table">
+            <tr>
+                <td>Sub Total:</td>
+                <td class="text-right">@Model.SubTotal.ToString("N2")</td>
+            </tr>
+            @if (Model.Discount > 0)
+            {
+                <tr>
+                    <td>Discount:</td>
+                    <td class="text-right">-@Model.Discount.ToString("N2")</td>
+                </tr>
+            }
+            <tr class="bold" style="font-size: 12px;">
+                <td>Net Paid (@Model.PaymentMode):</td>
+                <td class="text-right">@Model.NetPaid.ToString("N2")</td>
+            </tr>
+        </table>
+
+        <div class="divider"></div>
+
+        <!-- FOOTER -->
+        <div class="footer-note text-center">
+            <p style="margin: 2px 0;">Status: <strong>PAID</strong> | Biller: <strong>@Model.BillerName</strong></p>
+            <p style="margin: 4px 0;" class="bold">Thank You & Get Well Soon!</p>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+            // DOM aur sub-resources (fonts/styles) load hone ka wait karein
+            window.addEventListener("load", function() {
+                // Edge Print Engine initialization ke liye safe delay
+                setTimeout(function() {
+                    try {
+                        window.print();
+                    } catch (e) {
+                        console.error("Print trigger failed:", e);
+                    }
+                }, 1000); // 1 Second delay Edge preview crash ko rokta hai
+            });
+
+            // Print dialog close hone par tab auto-close karne ke liye (Optional)
+            window.addEventListener("afterprint", function() {
+                // window.close();
+            });
+    </script>
+
+</body>
+</html>

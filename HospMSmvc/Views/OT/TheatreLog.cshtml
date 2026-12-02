@@ -1,0 +1,99 @@
+﻿@model Hospital.Shared.ViewModels.Op_Th___Surgical_Management.SurgeryBookingVM
+
+@{
+    ViewData["Title"] = "Theatre Logs & Notes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <h1>
+        <i class="fa fa-stethoscope text-green"></i> Theatre Logs
+        <small>Intra-Op & Post-Op Management</small>
+    </h1>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Surgery Info</h3>
+                </div>
+                <div class="box-body">
+                    <p><strong>Patient:</strong> @Model.PatientName</p>
+                    <p><strong>MRN:</strong> @Model.MRN</p>
+                    <p><strong>Surgeon:</strong> Dr. @Model.SurgeonName</p>
+                    <p><strong>Theatre:</strong> @Model.OperationTheaterName</p>
+                    <p><strong>Surgery:</strong> @Model.SurgeryName</p>
+                    <p><strong>Scheduled:</strong> @Model.ScheduledDate.ToString("dd-MMM-yyyy hh:mm tt")</p>
+                    <p><strong>Pre-Op Notes:</strong> @Model.PreOpNotes</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="box box-success">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Post-Op & Theatre Log Form</h3>
+                </div>
+                <form asp-action="SaveTheatreLog" method="post" class="form-horizontal">
+                    <div class="box-body">
+                        <input type="hidden" name="SurgeryBookingId" value="@Model.Id" />
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Actual Start Time</label>
+                            <div class="col-sm-9">
+                                <input name="ActualStartTime" type="datetime-local" class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Actual End Time</label>
+                            <div class="col-sm-9">
+                                <input name="ActualEndTime" type="datetime-local" class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Surgical Outcome</label>
+                            <div class="col-sm-9">
+                                <select name="SurgicalOutcome" class="form-control">
+                                    <option value="Successful">Successful</option>
+                                    <option value="Minor Complications">Minor Complications</option>
+                                    <option value="Critical / ICU Shifted">Critical / ICU Shifted</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Complications (if any)</label>
+                            <div class="col-sm-9">
+                                <textarea name="Complications" class="form-control" rows="2" placeholder="Note any complications during surgery..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">Post-Op Notes</label>
+                            <div class="col-sm-9">
+                                <textarea name="PostOpNotes" class="form-control" rows="3" placeholder="Enter post-operative observations and recovery instructions..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <div class="checkbox">
+                                    <label>
+                                        <input name="RecoveryRoomShifted" type="checkbox" value="true" /> Patient Shifted to Recovery / Ward
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="box-footer">
+                        <button type="submit" class="btn btn-success pull-right"><i class="fa fa-check"></i> Complete Surgery & Save Logs</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

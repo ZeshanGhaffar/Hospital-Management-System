@@ -1,61 +1,60 @@
-﻿namespace HospMSmvc.DTO
+﻿namespace HospMSmvc.DTO;
+
+public class AppointmentResponseVM
 {
-    public class AppointmentResponseVM
-    {
-        public int AppointmentId { get; set; }
+    public int AppointmentId { get; set; }
 
-        public string TokenNumber { get; set; }
+    public string TokenNumber { get; set; }
 
-        public DateTime AppointmentDate { get; set; }
-        public string? AppointmentTime { get; set; }
-        
-        public string? Status { get; set; }
+    public DateTime AppointmentDate { get; set; }
+    public string? AppointmentTime { get; set; }
+    
+    public string? Status { get; set; }
 
-        // =========================
-        // PATIENT
-        // =========================
-        //public DateTime AppointmentTime { get; set; }
-        public int PatientId { get; set; }
+    // =========================
+    // PATIENT
+    // =========================
+    //public DateTime AppointmentTime { get; set; }
+    public int PatientId { get; set; }
 
-        public string PatientName { get; set; }
+    public string PatientName { get; set; }
 
-        public string MRN { get; set; }
+    public string MRN { get; set; }
 
-        public string PhoneNo { get; set; }
+    public string PhoneNo { get; set; }
 
-        public string Gender { get; set; }
+    public string Gender { get; set; }
 
-        public int? Age { get; set; }
+    public int? Age { get; set; }
 
-        // =========================
-        // DOCTOR
-        // =========================
+    // =========================
+    // DOCTOR
+    // =========================
 
-        public int DoctorId { get; set; }
+    public int DoctorId { get; set; }
 
-        public string DoctorName { get; set; }
+    public string DoctorName { get; set; }
 
-        public string Specialization { get; set; }
+    public string Specialization { get; set; }
 
-        public string ScheduleTime { get; set; }    
+    public string ScheduleTime { get; set; }    
 
-        // =========================
-        // SCHEDULE
-        // =========================
+    // =========================
+    // SCHEDULE
+    // =========================
 
-        public string DayOfWeek { get; set; }
+    public string DayOfWeek { get; set; }
 
-        public DateTime StartTime { get; set; }
+    public DateTime StartTime { get; set; }
 
-        public DateTime EndTime { get; set; }
+    public DateTime EndTime { get; set; }
 
-        public int MaxPatients { get; set; }
+    public int MaxPatients { get; set; }
+    public decimal ConsultationFee { get; set; }
 
-
-        // Audit Fields
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
-        public int CreatedBy { get; set; }
-        public int UpdatedBy { get; set; }
-    }
+    // Audit Fields
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public int CreatedBy { get; set; }
+    public int UpdatedBy { get; set; }
 }

@@ -1,0 +1,141 @@
+﻿@model IEnumerable<Hospital.Shared.Models.DutyRoster>
+@{
+    ViewData["Title"] = "Duty Roster Management";
+}
+
+<section class="content-header">
+    <h1><i class="fa fa-calendar"></i> Duty Roster & Shift Management</h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li class="active">Duty Roster</li>
+    </ol>
+</section>
+
+<section class="content">
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Staff Shift Schedule</h3>
+                    <div class="box-tools">
+                        <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#assignRosterModal">
+                            <i class="fa fa-plus"></i> Assign New Shift
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <form method="get" class="form-inline mb-3">
+                        <div class="form-group mr-2">
+                            <label>Select Date: </label>
+                            <input type="date" name="date" value="@ViewBag.SelectedDate" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-filter"></i> Filter</button>
+                    </form>
+
+                    <table class="table table-bordered table-striped mt-3">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Staff ID</th>
+                                <th>Shift Name</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Duty Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int i = 1;
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@(i++)</td>
+                                        <td><strong>#STF-@item.StaffId</strong></td>
+                                        <td><span class="label label-info">@item.ShiftName</span></td>
+                                        <td>@item.StartTime</td>
+                                        <td>@item.EndTime</td>
+                                        <td>@item.DutyDate.ToString("dd-MMM-yyyy")</td>
+                                        <td>
+                                            @if (item.IsActive)
+                                            {
+                                                <span class="label label-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">Inactive</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No duty roster found for this date.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Assign Roster Modal -->
+<div class="modal fade" id="assignRosterModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form asp-action="AssignRoster" method="post">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Assign Shift Roster</h4>
+                </div>
+                <div class="modal-body">
+
+                    <!-- 🟢 CHANGE HERE: Purana textbox hata kar yeh Dropdown lagana hai -->
+                    <div class="form-group">
+                        <label>Select Staff / Doctor <span class="text-danger">*</span></label>
+                        <select name="StaffId" class="form-control" required>
+                            <option value="">-- Choose Staff Member --</option>
+                            @if (ViewBag.StaffList != null)
+                            {
+                                foreach (var staff in ViewBag.StaffList)
+                                {
+                                    <option value="@staff.Value">@staff.Text (ID: @staff.Value)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Shift Name</label>
+                        <select name="ShiftName" class="form-control">
+                            <option value="Morning">Morning (08:00 AM - 04:00 PM)</option>
+                            <option value="Evening">Evening (04:00 PM - 12:00 AM)</option>
+                            <option value="Night">Night (12:00 AM - 08:00 AM)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input type="time" name="StartTime" class="form-control" value="08:00" required />
+                    </div>
+                    <div class="form-group">
+                        <label>End Time</label>
+                        <input type="time" name="EndTime" class="form-control" value="16:00" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Duty Date</label>
+                        <input type="date" name="DutyDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Roster</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -15,49 +15,89 @@ public class NurseService : INurseService
         _context = context;
     }
 
+
     public async Task<List<NurseAppointmentVM>> GetTodayAppointmentsAsync(int nurseStaffId)
     {
-        var staff = await _context.staffMember.FindAsync(nurseStaffId);
-        var today = DateTime.Today;
+        // 🟢 1. Local Today's Date (Time component zero/00:00:00)
+        var today = DateTime.Today; // Aaj ki date (3-Aug-2026)
 
-        IQueryable<Appointment> query = _context.appointment
-            .Where(a => a.IsActive && a.SlotStartTime.Date == today);
-
-        // ✅ Agar Nurse ki Shift assign hai, tab us shift ke mutabiq filter karo
-        // Agar Shift assign nahi hai, sab aaj ke appointments dikhao
-        if (staff?.ShiftId != null)
-        {
-            var shift = await _context.shift.FindAsync(staff.ShiftId);
-
-            if (shift != null)
-            {
-                query = query.Where(a =>
-                    a.SlotStartTime.TimeOfDay >= shift.StartTime &&
-                    a.SlotStartTime.TimeOfDay < shift.EndTime);
-            }
-        }
-
-        var appointments = await query
+        // 🟢 2. Direct Query (SlotStartTime.Date se match karein)
+        var appointments = await _context.appointment
             .Include(a => a.Patient)
             .Include(a => a.Doctor)
+            .Where(a => a.Status != "Cancelled"
+                     && a.SlotStartTime.Date >= today) // ager just aaj ki karni ha then a.SlotStartTime.Date == today 👈 Real appointment date SlotStartTime mein hai!
+            .OrderBy(a => a.SlotStartTime)
             .ToListAsync();
 
+        // 🟢 3. Patient Vitals Check (Today's Vitals)
+        var patientIds = appointments.Select(a => a.PatientId).Distinct().ToList();
+
+        var tomorrow = today.AddDays(1);
+        var todayVitalsPatientIds = await _context.vitals
+            .Where(v => patientIds.Contains(v.PatientId) && v.CreatedAt >= today && v.CreatedAt < tomorrow)
+            .Select(v => v.PatientId)
+            .ToListAsync();
+
+        // 🟢 4. ViewModel Mapping
         var result = appointments.Select(a => new NurseAppointmentVM
         {
             AppointmentId = a.Id,
-            TokenNumber = a.TokenNumber ?? "",
-            PatientName = a.Patient?.PName ?? "",
-            PatientMRN = a.Patient?.MRN ?? "",
+            TokenNumber = string.IsNullOrEmpty(a.TokenNumber) ? $"T-{a.Id}" : a.TokenNumber,
+            PatientName = a.Patient?.PName ?? "N/A",
+            PatientMRN = a.Patient?.MRN ?? "N/A",
             PatientId = a.PatientId,
-            DoctorName = a.Doctor?.Name ?? "",
-            SlotTime = $"{a.SlotStartTime:hh:mm tt} - {a.SlotEndTime:hh:mm tt}",
-            Status = a.Status ?? "",
-            VitalsEntered = _context.vitals
-                .Any(v => v.PatientId == a.PatientId &&
-                          v.CreatedAt.Date == today)
+            DoctorName = a.Doctor?.Name ?? "N/A",
+
+            // Slot Time Formatting
+            //SlotTime = $"{a.SlotStartTime:hh:mm tt} - {a.SlotEndTime:hh:mm tt}",  just time show Like as 	09:10 AM - 09:20 AM
+
+            SlotTime = $"{a.SlotStartTime:dd-MMM-yyyy hh:mm tt} - {a.SlotEndTime:hh:mm tt}",
+            Status = a.Status ?? "Pending",
+            VitalsEntered = todayVitalsPatientIds.Contains(a.PatientId)
         }).ToList();
 
         return result;
+    }
+    //public async Task<Vitals> SaveVitalsAsync(Vitals vitals)
+    //{
+    //    vitals.CreatedAt = DateTime.Now;
+    //    vitals.UpdatedAt = DateTime.Now;
+    //    vitals.IsActive = true;
+
+    //    _context.vitals.Add(vitals);
+    //    await _context.SaveChangesAsync();
+    //    return vitals;
+    //}
+
+    //public async Task<Visit> SaveVisitAsync(Visit visit)
+    //{
+    //    visit.VisitDate = DateTime.Now;
+    //    visit.CreatedAt = DateTime.Now;
+
+    //    _context.visit.Add(visit);
+    //    await _context.SaveChangesAsync();
+    //    return visit;
+    //}
+    public async Task<Visit> SaveVisitAsync(Visit visit)
+    {
+        visit.VisitDate = DateTime.Now;
+        visit.CreatedAt = DateTime.Now;
+        visit.Status = string.IsNullOrEmpty(visit.Status) ? "Active" : visit.Status;
+
+        // Foreign key 0 checks
+        if (visit.DoctorId <= 0) visit.DoctorId = null;
+        if (visit.ChargeCaptureId <= 0) visit.ChargeCaptureId = null;
+
+        // Database nvarchar(200) truncation check
+        if (!string.IsNullOrEmpty(visit.Symptoms) && visit.Symptoms.Length > 200)
+        {
+            visit.Symptoms = visit.Symptoms.Substring(0, 195) + "...";
+        }
+
+        await _context.visit.AddAsync(visit);
+        await _context.SaveChangesAsync();
+        return visit;
     }
 
     public async Task<Vitals> SaveVitalsAsync(Vitals vitals)
@@ -66,21 +106,10 @@ public class NurseService : INurseService
         vitals.UpdatedAt = DateTime.Now;
         vitals.IsActive = true;
 
-        _context.vitals.Add(vitals);
+        await _context.vitals.AddAsync(vitals);
         await _context.SaveChangesAsync();
         return vitals;
     }
-
-    public async Task<Visit> SaveVisitAsync(Visit visit)
-    {
-        visit.VisitDate = DateTime.Now;
-        visit.CreatedAt = DateTime.Now;
-
-        _context.visit.Add(visit);
-        await _context.SaveChangesAsync();
-        return visit;
-    }
-
 
     public async Task<List<Nurse>> GetAllAsync()
     {
@@ -138,5 +167,14 @@ public class NurseService : INurseService
         _context.nurse.Remove(nurse);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<List<Visit>> GetActiveVisitsAsync()
+    {
+        return await _context.visit
+            .Where(v => v.Status == "Active")
+            .Include(v => v.Patient)
+            
+            .ToListAsync();
     }
 }

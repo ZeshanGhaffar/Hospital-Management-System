@@ -1,0 +1,121 @@
+﻿@model IEnumerable<Hospital.Shared.DTO.ChargeCaptureDTO>
+
+@{
+    ViewData["Title"] = "Charge Capture Queue";
+    var itemList = Model ?? Enumerable.Empty<Hospital.Shared.DTO.ChargeCaptureDTO>();
+}
+
+<section class="content-header">
+    <h1>
+        Charge Capture Queue
+        <small>Manage pending charges & initiate billing workflow</small>
+    </h1>
+    <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">Billing</a></li>
+        <li class="active">Charge Queue</li>
+    </ol>
+</section>
+
+<section class="content">
+    <!-- Top KPI Widgets -->
+    <div class="row">
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-aqua">
+                <span class="info-box-icon"><i class="fa fa-clock-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Pending Charges</span>
+                    <span class="info-box-number">@itemList.Count()</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-green">
+                <span class="info-box-icon"><i class="fa fa-money"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Pending Value</span>
+                    <span class="info-box-number">PKR @itemList.Sum(x => x.TotalAmount).ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-sm-6 col-xs-12">
+            <div class="info-box bg-yellow">
+                <span class="info-box-icon"><i class="fa fa-calendar-check-o"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Today's Entries</span>
+                    <span class="info-box-number">@itemList.Count(x => x.CreatedAt.Date == DateTime.Today)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Data Table Box -->
+    <div class="box box-primary">
+        <div class="box-header with-border">
+            <h3 class="box-title"><i class="fa fa-list"></i> Pending Charge Captures</h3>
+            <div class="box-tools pull-right">
+                <a asp-action="Create" class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> Create Manual Charge</a>
+                <a asp-action="History" class="btn btn-sm btn-default"><i class="fa fa-history"></i> View History</a>
+            </div>
+        </div>
+
+        <div class="box-body">
+            <table id="chargeQueueTable" class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr class="bg-gray-light">
+                        <th>Charge ID</th>
+                        <th>MRN</th>
+                        <th>Patient Name</th>
+                        <th>Doctor</th>
+                        <th class="text-center">Items</th>
+                        <th class="text-right">Total Amount</th>
+                        <th>Created Date</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in itemList)
+                    {
+                        <tr>
+                            <td><b>#@item.Id</b></td>
+                            <td><span class="label label-default">@item.MRN</span></td>
+                            <td><b>@item.PatientName</b></td>
+                            <td>@(string.IsNullOrEmpty(item.DoctorName) ? "-" : item.DoctorName)</td>
+                            <td class="text-center"><span class="badge bg-blue">@item.ItemsCount</span></td>
+                            <td class="text-right text-bold text-success">PKR @item.TotalAmount.ToString("N2")</td>
+                            <td>@item.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</td>
+                            <td class="text-center">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-xs btn-primary"><i class="fa fa-edit"></i> Review & Bill</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/plugins/datatables/dataTables.bootstrap.css">
+}
+
+@section Scripts {
+    <script src="~/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/plugins/datatables/dataTables.bootstrap.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#chargeQueueTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false,
+                "order": [[0, "desc"]]
+            });
+        });
+    </script>
+}
